@@ -1,0 +1,33 @@
+{
+ "size": [
+  2,
+  1,
+  1
+ ],
+ "origin": [
+  0,
+  0,
+  0
+ ],
+ "blocks": [
+  [
+   0,
+   0,
+   0,
+   "minecraft:oak_log[axis=x]"
+  ],
+  [
+   1,
+   0,
+   0,
+   "minecraft:oak_log[axis=x]"
+  ]
+ ],
+ "blockEntities": [],
+ "warningsContain": [
+  "2 palette variants"
+ ],
+ "meta": {
+  "format": "structure"
+ }
+}

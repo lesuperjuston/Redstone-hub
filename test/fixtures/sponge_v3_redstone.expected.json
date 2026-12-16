@@ -1,0 +1,108 @@
+{
+ "size": [
+  5,
+  3,
+  4
+ ],
+ "origin": [
+  -2,
+  64,
+  7
+ ],
+ "blocks": [
+  [
+   0,
+   0,
+   0,
+   "minecraft:stone"
+  ],
+  [
+   0,
+   0,
+   3,
+   "minecraft:barrel[facing=up,open=false]"
+  ],
+  [
+   0,
+   1,
+   0,
+   "minecraft:lever[face=floor,facing=east,powered=false]"
+  ],
+  [
+   1,
+   0,
+   0,
+   "minecraft:stone"
+  ],
+  [
+   1,
+   1,
+   0,
+   "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+  ],
+  [
+   2,
+   0,
+   0,
+   "minecraft:stone"
+  ],
+  [
+   2,
+   1,
+   0,
+   "minecraft:repeater[delay=2,facing=west,locked=false,powered=false]"
+  ],
+  [
+   2,
+   2,
+   3,
+   "minecraft:light_blue_stained_glass"
+  ],
+  [
+   3,
+   0,
+   0,
+   "minecraft:stone"
+  ],
+  [
+   3,
+   1,
+   0,
+   "minecraft:comparator[facing=west,mode=subtract,powered=false]"
+  ],
+  [
+   4,
+   0,
+   0,
+   "minecraft:blue_wool"
+  ],
+  [
+   4,
+   1,
+   0,
+   "minecraft:redstone_lamp[lit=false]"
+  ]
+ ],
+ "blockEntities": [
+  [
+   0,
+   0,
+   3,
+   "minecraft:barrel"
+  ],
+  [
+   3,
+   1,
+   0,
+   "minecraft:comparator"
+  ]
+ ],
+ "warningsContain": [],
+ "meta": {
+  "format": "sponge",
+  "version": 3,
+  "dataVersion": 4189,
+  "name": "Pr\u00fcfung \u2713 demo",
+  "author": "fixture"
+ }
+}

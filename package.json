@@ -1,0 +1,13 @@
+{
+  "name": "redstone-viewer",
+  "version": "2.0.0-m1",
+  "private": true,
+  "description": "Private Minecraft Java redstone engineering workstation (Redstone Viewer v2)",
+  "type": "module",
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "fixtures": "python3 tools/make_fixtures.py test/fixtures"
+  },
+  "engines": { "node": ">=20" }
+}

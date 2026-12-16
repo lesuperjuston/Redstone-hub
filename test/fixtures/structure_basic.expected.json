@@ -1,0 +1,52 @@
+{
+ "size": [
+  3,
+  2,
+  2
+ ],
+ "origin": [
+  0,
+  0,
+  0
+ ],
+ "blocks": [
+  [
+   0,
+   0,
+   0,
+   "minecraft:stone"
+  ],
+  [
+   1,
+   0,
+   0,
+   "minecraft:stone"
+  ],
+  [
+   1,
+   1,
+   0,
+   "minecraft:comparator[facing=south,mode=compare,powered=false]"
+  ],
+  [
+   2,
+   1,
+   1,
+   "minecraft:target[power=0]"
+  ]
+ ],
+ "blockEntities": [
+  [
+   1,
+   1,
+   0,
+   "minecraft:comparator"
+  ]
+ ],
+ "warningsContain": [],
+ "meta": {
+  "format": "structure",
+  "dataVersion": 4189,
+  "structureVoidCells": 7
+ }
+}
