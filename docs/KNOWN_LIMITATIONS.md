@@ -28,3 +28,10 @@ Known inaccuracies, not yet fixed (they need real-game traces first):
 ## Coverage
 - `accumulator_8bit_v1.schem` (LRA OTHERSEQ001 resave) has no recorded action script, so it is not in the M2 parity suite.
 - The 193 LRA archive files are missing, so archive-wide coverage (reported 159/193) is not reproduced.
+
+## Resources (M4)
+- Pixel Perfection CE dates from Minecraft 1.16 (2021). Newer blocks (copper bulb, crafter, sculk sensors, etc.) show flat colours unless a jar or an overlay pack supplies textures.
+- The textures look Minecraft-like but are not the vanilla art. Model shapes are our own simplified ones (stairs have no corner shapes; levers and buttons are approximate).
+- Vanilla Tweaks tweaks that change models (not just textures) assume vanilla parent models. Without a jar, such a tweak falls back to our built-in model for that block.
+- Weighted random variants always use the first variant, so the render is deterministic.
+- The `uvlock` flag is ignored.

@@ -12,7 +12,7 @@ import { parseBlockState } from '../src/blockmap.js';
 import { t, encode, varints } from './helpers/nbtwrite.mjs';
 
 const FIX = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
-const fixtures = readdirSync(FIX).filter((f) => !f.endsWith('.json'));
+const fixtures = readdirSync(FIX).filter((f) => /\.(schem|litematic|nbt)$/.test(f));
 
 // ------------------------------------------------------------------ fixture parity
 

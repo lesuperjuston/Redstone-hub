@@ -46,3 +46,14 @@ Each entry records the decision, why it was made, and whether the owner has appr
     forbid input until you return to the live end.*
 18. **Playback catch-up is capped** at about one second of ticks after a stall (a background tab, say), so the page never freezes trying to catch up.
 19. **Change events** carry the list of blocks whose visible state changed (null after a seek), so M5 can rebuild only the affected render chunks.
+20. **Textures (owner decision, 2026-12-17).** The owner has no jar workflow and asked for online textures plus Vanilla Tweaks redstone tweaks.
+    Mojang textures can't be bundled, and Vanilla Tweaks' terms forbid redistributing unmodified tweaks. So the default look is
+    **Pixel Perfection CE** (CC BY-SA 4.0, credited in `assets/base-pack/CREDITS.md`). Vanilla Tweaks zips are downloaded by the owner and
+    imported in the viewer, stored only in the browser (IndexedDB), and never committed. A client jar can still be loaded locally for the exact vanilla look.
+21. **Our own block models.** No jar means no vanilla model JSON, so `fallbackpack.js` defines dust, repeaters, comparators, torches, levers,
+    buttons, hoppers and daylight detectors in the standard model format. Ordinary blocks get automatic textured cubes, slabs, stairs, carpets and panes
+    from texture names. Pistons, observers, barrels, droppers, dispensers and targets have explicit face layouts. Anything left falls back to a flat
+    colour and is listed in `Resources.missing`. Stairs are simplified: they show no corner shapes.
+22. **Layer order** is Minecraft's own: built-in, then base, then jar, then overlays in the order the owner chooses. The highest layer wins per file. A
+    blockstate that fails to resolve in a higher layer falls through to lower ones and never breaks the render.
+23. **Own zip reader** (`zip.js`, which uses the platform `DecompressionStream`), so JSZip isn't needed. CRC is verified on every read.
