@@ -9,7 +9,7 @@ import { Timeline } from './timeline.js';
 import { Layer, Resources, identifyArchive, compactPackFiles, dustColour } from './resources.js';
 import { BLOCKSTATES } from './fallbackpack.js';
 import { materialList, dimensions, canvasPreset, stacks } from './materials.js';
-import { IdbStore, PackLibrary } from './cache.js';
+import { IdbStore, MemoryStore, PackLibrary } from './cache.js';
 import { writeZip } from './zip.js';
 
 const SHEET_QUERY = '(max-width: 760px), (orientation: portrait) and (max-width: 900px)'; // keep in sync with styles.css
@@ -46,7 +46,11 @@ async function boot() {
   resize();
   new ResizeObserver(resize).observe($('#viewport'));
   app.renderer.start();
-  app.store = await IdbStore.open();
+  try { app.store = await IdbStore.open(); } catch { app.store = null; }
+  if (!app.store || app.store instanceof MemoryStore) {
+    app.store = app.store ?? new MemoryStore();
+    app.storeVolatile = true; // packs last only until the page is closed
+  }
   app.lib = new PackLibrary(app.store);
   await loadBasePack();
   await rebuildResources();
@@ -55,10 +59,23 @@ async function boot() {
   await openExample(last && EXAMPLES.some(([f]) => f === last) ? last : EXAMPLES[0][0]);
 }
 
+// Binary assets: served as files, or (where a host serves no .zip/.schem, e.g. a Claude artifact) from
+// bundle.json, which tools/build.mjs writes into dist/ as { path: base64 }.
+let bundle;
+async function fetchBytes(path) {
+  if (bundle === undefined) {
+    try { const r = await fetch('bundle.json'); bundle = r.ok ? await r.json() : null; } catch { bundle = null; }
+  }
+  if (bundle?.[path]) return Uint8Array.from(atob(bundle[path]), (c) => c.charCodeAt(0));
+  const r = await fetch(path);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return new Uint8Array(await r.arrayBuffer());
+}
+
 async function loadBasePack() {
   try {
-    const r = await fetch('assets/base-pack.zip');
-    if (r.ok) { app.base = Layer.fromZip('Pixel Perfection CE (bundled)', 'base', new Uint8Array(await r.arrayBuffer())); return; }
+    app.base = Layer.fromZip('Pixel Perfection CE (bundled)', 'base', await fetchBytes('assets/base-pack.zip'));
+    return;
   } catch { /* fall through */ }
   try {
     const manifest = await (await fetch('assets/base-pack/manifest.json')).json();
@@ -107,9 +124,7 @@ async function openBytes(bytes, name) {
 
 async function openExample(file) {
   try {
-    const r = await fetch(`examples/${file}`);
-    if (!r.ok) throw new Error(r.status);
-    const ok = await openBytes(new Uint8Array(await r.arrayBuffer()), file);
+    const ok = await openBytes(await fetchBytes(`examples/${file}`), file);
     if (ok) app.store?.put('settings', 'lastExample', file);
   } catch (e) { showMessage(`<div class="err">Example ${esc(file)} could not be loaded (${esc(e.message)}).</div>`); }
 }
@@ -499,7 +514,8 @@ async function renderPacks() {
     </div></div>
     <div class="row"><button class="btn primary" id="btnImportPack">Import pack or jar…</button><input type="file" id="packInput" accept=".zip,.jar" hidden>
       <button class="btn" id="btnExportPack" title="Small zip of the textures and models in use, for your phone">Export compact pack</button></div>
-    <div class="muted small">Resource packs (e.g. Vanilla Tweaks, Classic) and client jars are processed and stored only in this browser. Importing a jar keeps a compact copy of just the models and textures, never the game code. Use "Export compact pack" on desktop, then import that file on your phone.</div>`;
+    <div class="muted small">Resource packs (e.g. Vanilla Tweaks, Classic) and client jars are processed and stored only in this browser. Importing a jar keeps a compact copy of just the models and textures, never the game code. Use "Export compact pack" on desktop, then import that file on your phone.</div>
+    ${app.storeVolatile ? '<div class="muted small warn-text">This browser blocks local storage here, so imported packs last only until the page is closed.</div>' : ''}`;
   $('#btnImportPack').onclick = () => $('#packInput').click();
   $('#packInput').onchange = async (e) => { const f = e.target.files[0]; if (f) await importPack(new Uint8Array(await f.arrayBuffer()), f.name); e.target.value = ''; };
   $('#btnExportPack').onclick = exportCompact;

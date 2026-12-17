@@ -77,3 +77,6 @@ Each entry records the decision, why it was made, and whether the owner has appr
 32. **Build step.** `npm run build` writes `assets/base-pack.zip` (one request instead of about 1,000) and `dist/`, a 27-file static copy for private
     hosting. Both are gitignored. Without the zip, the page falls back to fetching textures one by one from `assets/base-pack/`.
 33. **Browser tests stay out of `npm test`.** They need Chromium and Playwright, so they run with `npm run e2e`. The unit suite stays dependency-free.
+34. **Private hosting as a Claude artifact.** The artifact host serves no `.zip` or `.schem` files, so `npm run build` also writes `dist/bundle.json`
+    (the binary files, base64-encoded). The page reads from it when it exists and fetches the files otherwise. Where the host blocks IndexedDB, the
+    page keeps imported packs in memory and says so in the Packs tab. Downloads ("Export compact pack") are blocked in the artifact; use a local copy for that.

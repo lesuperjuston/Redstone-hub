@@ -30,4 +30,7 @@ const list = [
   'baseline/rs_v1/archive_catalog.json',
 ];
 for (const f of list) copy(f);
-console.log(`dist/: ${list.length} files`);
+// bundle.json: the binary files again, base64-encoded, for hosts that only serve text and image types.
+const binary = list.filter((f) => /\.(zip|schem|litematic|nbt)$/.test(f));
+writeFileSync(join(dist, 'bundle.json'), JSON.stringify(Object.fromEntries(binary.map((f) => [f, readFileSync(join(ROOT, f)).toString('base64')]))));
+console.log(`dist/: ${list.length + 1} files (bundle.json carries ${binary.length} binaries)`);
