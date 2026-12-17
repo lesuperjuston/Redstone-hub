@@ -64,3 +64,16 @@ Each entry records the decision, why it was made, and whether the owner has appr
 26. **The owner's packs (2026-12-17):** the "Classic Texture Pack" (truyty) and a Vanilla Tweaks 26.4 selection. They are kept in the project's private files
     (`local-packs/`), imported into the viewer locally, and never committed. With base → classic → Vanilla Tweaks, every block in the baseline circuits resolves,
     with no missing textures.
+27. **three.js r187 vendored** (`vendor/three/`, MIT, unmodified) and loaded through an import map. The CDN is not used, so the page works offline
+    and from a private host. Only `render.js` imports it.
+28. **Slicing rebuilds chunks** instead of using GPU clipping planes. With clipping planes, the top faces of the layer below were drawn at the cut and
+    faces hidden by a neighbour outside the slice left holes. Cells outside the slice now count as air for face culling. Rebuilds are debounced (16 ms).
+29. **Unlit, Minecraft-style face shading** (top 1.0, N/S 0.8, E/W 0.6, bottom 0.5) on `MeshBasicMaterial`. It is cheap on phones and reads like the game.
+    No smooth lighting or ambient occlusion.
+30. **Taps versus drags.** A pointer that moves 6 px or less and lifts within 450 ms is a tap. In Operate mode, a tap on a lever or button presses it,
+    and the press goes through the timeline, so rewind and branching keep working. Inspect mode only selects.
+31. **Phone and portrait-tablet layout.** Below 760 px wide, or in portrait up to 900 px, the panel becomes a bottom sheet that shares the screen
+    with the 3D view instead of covering it. The panel toggle stays pinned at the right edge of the scrolling toolbar.
+32. **Build step.** `npm run build` writes `assets/base-pack.zip` (one request instead of about 1,000) and `dist/`, a 27-file static copy for private
+    hosting. Both are gitignored. Without the zip, the page falls back to fetching textures one by one from `assets/base-pack/`.
+33. **Browser tests stay out of `npm test`.** They need Chromium and Playwright, so they run with `npm run e2e`. The unit suite stays dependency-free.

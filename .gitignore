@@ -1,3 +1,5 @@
 node_modules/
 *.jar
 local/
+dist/
+assets/base-pack.zip

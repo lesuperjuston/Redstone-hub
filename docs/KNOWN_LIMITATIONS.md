@@ -35,3 +35,10 @@ Known inaccuracies, not yet fixed (they need real-game traces first):
 - Vanilla Tweaks tweaks that change models (not just textures) assume vanilla parent models. Without a jar, such a tweak falls back to our built-in model for that block.
 - Weighted random variants always use the first variant, so the render is deterministic.
 - The `uvlock` flag is ignored.
+
+## Viewer page (M5)
+- Animated textures show their first frame only. There is no smooth lighting, ambient occlusion or block light.
+- The selection outline is still drawn when the selected block is outside the current slice.
+- The library is the catalogue only (202 entries). Opening an archive schematic needs "Link folder" with a local copy, because the 193 LRA files are missing.
+- Browser tests use headless Chromium with software WebGL. Safari, iOS and touch gestures on real devices are not yet checked (M6).
+- The playback rate is capped by the device. "Settle" stops after 4,000 ticks or 2 s of compute, and says which limit stopped it.

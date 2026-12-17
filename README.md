@@ -23,6 +23,10 @@ The authoritative spec is *Redstone Viewer v2: The Professor's amended engineeri
 | `src/resources.js`, `src/fallbackpack.js`, `src/zip.js` | Layered resource packs, our redstone block models, model baking |
 | `src/materials.js` | Material list, W×L×H dimensions, canvas preset |
 | `src/cache.js` | Local IndexedDB pack library |
+| `src/render.js` | three.js renderer: chunked meshes, texture atlas, slicing, picking (the only module that touches three.js) |
+| `src/ui.js`, `index.html`, `styles.css` | The page: toolbar, panels, timeline, slicer, library, packs, responsive layouts |
+| `vendor/three/` | three.js r187 (MIT), unmodified |
+| `examples/` | The four project circuits offered under "Examples" |
 | `assets/base-pack/` | Bundled Pixel Perfection CE textures (CC BY-SA 4.0, see CREDITS.md) |
 | `baseline/rs_v1/` | The original Python tools and notes, as recovered (reference only) |
 | `tools/record_sim_traces.py` | Records sim.py state digests for the M2 parity suite |
@@ -30,13 +34,23 @@ The authoritative spec is *Redstone Viewer v2: The Professor's amended engineeri
 | `tools/make_fixtures.py` | Regenerates the fixtures (`pip install nbtlib litemapy`) |
 | `docs/` | Milestones, decisions, baseline audit, known limitations |
 
-Planned modules (handoff §8): `render.js`, `ui.js`, `index.html`, library browser (M5).
-Only `render.js` will touch the 3D library.
+## Running the viewer
+
+```
+npm run build       # makes assets/base-pack.zip and dist/
+npm run serve       # then open http://localhost:8000/
+```
+
+Any static file server works, but the page must be served over http(s), not opened as a file. The `dist/` folder is the whole app.
+
+Controls: drag to orbit, right-drag or two fingers to pan, scroll or pinch to zoom. Tap a lever or button to press it (Operate mode).
+Keys: Space play/pause, `.` and `,` step ±1 gt, `[` and `]` move the layer, F fit, P panel, O open, Esc deselect.
 
 ## Running tests
 
 ```
 npm test            # Node 20+; no dependencies
+npm run e2e         # browser tests; needs Playwright + Chromium
 ```
 
 ## Privacy

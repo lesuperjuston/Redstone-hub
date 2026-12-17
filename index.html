@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Redstone Viewer</title>
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/controls/OrbitControls.js": "./vendor/three/OrbitControls.js" } }
+</script>
+</head>
+<body>
+<div id="app" class="app">
+  <header class="topbar">
+    <div class="brand"><span class="mark"></span>Redstone Viewer</div>
+    <div class="file" id="fileName" title="">No schematic</div>
+    <div class="group">
+      <button id="btnOpen" class="btn" title="Open .schem, .litematic or .nbt (O)">Open</button>
+      <select id="selExample" class="sel" title="Example circuits"><option value="">Examples</option></select>
+      <input id="fileInput" type="file" accept=".schem,.litematic,.nbt,.schematic" hidden>
+    </div>
+    <div class="group views" role="group" aria-label="Camera">
+      <button class="btn icon" data-view="iso" title="Isometric (F)">Iso</button>
+      <button class="btn icon" data-view="top" title="Top">Top</button>
+      <button class="btn icon" data-view="front" title="Front">Front</button>
+      <button class="btn icon" data-view="side" title="Side">Side</button>
+    </div>
+    <div class="group seg" role="radiogroup" aria-label="Click mode">
+      <button class="btn seg-on" id="modeOperate" title="Clicking a lever or button operates it">Operate</button>
+      <button class="btn" id="modeInspect" title="Clicking only selects">Inspect</button>
+    </div>
+    <div class="spacer"></div>
+    <button id="btnWarn" class="chip warn" title="Simulator limitations" hidden></button>
+    <button id="btnPanel" class="btn icon" title="Toggle panel (P)" aria-label="Toggle panel">☰</button>
+  </header>
+
+  <main class="main">
+    <section class="viewport" id="viewport">
+      <canvas id="canvas"></canvas>
+      <div class="hud tl" id="hudInfo"></div>
+      <div class="hud center" id="hudMsg" hidden></div>
+      <div class="slicer" id="slicer">
+        <div class="seg small" role="radiogroup" aria-label="Slice axis">
+          <button class="btn seg-on" data-axis="y">Y</button><button class="btn" data-axis="x">X</button><button class="btn" data-axis="z">Z</button>
+        </div>
+        <label class="rng"><span>min</span><input type="range" id="sliceMin" min="0" max="0" value="0"></label>
+        <label class="rng"><span>max</span><input type="range" id="sliceMax" min="0" max="0" value="0"></label>
+        <span class="mono" id="sliceLabel">–</span>
+        <button class="btn small" id="sliceOne" title="Show a single layer">1 layer</button>
+        <button class="btn small" id="sliceAll" title="Show all layers">All</button>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel">
+      <nav class="tabs" role="tablist">
+        <button class="tab on" data-tab="inspect">Inspect</button>
+        <button class="tab" data-tab="materials">Materials</button>
+        <button class="tab" data-tab="library">Library</button>
+        <button class="tab" data-tab="packs">Packs</button>
+        <button class="tab" data-tab="info">Info</button>
+      </nav>
+      <div class="tabbody" id="tab-inspect"></div>
+      <div class="tabbody" id="tab-materials" hidden></div>
+      <div class="tabbody" id="tab-library" hidden>
+        <div class="row"><input id="libSearch" class="inp" type="search" placeholder="Search name, code, tag, I/O…" autocomplete="off"></div>
+        <div class="row"><select id="libCat" class="sel grow"><option value="">All categories</option></select>
+          <button class="btn small" id="libLink" title="Point at your local archive folder so entries open directly">Link folder</button>
+          <input id="libDir" type="file" webkitdirectory multiple hidden></div>
+        <div class="muted small" id="libCount"></div>
+        <div class="list" id="libList"></div>
+        <div class="detail" id="libDetail" hidden></div>
+      </div>
+      <div class="tabbody" id="tab-packs" hidden></div>
+      <div class="tabbody" id="tab-info" hidden></div>
+    </aside>
+  </main>
+
+  <footer class="timeline" id="timeline">
+    <button class="btn icon" id="tBack" title="Back one tick (,)">⏮</button>
+    <button class="btn icon play" id="tPlay" title="Play / pause (Space)">▶</button>
+    <button class="btn icon" id="tStep" title="Forward one tick (.)">⏭</button>
+    <button class="btn small" id="tStable" title="Run until nothing is scheduled">Settle</button>
+    <select id="tSpeed" class="sel" title="Speed (game ticks per second)">
+      <option>0.25</option><option>0.5</option><option>1</option><option>2</option><option>5</option><option>10</option><option selected>20</option>
+    </select><span class="muted small">TPS</span>
+    <input type="range" id="tScrub" class="scrub" min="0" max="0" value="0" title="Rewind (last 4,000 ticks)">
+    <span class="mono tick" id="tTick">0 gt</span>
+  </footer>
+</div>
+<script type="module" src="src/ui.js"></script>
+</body>
+</html>
