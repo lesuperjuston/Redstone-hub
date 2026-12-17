@@ -25,3 +25,17 @@ Each entry records the decision, why it was made, and whether the owner has appr
     a proposed improvement); licences will be checked at M4/M5.*
 11. **Fixtures from independent writers.** nbtlib and litemapy write the test files; the expected maps come from declarative
     Python models. This tests against a third party, not against our own writer. It does not replace parity with `schem.py`.
+12. **Two simulator modes.** `python-v1` reproduces sim.py exactly, bugs included, so the port can be proved faithful by digest
+    after every action. `fixed` (the default, and what the viewer uses) corrects the confirmed bugs. Each fix has a test that
+    shows the two modes differ on a small circuit, and the fixed mode is also checked to be identical to sim.py on every baseline script.
+    *Engineering choice, following the coordinator's sim.py review (`/mnt/project-files/baseline-rs-v1/SIM_REVIEW.md`).*
+13. **Fixes in `fixed` mode** (all confirmed by reproduction; behaviour per the Minecraft Wiki, not yet V3):
+    (1) only conductive (solid) blocks can be weakly powered, so a torch on glass or a hopper no longer turns off when a repeater
+    points into it; (2) a locked repeater ignores a change it scheduled before being locked; (3) all wooden buttons stay pressed 30 gt,
+    stone and polished blackstone 20 gt; (4) cave_air and void_air are air; (5) item stack sizes match whole names
+    (bowl 64, spawn eggs 64).
+14. **Unreviewed inaccuracies stay as they are** (review items 6–12: crafter reading, double chests and other comparator-readable blocks,
+    comparator rescheduling, lamp turn-off delay, dust shape, double slabs, glowstone). These change timing or behaviour and need
+    real-game traces first (handoff R5). They are listed in KNOWN_LIMITATIONS.md.
+15. **Packed integer positions** (`packPos`) for simulator maps, with coordinates within ±2047. Insertion order follows the block map's
+    index order, which is also sim.py's order, so the iteration-order-sensitive parts (pending ticks) match.

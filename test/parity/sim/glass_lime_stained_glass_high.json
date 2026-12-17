@@ -1,0 +1,1 @@
+{"schem": "sim/glass_lime_stained_glass_high.schem", "note": "test_glass.py staircase", "actions": [["stable", 400]], "digests": ["df86baa4d2962650", "df86baa4d2962650"], "finalState": "t=0|D:2,3,0=15|C:3,3,0:powered=true|P:|B:"}

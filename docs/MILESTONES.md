@@ -16,7 +16,7 @@ Status key: ✅ done · 🟡 in progress · ⬜ not started · ⛔ blocked
 | Stage | Status | Acceptance (handoff §8) | Evidence |
 |---|---|---|---|
 | **M1 Formats** | ✅ | JS block maps match Python for .schem v2/v3; .litematic with two regions, negative size, 64-bit unpacking; .nbt; overlap; malformed files | `npm test`: 37/37 pass. The fixtures were written by nbtlib 2.0.4 and litemapy 0.11.0b0, and the litemapy files were cross-read by litemapy. Parity with `schem.py` on the 4 project circuits: 41/41 tests pass. |
-| M2 Simulator parity | 🟡 next | `sim.js` port; Python action scripts replay in Node; all baseline fixtures, including full hex sweeps | Port `baseline/rs_v1/sim.py` (293 lines) |
+| **M2 Simulator parity** | ✅ | `sim.js` port; Python action scripts replay in Node; all baseline fixtures, including full hex sweeps | 11 recorded sim.py scripts (1,917 actions: counter, hex memory, hex counter sweeps + 300 random, ×3 all 16 inputs, glass ×6, hex cell) match the state digest after **every** action in `python-v1` mode. The default `fixed` mode corrects 5 confirmed sim.py bugs and still matches on all 11. Circuit contracts are now assertions. Unsupported parts warn. `accumulator_8bit_v1` has no Python script, so it is not covered. |
 | M3 Timeline | ⬜ | Play/pause/step 1 gt, 0.25–20 TPS, run-until-stable with cap, 4,000-tick buffer, rewind to tick 37 replays identical states incl. scheduled events/inputs | |
 | M4 Resources | ⬜ | Fake jar resolves models; fallback covers demo blocks; IndexedDB cache; compact-pack export/import | |
 | M5 Page | ⬜ | render.js, ui.js, cache.js, index.html, library browser; syntax checks; real browser interactions; responsive | |
@@ -29,4 +29,5 @@ R1 Debugging/oscilloscope · R2 Comparison · R3 Library expansion · R4 Guided 
 ## Changelog
 
 - **2026-12-16 M1:** `nbt.js`, `blockmap.js`, `formats.js`; 14 fixtures; malformed-input suite; 256³ litematic decodes in about 0.44 s in Node on the build container.
+- **2026-12-17 M2:** `sim.js` port with `python-v1` and `fixed` modes; trace recorder; 66 tests total. The JS sim runs the hex-counter script about 10× faster than Python (~4 s vs ~40 s).
 - **2026-12-17 Baseline:** rs_v1 recovered; baseline tests reproduced; parity suite added (41 tests).
