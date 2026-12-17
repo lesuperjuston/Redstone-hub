@@ -39,3 +39,10 @@ Each entry records the decision, why it was made, and whether the owner has appr
     real-game traces first (handoff R5). They are listed in KNOWN_LIMITATIONS.md.
 15. **Packed integer positions** (`packPos`) for simulator maps, with coordinates within ±2047. Insertion order follows the block map's
     index order, which is also sim.py's order, so the iteration-order-sensitive parts (pending ticks) match.
+16. **Timeline = keyframes + input log.** A full snapshot every 20 gt plus each press with its tick. Rewind restores the nearest keyframe
+    and replays, so memory grows with the number of dynamic components, not with every tick. Only the last 4,000 ticks are kept.
+    "State at tick t" means after tick t's scheduled updates and after every press made at tick t.
+17. **Pressing while rewound starts a new branch** and discards the old future, like undo in an editor. *Proposed; the alternative is to
+    forbid input until you return to the live end.*
+18. **Playback catch-up is capped** at about one second of ticks after a stall (a background tab, say), so the page never freezes trying to catch up.
+19. **Change events** carry the list of blocks whose visible state changed (null after a seek), so M5 can rebuild only the affected render chunks.

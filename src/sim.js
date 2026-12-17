@@ -128,6 +128,8 @@ export class Sim {
     this.scheduled = ofKind('torch', 'repeater', 'comparator');
     this.bulbPrev = new Map();
     for (const k of ofKind('bulb')) this.bulbPrev.set(k, this.b.get(k).props.powered === 'true');
+    // Blocks whose state can change; everything a snapshot must capture besides the queues.
+    this.dynamic = ofKind('torch', 'repeater', 'comparator', 'lever', 'button', 'bulb', 'redstone_lamp');
     this.warnings = this._collectWarnings();
     this.settle();
   }
@@ -445,6 +447,47 @@ export class Sim {
       this.tick();
     }
     return maxTicks;
+  }
+
+  // ------------------------------------------------ snapshots (used by timeline.js)
+  /** Complete mutable state: block states, scheduled ticks (in order), button timers, dust, bulb edges. */
+  snapshot() {
+    const dust = new Uint8Array(this.wires.length);
+    this.wires.forEach((w, i) => { dust[i] = this.dust.get(w) ?? 0; });
+    return {
+      t: this.t,
+      props: this.dynamic.map((k) => ({ ...this.b.get(k).props })),
+      pending: [...this.pending].map(([k, [d, v]]) => [k, d, v]),
+      buttons: [...this.buttonRelease],
+      dust,
+      bulbPrev: [...this.bulbPrev],
+    };
+  }
+  restore(s) {
+    this.t = s.t;
+    this.dynamic.forEach((k, i) => { this.b.get(k).props = { ...s.props[i] }; });
+    this.pending = new Map(s.pending.map(([k, d, v]) => [k, [d, v]]));
+    this.buttonRelease = new Map(s.buttons);
+    this.dust = new Map(this.wires.map((w, i) => [w, s.dust[i]]));
+    this.bulbPrev = new Map(s.bulbPrev);
+  }
+  /** Cheap per-tick fingerprint of visible state, for change detection. */
+  visibleState() {
+    const out = new Int16Array(this.dynamic.length + this.wires.length);
+    this.dynamic.forEach((k, i) => {
+      const pr = this.b.get(k).props;
+      out[i] = (pr.lit === 'true') | ((pr.powered === 'true') << 1) | ((pr.locked === 'true') << 2) | (Number(pr._out ?? 0) << 3);
+    });
+    const n = this.dynamic.length;
+    this.wires.forEach((w, i) => { out[n + i] = this.dust.get(w) ?? 0; });
+    return out;
+  }
+  /** Keys whose visible state differs between two visibleState() arrays. */
+  changedKeys(a, b) {
+    const keys = [];
+    const n = this.dynamic.length;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) keys.push(i < n ? this.dynamic[i] : this.wires[i - n]);
+    return keys;
   }
 
   // ------------------------------------------------ inspection helpers
