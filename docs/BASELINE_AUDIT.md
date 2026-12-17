@@ -1,30 +1,40 @@
-# Baseline audit — 2026-12-16
+# Baseline audit
 
-## What the handoff reports
-The handoff (§6) puts the original code at `/home/claude/rs`: `schem.py`, `sim.py`, `router.py`, `hexcell.py`,
-`build_hexcounter.py`, `export.py`, `add_hc_viewer.py`, `redstone_viewer.html` (v1), `archive_catalog.json`
-(202 entries), 193 LRA `.schem` files, `REDSTONE_KNOWLEDGE.md`, `PROJECT_BRIEF.md` and five example circuits.
+## 2026-12-17: baseline recovered (`rs_v1.zip` + `sim.py` from the owner)
 
-## What actually exists
-None of it. `/home/claude/rs` belonged to an earlier, temporary workspace. These places were searched and none holds a copy:
-the current workspace, the project's shared files (which hold only the two handoff PDFs), the owner's
-GitHub repositories (code search for `redstone` / `archive_catalog`), and the folder names in the owner's
-Downloads, Documents, OneDrive, Desktop and AppData folders.
+The zip holds 31 files: the Python tools, docs, `archive_catalog.json` (202 entries), the v1 viewer and the **5 project
+circuits**. The uploaded `sim.py` is byte-identical to the one in the zip. The code is preserved in `baseline/rs_v1/`;
+the four project-owned circuits are in `test/parity/`.
+An older `redstone_toolkit.zip` nested in the zip contains an earlier, smaller `sim.py` (11.4 KB vs 15.1 KB); it is not used.
 
-Consequently **no baseline test was run**, and every figure in §6 (159/193 simulator coverage, the five circuit
-results, the 193 files read without failure) remains *reported, not reproduced*.
+**Missing:** the 193 Logical Redstone Archive `.schem` files. The catalogue lists them, but the files themselves were never
+in the folder. `corpus.py` therefore cannot run, and the reported "193/193 read" and "159/193 simulator coverage" figures stay unreproduced.
 
-## Discrepancies between the documents
-- The original handoff says "four verified circuits" and "everything passes its tests". It lists five circuits, and none was
-  tested in Minecraft. Rev 2.0 corrects this.
-- The original handoff says "Game: Java Edition, latest release". The files are tagged 1.21.4 / DataVersion 4189. The owner's PC
-  has PrismLauncher client jars for 1.21.1 and 26.2 only, both in modpack instances. The version is unconfirmed.
-- The original handoff says "height is more forgiving than width; stack vertically". Rev 2.0 replaces this with speed-first,
-  near-cubic packing.
-- Dimension convention: the original uses W×H×L; Rev 2.0 uses W×L×H plus axis X×Y×Z and the installed envelope.
+### Baseline tests, run 2026-12-17 (Python 3.13, unmodified code, in a scratch copy)
 
-## What can be reused
-Nothing, until the folder is recovered. If it is recovered: `schem.py` serves as the M1 parity oracle; `sim.py` plus its
-action scripts become the M2 port source and oracle; `archive_catalog.json` and the `.schem` files feed the library
-browser; the v1 viewer's layer slider and tap inspector inform M5. If it is not recovered, the LRA can be re-fetched privately from its
-public repository, but `sim.py` would have to be rebuilt from the mechanics list in §6 and REDSTONE_KNOWLEDGE (also lost).
+| Script | Result | Time |
+|---|---|---|
+| `test.py` | Round-trip OK for copper bulb counter and hex memory. Counter 0→15→0→2 ✓. Hex memory: start 0, write **14**, hold 14 after 200 gt, reset 0, write 14 | 0.1 s |
+| `test_glass.py` | Stone ladder passes both ways; glass and lime glass pass up only (down: 0, 0, 15) ✓ matches the glass rule | <0.1 s |
+| `test_cell.py` | 16-state cell: +1 ×17 gives 1…15 then carry; −1 ×17 gives 14…0 then borrow; set 15; reset 0 ✓ | 0.3 s |
+| `test_hc2.py` | Hex counter, 300 random presses: 0 failures ✓ | 15 s |
+| `test_hexcounter.py` (extra) | Up 260, down 270, random 300: 0 failures ✓ | 38 s |
+| `test_3n.py` (extra) | ×3 multiplier, all 16 inputs correct ✓ | 26 s |
+| Shipped `hex_counter_255_v1.schem` file itself (scratch script replaying `export_hc.py`'s checks) | Up sweep with 255→0, down sweep with 0→255: 0 failures; reset→0; 300 random: 0 failures ✓ | 37 s |
+
+All of these are S1 (project simulation only). None of them is V3.
+
+### Discrepancies vs the handoff
+1. **The tests are print scripts, not assertions.** Only the "failures N" counts and `test_3n` "ok" lines are self-checking; the rest has to be read by eye.
+2. **`test_hc2.py` / `test_hexcounter.py` test the in-memory build, not the saved file.** The saved `.schem` differs in 110 block states (export adds dust shape and power, diode defaults). The file was verified separately above and passes.
+3. **`hex_memory_cell` stores 14 on write, not 15.** This matches the knowledge note that the HEX001-style ring holds 0–14. The handoff only says "write, hold, reset, write".
+4. **`schem.py` loses block-entity ids on load.** `load()` keeps only the `Data` compound; a later `save()` writes `Id: minecraft:unknown`. The shipped files are fine (comparator ×18, barrel ×8 in the hex counter), but any Python load→save cycle corrupts the ids. This does not affect the JS reader.
+5. **`accumulator_8bit_v1.schem` has no test script.** It is a resave of LRA OTHERSEQ001, a third-party design, so it is kept out of the repo fixtures.
+6. `test.py` rewrites two of the shipped `.schem` files. The bytes change (gzip timestamp) but the content is identical.
+7. Every file is tagged DataVersion 4189 (1.21.4). The game version is still unconfirmed.
+
+### M1 parity with `schem.py`
+The JS reader matches `schem.py` on all 5 baseline circuits and the 3 Sponge fixtures: size, every block state (after sorting property order), block-entity positions and comparator `OutputSignal`. 4 of these are in `test/parity.test.mjs`.
+
+## 2026-12-16: first audit
+`/home/claude/rs` was missing (earlier temporary workspace). M1 was built against independent fixtures until the owner supplied the zip.

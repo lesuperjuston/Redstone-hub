@@ -1,0 +1,3150 @@
+[
+{
+"code": "ADD001",
+"name": "4 Digit Hex Carry Cancel Adder",
+"category": "adders-subtractors",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "2 4-digit hex numbers",
+"output": "5-digit hex sum",
+"files": [
+"ADD001_hex_cca.schem"
+],
+"path": "Archive/ADD_adders-subtractors/ADD001_4_Digit_Hex_Carry_Cancel_Adder"
+},
+{
+"code": "ADD002",
+"name": "Fast 5hz 8-bit Carry Cancel Adder (CCA)",
+"category": "adders-subtractors",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "3 ticks",
+"input": "2 8b numbers",
+"output": "8b sum",
+"files": [
+"ADD002_5HzCCA.schem"
+],
+"path": "Archive/ADD_adders-subtractors/ADD002_Fast_5hz_8-bit_Carry_Cancel_Adder_CCA"
+},
+{
+"code": "ADD003",
+"name": "Fast 8-bit Carry Cancel Adder (CCA)",
+"category": "adders-subtractors",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "3 ticks",
+"input": "2 8b numbers",
+"output": "8b sum",
+"files": [
+"ADD003_8bit_cca_3t.schem"
+],
+"path": "Archive/ADD_adders-subtractors/ADD003_Fast_8-bit_Carry_Cancel_Adder_CCA"
+},
+{
+"code": "ADD004",
+"name": "8-bit Instant Carry Adder (ICA)",
+"category": "adders-subtractors",
+"tags": [
+"Tested & Functional"
+],
+"speed": "4 ticks",
+"input": "2 8b numbers",
+"output": "8b sum",
+"files": [
+"ADD004_8bit_ica.schem"
+],
+"path": "Archive/ADD_adders-subtractors/ADD004_8-bit_Instant_Carry_Adder_ICA"
+},
+{
+"code": "ADD005",
+"name": "8-bit Carry Look-Everywhere Adder (CLE)",
+"category": "adders-subtractors",
+"tags": [
+"Tested & Functional"
+],
+"speed": "4 ticks",
+"input": "2 8b numbers",
+"output": "8b sum",
+"files": [
+"ADD005_8bit_cle.schem"
+],
+"path": "Archive/ADD_adders-subtractors/ADD005_8-bit_Carry_Look-Everywhere_Adder_CLE"
+},
+{
+"code": "ADD006",
+"name": "8-bit 5hz Carry Cancel Adder (CCA)",
+"category": "adders-subtractors",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "6 ticks",
+"input": "2 8b numbers",
+"output": "8b sum",
+"files": [
+"ADD006_8bit_5hz_cca.schem"
+],
+"path": "Archive/ADD_adders-subtractors/ADD006_8-bit_5hz_Carry_Cancel_Adder_CCA"
+},
+{
+"code": "ADD007",
+"name": "8-bit Carry Cancel Adder",
+"category": "adders-subtractors",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "5 ticks",
+"input": "2 8b numbers",
+"output": "8b sum",
+"files": [
+"ADD007_8bit_cca_matt.schem"
+],
+"path": "Archive/ADD_adders-subtractors/ADD007_8-bit_Carry_Cancel_Adder"
+},
+{
+"code": "ADD008",
+"name": "Basic Ripple Carry Adder (RCA)",
+"category": "adders-subtractors",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "A, B, Cin",
+"output": "Sum, Cout",
+"files": [
+"ADD008_rca.schem"
+],
+"path": "Archive/ADD_adders-subtractors/ADD008_Basic_Ripple_Carry_Adder_RCA"
+},
+{
+"code": "ADD009",
+"name": "16-bit Carry Cancel Adder (CCA)",
+"category": "adders-subtractors",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "3 ticks w/ 2 tick carry to upper 8 bits",
+"input": "2 16b numbers",
+"output": "16b sum",
+"files": [
+"ADD009_16bit_cca.schem"
+],
+"path": "Archive/ADD_adders-subtractors/ADD009_16-bit_Carry_Cancel_Adder_CCA"
+},
+{
+"code": "ADD010",
+"name": "Fast 5hz 8-bit Carry Cancel Adder (CCA)",
+"category": "adders-subtractors",
+"tags": [
+"Tested & Functional"
+],
+"speed": "3 ticks",
+"input": "2 8b numbers",
+"output": "8b sum",
+"files": [
+"ADD010_8bit_cca_3t5hz.schem"
+],
+"path": "Archive/ADD_adders-subtractors/ADD010_Fast_5hz_8-bit_Carry_Cancel_Adder_CCA"
+},
+{
+"code": "ADD011",
+"name": "10 bit 3 tick CCA",
+"category": "adders-subtractors",
+"tags": [
+"Tested & Functional"
+],
+"speed": "3 ticks",
+"input": "2 10-bit inputs, carry-in",
+"output": "10-bit output, carry-out",
+"files": [
+"ADD011_Mixel10bCCA.schem"
+],
+"path": "Archive/ADD_adders-subtractors/ADD011_10_bit_3_tick_CCA"
+},
+{
+"code": "ADD012",
+"name": "Hexadecimal Carry Cancel Adder (hex_cca_16nibbles)",
+"category": "adders-subtractors",
+"tags": [
+"Tested & Functional"
+],
+"speed": "6 ticks, 5 hz pipelineable",
+"input": "Hexadecimal, Double density",
+"output": "Hexadecimal, Double density",
+"files": [
+"ADD012_hex_cca_16nibbles.schem"
+],
+"path": "Archive/ADD_adders-subtractors/ADD012_Hexadecimal_Carry_Cancel_Adder_hex_cca_16nibbles"
+},
+{
+"code": "ADD013",
+"name": "Hexadecimal Carry Cancel Adder (5t, 5hz)",
+"category": "adders-subtractors",
+"tags": [
+"Tested & Functional"
+],
+"speed": "5 ticks, 5 hertz",
+"input": "Hexadecimal, 8 nibbles (32 bits), Carry in",
+"output": "Hexadecimal, 8 nibbles (32 bits), Carry out",
+"files": [
+"ADD013_5t_5hz_hex_cca.schem"
+],
+"path": "Archive/ADD_adders-subtractors/ADD013_Hexadecimal_Carry_Cancel_Adder_5t_5hz"
+},
+{
+"code": "ADD014",
+"name": "3 Tick Carry Look Everywhere Adder",
+"category": "adders-subtractors",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "3 ticks",
+"input": "Two 8b values, Carry in",
+"output": "One 8b sum, Carry out",
+"files": [
+"ADD014_3tCLE_5.schem"
+],
+"path": "Archive/ADD_adders-subtractors/ADD014_3_Tick_Carry_Look_Everywhere_Adder"
+},
+{
+"code": "ALU001",
+"name": "8 bit ALU (CCA-based)",
+"category": "alus",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "2 8b numbers, 11 operation options",
+"output": "8b number",
+"files": [
+"ALU001_alu_cca.schem"
+],
+"path": "Archive/ALU_alus/ALU001_8_bit_ALU_CCA-based"
+},
+{
+"code": "ALU002",
+"name": "16-Bit Arithmetic Logic Unit",
+"category": "alus",
+"tags": [
+"Tested & Functional"
+],
+"speed": "18 rt from input to output",
+"input": "2 16b numbers, 7 levers to control operation",
+"output": "1 16b number",
+"files": [
+"ALU002_16bit_ALU.schem"
+],
+"path": "Archive/ALU_alus/ALU002_16-Bit_Arithmetic_Logic_Unit"
+},
+{
+"code": "ALU003",
+"name": "small 4rt alu",
+"category": "alus",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "4rt (For all operations)",
+"input": "A and B (8 bit), !A, !B, Xor (FC), And, Cin, Rsh",
+"output": "C (8 bit), Cout",
+"files": [
+"ALU003_Flyingdeans204rt20alu.schem"
+],
+"path": "Archive/ALU_alus/ALU003_small_4rt_alu"
+},
+{
+"code": "BCDTOBIN001",
+"name": "8-bit Sequential BCD to Binary",
+"category": "bcd-to-binary",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "BCD digit, Type button, Clear button",
+"output": "8b number",
+"files": [
+"BCDTOBIN001_8bit_seq_bcd_to_binary.schem"
+],
+"path": "Archive/BCDTOBIN_bcd-to-binary/BCDTOBIN001_8-bit_Sequential_BCD_to_Binary"
+},
+{
+"code": "BCDTOBIN002",
+"name": "DectoBin Converter",
+"category": "bcd-to-binary",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "`2*floor(x/log(2))+x+3` redstone ticks (x = # of digits in input)",
+"input": "n digit value as ss on the bottom",
+"output": "n bit value on the side",
+"files": [
+"BCDTOBIN002_DectoBin_Converter.schem"
+],
+"path": "Archive/BCDTOBIN_bcd-to-binary/BCDTOBIN002_DectoBin_Converter"
+},
+{
+"code": "BCDTOBIN003",
+"name": "Fractional DectoBin Converter",
+"category": "bcd-to-binary",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "2(d-1)+2(p-1)+3rt, (d = # of digits in input, p = degree of precision or # of binary outputs)",
+"input": "n digit value as ss on the top",
+"output": "n bit value on the side (MSB at the top)",
+"files": [
+"BCDTOBIN003_Fractional_DectoBin_Converter.schem"
+],
+"path": "Archive/BCDTOBIN_bcd-to-binary/BCDTOBIN003_Fractional_DectoBin_Converter"
+},
+{
+"code": "BCDTOBIN004",
+"name": "Sequential BCD to Bin Converter (32 Bits)",
+"category": "bcd-to-binary",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "BCD digit, Shift, Clear",
+"output": "32b integer",
+"files": [
+"BCDTOBIN004_Seq_BCD_to_Bin_Converter_32b.schem",
+"BCDTOBIN004_Seq_BCD_to_Bin_Converter_32b.litematic"
+],
+"path": "Archive/BCDTOBIN_bcd-to-binary/BCDTOBIN004_Sequential_BCD_to_Bin_Converter_32_Bits"
+},
+{
+"code": "BEDROCK001",
+"name": "32-Bit Serial Binary to BCD",
+"category": "bedrock-devices",
+"tags": [
+"Tested & Functional"
+],
+"speed": "103 RT",
+"input": "32-Bit No., reset button, and calculate button",
+"output": "10 digit BCD No.",
+"files": [
+"BEDROCK001_BCD2B_-_2.mcstructure",
+"BEDROCK001_BCD2B_-_1_.mcstructure"
+],
+"path": "Archive/BEDROCK_bedrock-devices/BEDROCK001_32-Bit_Serial_Binary_to_BCD"
+},
+{
+"code": "BEDROCK002",
+"name": "16-Bit Sequential Multiplier",
+"category": "bedrock-devices",
+"tags": [
+"Tested & Functional"
+],
+"speed": "Dependent on A, B inputs but longest case is 93 RT",
+"input": "16-Bit No. (A, B), reset button, and calculate button",
+"output": "32-Bit No.",
+"files": [
+"BEDROCK002_16-Bit_Multiplier.mcstructure"
+],
+"path": "Archive/BEDROCK_bedrock-devices/BEDROCK002_16-Bit_Sequential_Multiplier"
+},
+{
+"code": "BEDROCK003",
+"name": "16-Bit Sequential Divider",
+"category": "bedrock-devices",
+"tags": [
+"Tested & Functional"
+],
+"speed": "213 RT",
+"input": "16-Bit No. (A, B), reset button, and calculate button",
+"output": "16-Bit No. (Answer & Remainder)",
+"files": [
+"BEDROCK003_16-Bit_Divider.mcstructure"
+],
+"path": "Archive/BEDROCK_bedrock-devices/BEDROCK003_16-Bit_Sequential_Divider"
+},
+{
+"code": "BEDROCK004",
+"name": "16-Bit BCD to Binary",
+"category": "bedrock-devices",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "BCD Digit, reset button, and calculate button",
+"output": "16-Bit No.",
+"files": [
+"BEDROCK004_B2BCD.mcstructure"
+],
+"path": "Archive/BEDROCK_bedrock-devices/BEDROCK004_16-Bit_BCD_to_Binary"
+},
+{
+"code": "BEDROCK005",
+"name": "Multiplier",
+"category": "bedrock-devices",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"BEDROCK005_Multiplier.mcstructure"
+],
+"path": "Archive/BEDROCK_bedrock-devices/BEDROCK005_Multiplier"
+},
+{
+"code": "BEDROCK006",
+"name": "Bedrock 8 bit CCA",
+"category": "bedrock-devices",
+"tags": [
+"Tested & Functional"
+],
+"speed": "7 ticks",
+"input": "",
+"output": "",
+"files": [
+"BEDROCK006_CCA_FL.mcstructure",
+"BEDROCK006_CCA_FR.mcstructure"
+],
+"path": "Archive/BEDROCK_bedrock-devices/BEDROCK006_Bedrock_8_bit_CCA"
+},
+{
+"code": "BEDROCK007",
+"name": "Bedrock RCA",
+"category": "bedrock-devices",
+"tags": [
+"Tested & Functional"
+],
+"speed": "6 tick / layer (carry) & 3 tick to calc result after carry",
+"input": "",
+"output": "",
+"files": [
+"BEDROCK007_RCA.mcstructure"
+],
+"path": "Archive/BEDROCK_bedrock-devices/BEDROCK007_Bedrock_RCA"
+},
+{
+"code": "BEDROCK008",
+"name": "Subtractor",
+"category": "bedrock-devices",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"BEDROCK008_Subtractor.mcstructure",
+"BEDROCK008_Subtractor_one_that_dont_work.mcstructure"
+],
+"path": "Archive/BEDROCK_bedrock-devices/BEDROCK008_Subtractor"
+},
+{
+"code": "BEDROCK009",
+"name": "Subtrator 6 ticks",
+"category": "bedrock-devices",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"BEDROCK009_SUB_.mcstructure"
+],
+"path": "Archive/BEDROCK_bedrock-devices/BEDROCK009_Subtrator_6_ticks"
+},
+{
+"code": "BEDROCK010",
+"name": "CCA 5 TICKS",
+"category": "bedrock-devices",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"BEDROCK010_CCA.mcstructure"
+],
+"path": "Archive/BEDROCK_bedrock-devices/BEDROCK010_CCA_5_TICKS"
+},
+{
+"code": "BINTOBCD001",
+"name": "8-bit Combinational Binary to BCD",
+"category": "binary-to-bcd",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "8b number",
+"output": "3 BCD digits",
+"files": [
+"BINTOBCD001_8bit_comb_binary_to_bcd.schem"
+],
+"path": "Archive/BINTOBCD_binary-to-bcd/BINTOBCD001_8-bit_Combinational_Binary_to_BCD"
+},
+{
+"code": "BINTOBCD002",
+"name": "8-bit Sequential Binary to BCD",
+"category": "binary-to-bcd",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "8b number, Start button",
+"output": "3 BCD digits",
+"files": [
+"BINTOBCD002_8bit_seq_binary_to_bcd.schem"
+],
+"path": "Archive/BINTOBCD_binary-to-bcd/BINTOBCD002_8-bit_Sequential_Binary_to_BCD"
+},
+{
+"code": "BINTOBCD003",
+"name": "BintoDec Converter 4.2",
+"category": "binary-to-bcd",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "2*b + 1 ticks (b = number of bits)",
+"input": "Nb number",
+"output": "N digit decimal number (signal strength)",
+"files": [
+"BINTOBCD003_BintoDec_Converter_4.2.schem"
+],
+"path": "Archive/BINTOBCD_binary-to-bcd/BINTOBCD003_BintoDec_Converter_4.2"
+},
+{
+"code": "BINTOBCD004",
+"name": "Fractional BintoDec Converter",
+"category": "binary-to-bcd",
+"tags": [
+"Recommended",
+"Tested & Functional"
+],
+"speed": "`3*b` redstone ticks, (b = # of bits in input)",
+"input": "n bit value on the side (MSB at the top)",
+"output": "n digit value as ss on the top",
+"files": [
+"BINTOBCD004_Fractional_BintoDec_Converter.schem"
+],
+"path": "Archive/BINTOBCD_binary-to-bcd/BINTOBCD004_Fractional_BintoDec_Converter"
+},
+{
+"code": "BINTOBCD005",
+"name": "8 bit combinational binary to bcd",
+"category": "binary-to-bcd",
+"tags": [
+"Tested & Functional"
+],
+"speed": "50 rt",
+"input": "8b",
+"output": "3 digit bcd",
+"files": [
+"BINTOBCD005_8bit_combinational_bin2bcd.schem"
+],
+"path": "Archive/BINTOBCD_binary-to-bcd/BINTOBCD005_8_bit_combinational_binary_to_bcd"
+},
+{
+"code": "BINTOHEX001",
+"name": "Small Binary to Hex",
+"category": "binary-to-hex",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "3 ticks",
+"input": "4b number",
+"output": "Hex number",
+"files": [
+"BINTOHEX001_small_bin_to_hex.schem"
+],
+"path": "Archive/BINTOHEX_binary-to-hex/BINTOHEX001_Small_Binary_to_Hex"
+},
+{
+"code": "BINTOHEX002",
+"name": "Fast Binary to Hex (2 versions)",
+"category": "binary-to-hex",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "2 ticks",
+"input": "4b number",
+"output": "Hex number (on the glass)",
+"files": [
+"BINTOHEX002_fast_bin_to_hex.schem"
+],
+"path": "Archive/BINTOHEX_binary-to-hex/BINTOHEX002_Fast_Binary_to_Hex_2_versions"
+},
+{
+"code": "BINTOHEX003",
+"name": "5t vertical binary to hex",
+"category": "binary-to-hex",
+"tags": [
+"Tested & Functional"
+],
+"speed": "5t",
+"input": "4b number",
+"output": "1 digit hex number",
+"files": [
+"BINTOHEX003_vertical_binary2hex.schem"
+],
+"path": "Archive/BINTOHEX_binary-to-hex/BINTOHEX003_5t_vertical_binary_to_hex"
+},
+{
+"code": "CHARDISPLAY001",
+"name": "16 Segment Display",
+"category": "character-displays",
+"tags": [
+"Tested & Functional"
+],
+"speed": "8 ticks",
+"input": "4 Hex inputs",
+"output": "The lamps display",
+"files": [
+"CHARDISPLAY001_16seg_5.schem"
+],
+"path": "Archive/CHARDISPLAY_character-displays/CHARDISPLAY001_16_Segment_Display"
+},
+{
+"code": "CHARDISPLAY002",
+"name": "Word Processor",
+"category": "character-displays",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "7b character code, Type button",
+"output": "",
+"files": [
+"CHARDISPLAY002_word_processor.schem"
+],
+"path": "Archive/CHARDISPLAY_character-displays/CHARDISPLAY002_Word_Processor"
+},
+{
+"code": "CHARDISPLAY003",
+"name": "32x32 pixel/4x6 sprite display",
+"category": "character-displays",
+"tags": [
+"Tested & Functional"
+],
+"speed": "Draws sprite in 4rt (6 pixels / 1rt)",
+"input": "- pixel x (5 bit)",
+"output": "Lamps",
+"files": [
+"CHARDISPLAY003_screen_32x32_4x6_sprite_bottom_left.schem"
+],
+"path": "Archive/CHARDISPLAY_character-displays/CHARDISPLAY003_32x32_pixel4x6_sprite_display"
+},
+{
+"code": "COUNT001",
+"name": "8-bit Counter with Load",
+"category": "counters",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "8b number, Load button, Count up button",
+"output": "8b number",
+"files": [
+"COUNT001_8bit_counter_load.schem"
+],
+"path": "Archive/COUNT_counters/COUNT001_8-bit_Counter_with_Load"
+},
+{
+"code": "COUNT002",
+"name": "8-bit Up/Down Counter with Load",
+"category": "counters",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "8b number, Load button, Count button, Up/down lever",
+"output": "8b number",
+"files": [
+"COUNT002_8bit_updown_counter.schem"
+],
+"path": "Archive/COUNT_counters/COUNT002_8-bit_UpDown_Counter_with_Load"
+},
+{
+"code": "COUNT003",
+"name": "8-bit Counter (3x3)",
+"category": "counters",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "Count button",
+"output": "8b number",
+"files": [
+"COUNT003_8bit_counter.schem"
+],
+"path": "Archive/COUNT_counters/COUNT003_8-bit_Counter_3x3"
+},
+{
+"code": "COUNT004",
+"name": "Up/Down counter with load",
+"category": "counters",
+"tags": [
+"Tested & Functional"
+],
+"speed": "the count is 4 ticks and the load 6 ticks",
+"input": "8-bit number, load button, count button, up or down lever",
+"output": "8-bit number",
+"files": [
+"COUNT004_up_down_load_counter.schem"
+],
+"path": "Archive/COUNT_counters/COUNT004_UpDown_counter_with_load"
+},
+{
+"code": "CROSSWIRE001",
+"name": "Instant crosswire (2 versions)",
+"category": "crosswire",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "0 ticks",
+"input": "8b",
+"output": "8b",
+"files": [
+"CROSSWIRE001_instant_crosswire.schem"
+],
+"path": "Archive/CROSSWIRE_crosswire/CROSSWIRE001_Instant_crosswire_2_versions"
+},
+{
+"code": "CROSSWIRE002",
+"name": "Classic crosswire",
+"category": "crosswire",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "1 tick",
+"input": "5b",
+"output": "5b",
+"files": [
+"CROSSWIRE002_classic_crosswire.schem"
+],
+"path": "Archive/CROSSWIRE_crosswire/CROSSWIRE002_Classic_crosswire"
+},
+{
+"code": "DECODE001",
+"name": "Decoder (vertical to vertical)",
+"category": "decoders",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "2 ticks",
+"input": "4b decoding",
+"output": "4b one-hot (if uniquely programmed)",
+"files": [
+"DECODE001_decode_v2v.schem"
+],
+"path": "Archive/DECODE_decoders/DECODE001_Decoder_vertical_to_vertical"
+},
+{
+"code": "DECODE002",
+"name": "Decoder (vertical to horizontal)",
+"category": "decoders",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "2 ticks",
+"input": "4b decoding",
+"output": "4b one-hot (if uniquely programmed)",
+"files": [
+"DECODE002_decode_v2h.schem"
+],
+"path": "Archive/DECODE_decoders/DECODE002_Decoder_vertical_to_horizontal"
+},
+{
+"code": "DECODE003",
+"name": "Decoder (horizontal to horizontal) (2 versions)",
+"category": "decoders",
+"tags": [
+"Recommended",
+"Tested & Functional"
+],
+"speed": "2 ticks",
+"input": "4b decoding",
+"output": "4b one-hot (if uniquely programmed)",
+"files": [
+"DECODE003_decode_h2h.schem"
+],
+"path": "Archive/DECODE_decoders/DECODE003_Decoder_horizontal_to_horizontal_2_versions"
+},
+{
+"code": "DECODE004",
+"name": "Decoder (horizontal to vertical)",
+"category": "decoders",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "2 ticks",
+"input": "4b decoding",
+"output": "4b one-hot (if uniquely programmed)",
+"files": [
+"DECODE004_decode_h2v.schem"
+],
+"path": "Archive/DECODE_decoders/DECODE004_Decoder_horizontal_to_vertical"
+},
+{
+"code": "DECODE005",
+"name": "2 tick torchless decoder",
+"category": "decoders",
+"tags": [
+"Tested & Functional"
+],
+"speed": "1 tick inverted output, 2 ticks output (for 8 outputs)",
+"input": "Up to 8 bit binary value (Schematic: 3 bits)",
+"output": "One-hot binary value, expandable (Schematic: 8 outputs)",
+"files": [
+"DECODE005_torchlessdecode.schem"
+],
+"path": "Archive/DECODE_decoders/DECODE005_2_tick_torchless_decoder"
+},
+{
+"code": "DECODE006",
+"name": "2 tick torchless tristate decoder",
+"category": "decoders",
+"tags": [
+"Tested & Functional"
+],
+"speed": "2 ticks, 1 tick inverted output",
+"input": "3 bit tri-state value.",
+"output": "8 binary values",
+"files": [
+"DECODE006_torchlesstristatedecoder.schem"
+],
+"path": "Archive/DECODE_decoders/DECODE006_2_tick_torchless_tristate_decoder"
+},
+{
+"code": "DECODE007",
+"name": "Super Tiny Torchless Decoders",
+"category": "decoders",
+"tags": [
+"Tested & Functional"
+],
+"speed": "A: 1 tick, B: 2 ticks",
+"input": "3-bit flipped binary number (For tristate, there are 3 don't care \"X\" bits)",
+"output": "8 result bits (Inverted!) (A: 1ss, B: 15ss)",
+"files": [
+"DECODE007_smalltorchlessb.schem",
+"DECODE007_smalltorchlessa.schem",
+"DECODE007_smalltristateb.schem",
+"DECODE007_smalltristatea.schem"
+],
+"path": "Archive/DECODE_decoders/DECODE007_Super_Tiny_Torchless_Decoders"
+},
+{
+"code": "DISMODULE001",
+"name": "Big 7seg Display Module (Full lamps)",
+"category": "display-modules",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"DISMODULE001_big_7seg_module_flat.schem"
+],
+"path": "Archive/DISMODULE_display-modules/DISMODULE001_Big_7seg_Display_Module_Full_lamps"
+},
+{
+"code": "DISMODULE002",
+"name": "Big 7seg Display Module",
+"category": "display-modules",
+"tags": [
+"Recommended",
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"DISMODULE002_big_7seg_module.schem"
+],
+"path": "Archive/DISMODULE_display-modules/DISMODULE002_Big_7seg_Display_Module"
+},
+{
+"code": "DISMODULE003",
+"name": "Small 7seg Display Module",
+"category": "display-modules",
+"tags": [
+"Recommended",
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"DISMODULE003_small_7seg_module.schem"
+],
+"path": "Archive/DISMODULE_display-modules/DISMODULE003_Small_7seg_Display_Module"
+},
+{
+"code": "DISMODULE004",
+"name": "3x5 Display Module",
+"category": "display-modules",
+"tags": [
+"Recommended",
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"DISMODULE004_3x5_module.schem"
+],
+"path": "Archive/DISMODULE_display-modules/DISMODULE004_3x5_Display_Module"
+},
+{
+"code": "DIVIDE001",
+"name": "8 Bit Divider",
+"category": "dividers",
+"tags": [
+"Broken",
+"Recommended"
+],
+"speed": "52 ticks for quotient, 55 ticks for remainder (pipelined at 5Hz)",
+"input": "2 8 bit levers for A/B",
+"output": "2 8 bit outputs for quotient/remainder",
+"files": [
+"DIVIDE001_5HzDivider_1.schem"
+],
+"path": "Archive/DIVIDE_dividers/DIVIDE001_8_Bit_Divider"
+},
+{
+"code": "DIVIDE002",
+"name": "8-bit Sequential Divider",
+"category": "dividers",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "2 8b numbers, Start button",
+"output": "8b quotient",
+"files": [
+"DIVIDE002_8bit_divider.schem"
+],
+"path": "Archive/DIVIDE_dividers/DIVIDE002_8-bit_Sequential_Divider"
+},
+{
+"code": "DIVIDE003",
+"name": "16-bit Combinational 5hz Divider",
+"category": "dividers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "5hz",
+"input": "2 16b numbers",
+"output": "16b quotient",
+"files": [
+"DIVIDE003_16bit_5hz_divider.schem"
+],
+"path": "Archive/DIVIDE_dividers/DIVIDE003_16-bit_Combinational_5hz_Divider"
+},
+{
+"code": "DIVIDE004",
+"name": "16-bit Sequential Divider",
+"category": "dividers",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "2 16b numbers, Start button",
+"output": "16b quotient",
+"files": [
+"DIVIDE004_16bit_divider.schem"
+],
+"path": "Archive/DIVIDE_dividers/DIVIDE004_16-bit_Sequential_Divider"
+},
+{
+"code": "DIVIDE005",
+"name": "16bit sequential divider with adjustable decomal point",
+"category": "dividers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "9rt/bit + initial 7rt (151rt for 16.0(best case); 286rt for 1.15(worst case))",
+"input": "A(16bit), B(16bit), amount of fractional bits(hex), button to start(9rt pulse)",
+"output": "A/B, A%B",
+"files": [
+"DIVIDE005_16bit_divider_offset.schem"
+],
+"path": "Archive/DIVIDE_dividers/DIVIDE005_16bit_sequential_divider_with_adjustable_decomal_point"
+},
+{
+"code": "DIVIDE006",
+"name": "32 bit sequential (integer) divider without remainder",
+"category": "dividers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "It takes 32 cycles on a 11t clock, so 11t * 32 = 352t = 35.2 seconds, no matter what the inputs are.",
+"input": "two numbers A (max. 32 bit) and B (max. 31 bit)",
+"output": "A // B, i.e. the integer part of A divided by B",
+"files": [
+"DIVIDE006_32bitdivider.schem"
+],
+"path": "Archive/DIVIDE_dividers/DIVIDE006_32_bit_sequential_integer_divider_without_remainder"
+},
+{
+"code": "DIVIDE007",
+"name": "32 bit sequential (integer) divider",
+"category": "dividers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "Takes in total roughly 40 seconds from pressing the \"clock\" button to showing the result.  It takes 11t per bit, so 11t * 32 = 352t = 35.2 seconds, then it does the restoring step, plus additional input & output delays.",
+"input": "two binary numbers A (max. 32 bit) and B (max. 31 bit)",
+"output": "A // B, A % B",
+"files": [
+"DIVIDE007_32bitdiv.schem"
+],
+"path": "Archive/DIVIDE_dividers/DIVIDE007_32_bit_sequential_integer_divider"
+},
+{
+"code": "DIVIDE008",
+"name": "8b 4t/b integer divider",
+"category": "dividers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "4 ticks per bit, 3.33hz",
+"input": "",
+"output": "",
+"files": [
+"DIVIDE008_3_33hz_4tpb_8b_divider_zPippo.schem"
+],
+"path": "Archive/DIVIDE_dividers/DIVIDE008_8b_4tb_integer_divider"
+},
+{
+"code": "DIVIDE009",
+"name": "8b 5t/b integer divider",
+"category": "dividers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "5 ticks per bit, 3.33hz",
+"input": "",
+"output": "",
+"files": [
+"DIVIDE009_3_33hz_5tpb_8b_divider_zPippo.schem"
+],
+"path": "Archive/DIVIDE_dividers/DIVIDE009_8b_5tb_integer_divider"
+},
+{
+"code": "DIVIDE010",
+"name": "Sequential Divider (32 Bits, Adjustable Radix Point)",
+"category": "dividers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "13n+0.2s [130n+22rt, 260n+22gt] (n represents the selected precision.) Uses a 16rt loop.",
+"input": "Two 32b values, Clock, Reset, Precision",
+"output": "Varies based on the Output Setting [Min: 8b, Max: 120b]",
+"files": [
+"DIVIDE010_Flyingdeans_32b_divider_Page_8.litematic",
+"DIVIDE010_Flyingdeans_32b_divider_Page_4.schem",
+"DIVIDE010_Flyingdeans_32b_divider_Page_4.litematic",
+"DIVIDE010_Flyingdeans_32b_divider_Page_8.schem"
+],
+"path": "Archive/DIVIDE_dividers/DIVIDE010_Sequential_Divider_32_Bits_Adjustable_Radix_Point"
+},
+{
+"code": "ENCODE001",
+"name": "Encoder (vertical to vertical)",
+"category": "encoders",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "2 ticks",
+"input": "4b one-hot",
+"output": "4b encoding",
+"files": [
+"ENCODE001_encode_v2v.schem"
+],
+"path": "Archive/ENCODE_encoders/ENCODE001_Encoder_vertical_to_vertical"
+},
+{
+"code": "ENCODE002",
+"name": "Encoder (vertical to horizontal)",
+"category": "encoders",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "1 tick",
+"input": "4b one-hot",
+"output": "4b encoding",
+"files": [
+"ENCODE002_encode_v2h.schem"
+],
+"path": "Archive/ENCODE_encoders/ENCODE002_Encoder_vertical_to_horizontal"
+},
+{
+"code": "ENCODE003",
+"name": "Encoder (horizontal to horizontal)",
+"category": "encoders",
+"tags": [
+"Recommended",
+"Tested & Functional"
+],
+"speed": "2 ticks",
+"input": "4b one-hot",
+"output": "4b encoding",
+"files": [
+"ENCODE003_encode_h2h.schem"
+],
+"path": "Archive/ENCODE_encoders/ENCODE003_Encoder_horizontal_to_horizontal"
+},
+{
+"code": "ENCODE004",
+"name": "Encoder (horizontal to vertical)",
+"category": "encoders",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "1 tick",
+"input": "4b one-hot",
+"output": "4b encoding",
+"files": [
+"ENCODE004_encode_h2v.schem"
+],
+"path": "Archive/ENCODE_encoders/ENCODE004_Encoder_horizontal_to_vertical"
+},
+{
+"code": "ENCODE006",
+"name": "7-to-3 observer encoder",
+"category": "encoders",
+"tags": [
+"Tested & Functional"
+],
+"speed": "1t",
+"input": "7 levers",
+"output": "3b",
+"files": [
+"ENCODE006_7to3_observer_encoder.schem"
+],
+"path": "Archive/ENCODE_encoders/ENCODE006_7-to-3_observer_encoder"
+},
+{
+"code": "FLIPSWAP001",
+"name": "8-bit flipper",
+"category": "flipping-swapping",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "2 ticks",
+"input": "8b",
+"output": "8b",
+"files": [
+"FLIPSWAP001_8bit_flipper.schem"
+],
+"path": "Archive/FLIPSWAP_flipping-swapping/FLIPSWAP001_8-bit_flipper"
+},
+{
+"code": "FLIPSWAP002",
+"name": "8-bit swapper",
+"category": "flipping-swapping",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "2 ticks",
+"input": "2 8b numbers",
+"output": "2 8b numbers",
+"files": [
+"FLIPSWAP002_8bit_swap.schem"
+],
+"path": "Archive/FLIPSWAP_flipping-swapping/FLIPSWAP002_8-bit_swapper"
+},
+{
+"code": "HEXTOBIN001",
+"name": "Hex to Binary",
+"category": "hex-to-binary",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "2 ticks",
+"input": "Hex number",
+"output": "4b number",
+"files": [
+"HEXTOBIN001_h2b.schem"
+],
+"path": "Archive/HEXTOBIN_hex-to-binary/HEXTOBIN001_Hex_to_Binary"
+},
+{
+"code": "HEXTOBIN002",
+"name": "Hex to Binary",
+"category": "hex-to-binary",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "3 ticks",
+"input": "Hex number",
+"output": "4b number",
+"files": [
+"HEXTOBIN002_fast_hex_to_bin.schem"
+],
+"path": "Archive/HEXTOBIN_hex-to-binary/HEXTOBIN002_Hex_to_Binary"
+},
+{
+"code": "HEXTOBIN003",
+"name": "stackable vertical hex to binary",
+"category": "hex-to-binary",
+"tags": [
+"Tested & Functional"
+],
+"speed": "6t",
+"input": "hex number",
+"output": "4b number",
+"files": [
+"HEXTOBIN003_vertical_ripple_hex2binary.schem"
+],
+"path": "Archive/HEXTOBIN_hex-to-binary/HEXTOBIN003_stackable_vertical_hex_to_binary"
+},
+{
+"code": "HEX001",
+"name": "Hex Incrementor/Decrementor",
+"category": "hex-gadgets",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "2 redstone ticks per inc/dec",
+"input": "Increment button, Decrement button",
+"output": "Hex number",
+"files": [
+"HEX001_hex_incdec.schem"
+],
+"path": "Archive/HEX_hex-gadgets/HEX001_Hex_IncrementorDecrementor"
+},
+{
+"code": "HEX002",
+"name": "15-bit Unary Counter",
+"category": "hex-gadgets",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "7 ticks",
+"input": "15b (inverted)",
+"output": "Hex number",
+"files": [
+"HEX002_15bit_unary_counter.schem"
+],
+"path": "Archive/HEX_hex-gadgets/HEX002_15-bit_Unary_Counter"
+},
+{
+"code": "HEX003",
+"name": "8-bit Unary Counter",
+"category": "hex-gadgets",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "4 ticks",
+"input": "8b (inverted)",
+"output": "Hex number",
+"files": [
+"HEX003_8bit_unary_counter.schem"
+],
+"path": "Archive/HEX_hex-gadgets/HEX003_8-bit_Unary_Counter"
+},
+{
+"code": "HEX004",
+"name": "Hex Halfer",
+"category": "hex-gadgets",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "3 ticks",
+"input": "Hex number",
+"output": "Hex number",
+"files": [
+"HEX004_hex_divide_by_2.schem"
+],
+"path": "Archive/HEX_hex-gadgets/HEX004_Hex_Halfer"
+},
+{
+"code": "HEX005",
+"name": "Hex FIFO Register",
+"category": "hex-gadgets",
+"tags": [
+"Recommended",
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"HEX005_hex_fifo.schem"
+],
+"path": "Archive/HEX_hex-gadgets/HEX005_Hex_FIFO_Register"
+},
+{
+"code": "HEX006",
+"name": "Hex FIFO Register (Vertical, Dual-read)",
+"category": "hex-gadgets",
+"tags": [
+"Recommended",
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"HEX006_hex_fifo_vertical.schem"
+],
+"path": "Archive/HEX_hex-gadgets/HEX006_Hex_FIFO_Register_Vertical_Dual-read"
+},
+{
+"code": "HEX007",
+"name": "DisctoHex Reader",
+"category": "hex-gadgets",
+"tags": [
+"Tested & Functional"
+],
+"speed": "8gt between pulses (hopperspeed)",
+"input": "Noteblock on top to start reading,",
+"output": "Signal strength pulses at the front",
+"files": [
+"HEX007_DiscReaderV3.schem"
+],
+"path": "Archive/HEX_hex-gadgets/HEX007_DisctoHex_Reader"
+},
+{
+"code": "HEX008",
+"name": "Modular Hex Equality Check",
+"category": "hex-gadgets",
+"tags": [
+"Tested & Functional"
+],
+"speed": "6gt",
+"input": "1 nibble ss",
+"output": "True/False",
+"files": [
+"HEX008_Hex_Equality_Check.schem",
+"HEX008_Hex_Equality_Check_Single.schem"
+],
+"path": "Archive/HEX_hex-gadgets/HEX008_Modular_Hex_Equality_Check"
+},
+{
+"code": "INTERFACE001",
+"name": "Modern Selector Panel",
+"category": "user-interfaces",
+"tags": [
+"Recommended",
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"INTERFACE001_modern_selector.schem"
+],
+"path": "Archive/INTERFACE_user-interfaces/INTERFACE001_Modern_Selector_Panel"
+},
+{
+"code": "INTERFACE002",
+"name": "Classic Selector Panel",
+"category": "user-interfaces",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"INTERFACE002_classic_selector.schem"
+],
+"path": "Archive/INTERFACE_user-interfaces/INTERFACE002_Classic_Selector_Panel"
+},
+{
+"code": "INTERFACE003",
+"name": "Button Keypad",
+"category": "user-interfaces",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"INTERFACE003_button_keypad.schem"
+],
+"path": "Archive/INTERFACE_user-interfaces/INTERFACE003_Button_Keypad"
+},
+{
+"code": "INTERFACE004",
+"name": "Banner Keyboard",
+"category": "user-interfaces",
+"tags": [
+"Recommended",
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "2 hex numbers",
+"files": [
+"INTERFACE004_banner_keyboard.schem"
+],
+"path": "Archive/INTERFACE_user-interfaces/INTERFACE004_Banner_Keyboard"
+},
+{
+"code": "IOPORT001",
+"name": "WafPortsV2",
+"category": "io-ports",
+"tags": [
+"Tested & Functional"
+],
+"speed": "3rt Read, 6rt Write",
+"input": "7 8b binary Inputs",
+"output": "7 8b binary Outputs",
+"files": [
+"IOPORT001_WafPortsV2.schem"
+],
+"path": "Archive/IOPORT_io-ports/IOPORT001_WafPortsV2"
+},
+{
+"code": "IOPORT002",
+"name": "8-bit parallel I/O port able to connect to 255 other I/O ports",
+"category": "io-ports",
+"tags": [
+"Tested & Functional"
+],
+"speed": "1-Byte per 40 ticks",
+"input": "",
+"output": "",
+"files": [
+"IOPORT002_IO.schem"
+],
+"path": "Archive/IOPORT_io-ports/IOPORT002_8-bit_parallel_IO_port_able_to_connect_to_255_other_IO_ports"
+},
+{
+"code": "LFF001",
+"name": "Horizontal Hex Set-Reset (SR) Latch",
+"category": "latches-flipflops",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"LFF001_hex_rs_latch_horizontal.schem"
+],
+"path": "Archive/LFF_latches-flipflops/LFF001_Horizontal_Hex_Set-Reset_SR_Latch"
+},
+{
+"code": "LFF002",
+"name": "Vertical Hex Set-Reset (SR) Latch",
+"category": "latches-flipflops",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"LFF002_hex_rs_latch_vertical.schem"
+],
+"path": "Archive/LFF_latches-flipflops/LFF002_Vertical_Hex_Set-Reset_SR_Latch"
+},
+{
+"code": "LFF003",
+"name": "Hex Data (D) Latch",
+"category": "latches-flipflops",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"LFF003_hex_d_latch.schem"
+],
+"path": "Archive/LFF_latches-flipflops/LFF003_Hex_Data_D_Latch"
+},
+{
+"code": "LFF004",
+"name": "Toggle (T) Flip-flop (2 versions)",
+"category": "latches-flipflops",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"LFF004_tff.schem"
+],
+"path": "Archive/LFF_latches-flipflops/LFF004_Toggle_T_Flip-flop_2_versions"
+},
+{
+"code": "LFF005",
+"name": "Toggle (T) Flip-flop (2 versions, pistonless)",
+"category": "latches-flipflops",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"LFF005_tff_pistonless.schem"
+],
+"path": "Archive/LFF_latches-flipflops/LFF005_Toggle_T_Flip-flop_2_versions_pistonless"
+},
+{
+"code": "LFF006",
+"name": "Data (D) Latch",
+"category": "latches-flipflops",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"LFF006_dlatch.schem"
+],
+"path": "Archive/LFF_latches-flipflops/LFF006_Data_D_Latch"
+},
+{
+"code": "LFF007",
+"name": "Set-Reset (SR) Latch",
+"category": "latches-flipflops",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"LFF007_srlatch.schem"
+],
+"path": "Archive/LFF_latches-flipflops/LFF007_Set-Reset_SR_Latch"
+},
+{
+"code": "MULTIPY001",
+"name": "8x8 bit combinational multiplier",
+"category": "multipliers",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "12 ticks (3.33Hz throughput)",
+"input": "Two 8 bit binary numbers",
+"output": "One 16 bit binary number",
+"files": [
+"MULTIPY001_12t8bmult.schem"
+],
+"path": "Archive/MULTIPY_multipliers/MULTIPY001_8x8_bit_combinational_multiplier"
+},
+{
+"code": "MULTIPY002",
+"name": "8 Bit Multiplier",
+"category": "multipliers",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "24 ticks (pipelined at 5Hz)",
+"input": "2 8 bit levers for A/B",
+"output": "16 bits output",
+"files": [
+"MULTIPY002_5HzMultiplier_1_2.schem"
+],
+"path": "Archive/MULTIPY_multipliers/MULTIPY002_8_Bit_Multiplier"
+},
+{
+"code": "MULTIPY003",
+"name": "8-bit 5hz Combinational Multiplier",
+"category": "multipliers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "5hz",
+"input": "2 8b numbers",
+"output": "16b product",
+"files": [
+"MULTIPY003_8bit_comb_multiplier.schem"
+],
+"path": "Archive/MULTIPY_multipliers/MULTIPY003_8-bit_5hz_Combinational_Multiplier"
+},
+{
+"code": "MULTIPY004",
+"name": "8-bit Sequential Multiplier",
+"category": "multipliers",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "2 8b numbers, Start button",
+"output": "16b product",
+"files": [
+"MULTIPY004_8bit_multiplier.schem"
+],
+"path": "Archive/MULTIPY_multipliers/MULTIPY004_8-bit_Sequential_Multiplier"
+},
+{
+"code": "MULTIPY005",
+"name": "32 bit multiplier",
+"category": "multipliers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "4t per bit of B, plus additional 2t for every 8 bits of B",
+"input": "Two binary numbers A,B, can both be 32 bit, but want bit-length(A) + bit-length(B) <= 33 in order to ensure correct result",
+"output": "33 bit binary product",
+"files": [
+"MULTIPY005_16bitmult.schem"
+],
+"path": "Archive/MULTIPY_multipliers/MULTIPY005_32_bit_multiplier"
+},
+{
+"code": "MULTIPY006",
+"name": "8-bit 5hz Combinational Multiplier (folded)",
+"category": "multipliers",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "5hz",
+"input": "2 8b numbers",
+"output": "16b product",
+"files": [
+"MULTIPY006_Matt5HzMult.schem"
+],
+"path": "Archive/MULTIPY_multipliers/MULTIPY006_8-bit_5hz_Combinational_Multiplier_folded"
+},
+{
+"code": "MULTIPY007",
+"name": "Sequential Multiplier (32 Bits)",
+"category": "multipliers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "32s [320rt, 640gt] for worst case. Uses a 4rt (+2rt per byte) loop",
+"input": "Two 32b values, Clock, Clear",
+"output": "64b product",
+"files": [
+"MULTIPY007_Flyingdeans_32b_multiplier.schem",
+"MULTIPY007_Flyingdeans_32b_multiplier.litematic"
+],
+"path": "Archive/MULTIPY_multipliers/MULTIPY007_Sequential_Multiplier_32_Bits"
+},
+{
+"code": "MULTIPY008",
+"name": "Combinational 10 Bit Multiplier",
+"category": "multipliers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "52 ticks(26 redstone ticks or 2.6 seconds)",
+"input": "2 10b numbers",
+"output": "20b product",
+"files": [
+"MULTIPY008_10_Bit_Redstone_Multiplier.litematic"
+],
+"path": "Archive/MULTIPY_multipliers/MULTIPY008_Combinational_10_Bit_Multiplier"
+},
+{
+"code": "MULTIPY010",
+"name": "CSA multipliers",
+"category": "multipliers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "Runs on a 3rt clock cycle",
+"input": "Two 8 / 16 / 32 bit numbers",
+"output": "16 / 32 / 64 bit Multiplication result",
+"files": [
+"MULTIPY010_csamult.schem"
+],
+"path": "Archive/MULTIPY_multipliers/MULTIPY010_CSA_multipliers"
+},
+{
+"code": "MULTIPY011",
+"name": "Radix-4 Booth Multipliers",
+"category": "multipliers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "Processes two bits of A every 3rd, so does 4 / 8 / 16 iterations with one iteration being 3rd. The 32 bit multiplier shows the result less than 10 seconds after pressing the \"Start\" button (as far as I am aware).",
+"input": "Two unsigned 8 / 16 / 32 bit numbers",
+"output": "Unsigned 16 / 32 / 64 bit product",
+"files": [
+"MULTIPY011_r4bmult.schem"
+],
+"path": "Archive/MULTIPY_multipliers/MULTIPY011_Radix-4_Booth_Multipliers"
+},
+{
+"code": "NUMDISPLAY001",
+"name": "Fast BCD to 7seg",
+"category": "number-displays",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "4b",
+"output": "",
+"files": [
+"NUMDISPLAY001_fast_bcd_to_7seg.schem"
+],
+"path": "Archive/NUMDISPLAY_number-displays/NUMDISPLAY001_Fast_BCD_to_7seg"
+},
+{
+"code": "NUMDISPLAY002",
+"name": "Fast Hex to 7seg",
+"category": "number-displays",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "4b",
+"output": "",
+"files": [
+"NUMDISPLAY002_fast_hex_to_7seg.schem"
+],
+"path": "Archive/NUMDISPLAY_number-displays/NUMDISPLAY002_Fast_Hex_to_7seg"
+},
+{
+"code": "NUMDISPLAY003",
+"name": "Classic BCD to 7seg",
+"category": "number-displays",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "4b",
+"output": "",
+"files": [
+"NUMDISPLAY003_classic_bcd_to_7seg.schem"
+],
+"path": "Archive/NUMDISPLAY_number-displays/NUMDISPLAY003_Classic_BCD_to_7seg"
+},
+{
+"code": "NUMDISPLAY004",
+"name": "Classic Hex to 7seg",
+"category": "number-displays",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "4b",
+"output": "",
+"files": [
+"NUMDISPLAY004_classic_hex_to_7seg.schem"
+],
+"path": "Archive/NUMDISPLAY_number-displays/NUMDISPLAY004_Classic_Hex_to_7seg"
+},
+{
+"code": "NUMDISPLAY005",
+"name": "Hex Layer Problem (HLP) Displays",
+"category": "number-displays",
+"tags": [
+"Recommended",
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"NUMDISPLAY005_hlp_displays.schem"
+],
+"path": "Archive/NUMDISPLAY_number-displays/NUMDISPLAY005_Hex_Layer_Problem_HLP_Displays"
+},
+{
+"code": "NUMDISPLAY006",
+"name": "Stackable 7-segment Counter",
+"category": "number-displays",
+"tags": [
+"Recommended",
+"Tested & Functional"
+],
+"speed": "",
+"input": "1 observer face",
+"output": "",
+"files": [
+"NUMDISPLAY006_7seg_counter_stackable.schem"
+],
+"path": "Archive/NUMDISPLAY_number-displays/NUMDISPLAY006_Stackable_7-segment_Counter"
+},
+{
+"code": "NUMDISPLAY007",
+"name": "8bit to 7seg (with 2s comp switch)",
+"category": "number-displays",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "8b number, Lever",
+"output": "",
+"files": [
+"NUMDISPLAY007_8bit_display_with_switch.schem"
+],
+"path": "Archive/NUMDISPLAY_number-displays/NUMDISPLAY007_8bit_to_7seg_with_2s_comp_switch"
+},
+{
+"code": "NUMDISPLAY008",
+"name": "Fast BCD to 7seg (Current Fastest) Synced",
+"category": "number-displays",
+"tags": [
+"Tested & Functional"
+],
+"speed": "4rt (3rt to turn on, 4rt to turn off).",
+"input": "4bit Binary",
+"output": "4x7 Number display",
+"files": [
+"NUMDISPLAY008_FAST_BCD_to_7seg.litematic"
+],
+"path": "Archive/NUMDISPLAY_number-displays/NUMDISPLAY008_Fast_BCD_to_7seg_Current_Fastest_Synced"
+},
+{
+"code": "OTHERARITH001",
+"name": "Cosine Lookup Table",
+"category": "other-arithmetic",
+"tags": [
+"Tested & Functional"
+],
+"speed": "9 ticks",
+"input": "8 bit angle - unsigned 1.7 fixed point, radians",
+"output": "8 bit value - signed 1.7 fixed point",
+"files": [
+"OTHERARITH001_coslut.schem"
+],
+"path": "Archive/OTHERARITH_other-arithmetic/OTHERARITH001_Cosine_Lookup_Table"
+},
+{
+"code": "OTHERARITH002",
+"name": "Sine Lookup Table",
+"category": "other-arithmetic",
+"tags": [
+"Tested & Functional"
+],
+"speed": "9 ticks",
+"input": "8 bit angle - unsigned 1.7 fixed point, radians",
+"output": "8 bit value - unsigned 0.8 fixed point",
+"files": [
+"OTHERARITH002_sinlut.schem"
+],
+"path": "Archive/OTHERARITH_other-arithmetic/OTHERARITH002_Sine_Lookup_Table"
+},
+{
+"code": "OTHERARITH003",
+"name": "Tangent Lookup Table",
+"category": "other-arithmetic",
+"tags": [
+"Tested & Functional"
+],
+"speed": "9 ticks",
+"input": "8 bit angle - unsigned 1.7 fixed point, radians",
+"output": "8 bit value - signed 4.4 fixed point",
+"files": [
+"OTHERARITH003_tanlut.schem"
+],
+"path": "Archive/OTHERARITH_other-arithmetic/OTHERARITH003_Tangent_Lookup_Table"
+},
+{
+"code": "OTHERARITH004",
+"name": "5 bit instant signum",
+"category": "other-arithmetic",
+"tags": [
+"Tested & Functional"
+],
+"speed": "0 ticks",
+"input": "5b",
+"output": "5b",
+"files": [
+"OTHERARITH004_5bit_instant_signum.schem"
+],
+"path": "Archive/OTHERARITH_other-arithmetic/OTHERARITH004_5_bit_instant_signum"
+},
+{
+"code": "OTHERARITH005",
+"name": "8 bit instant signum",
+"category": "other-arithmetic",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "0 ticks",
+"input": "8b",
+"output": "8b",
+"files": [
+"OTHERARITH005_8b_signum.schem"
+],
+"path": "Archive/OTHERARITH_other-arithmetic/OTHERARITH005_8_bit_instant_signum"
+},
+{
+"code": "OTHERARITH006",
+"name": "8 bit absolute value",
+"category": "other-arithmetic",
+"tags": [
+"Tested & Functional"
+],
+"speed": "6 ticks",
+"input": "8 bit input",
+"output": "8 bit output (1/6 ss, so use repeater)",
+"files": [
+"OTHERARITH006_8b_absolute.schem"
+],
+"path": "Archive/OTHERARITH_other-arithmetic/OTHERARITH006_8_bit_absolute_value"
+},
+{
+"code": "OTHERARITH007",
+"name": "8b Dorito Logical RSH",
+"category": "other-arithmetic",
+"tags": [
+"Tested & Functional"
+],
+"speed": "Input value 2t latency, Shift value 3t latency",
+"input": "8b value (1ss min), 3b shift value (15ss from lever, 13ss min from decoder)",
+"output": "8b right shifted value",
+"files": [
+"OTHERARITH007_8b_dorito_rsh.schem",
+"OTHERARITH007_8b_Dorito_Logical_RSH_Fix.litematic"
+],
+"path": "Archive/OTHERARITH_other-arithmetic/OTHERARITH007_8b_Dorito_Logical_RSH"
+},
+{
+"code": "OTHERARITH008",
+"name": "8b Dorito LSH",
+"category": "other-arithmetic",
+"tags": [
+"Tested & Functional"
+],
+"speed": "Input value 2t latency, Shift value 3t latency",
+"input": "8b value (1ss min), 3b shift value (15ss from lever)",
+"output": "8b left shifted value",
+"files": [
+"OTHERARITH008_8b_dorito_lsh.schem"
+],
+"path": "Archive/OTHERARITH_other-arithmetic/OTHERARITH008_8b_Dorito_LSH"
+},
+{
+"code": "OTHERARITH009",
+"name": "32 bit cube root extractor",
+"category": "other-arithmetic",
+"tags": [
+"Tested & Functional"
+],
+"speed": "Does 11 iterations, with one iteration needing 28rt (i.e. 2.8 sec). In total, it takes a little over 30 seconds.",
+"input": "Takes in a 32 Bit number A.",
+"output": "Returns C = floor(cuberoot(A)) and the remainder R, i.e. A = C^3 + R.",
+"files": [
+"OTHERARITH009_32bitcbrt.schem"
+],
+"path": "Archive/OTHERARITH_other-arithmetic/OTHERARITH009_32_bit_cube_root_extractor"
+},
+{
+"code": "OTHERCOMB001",
+"name": "Decrementor",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "2 ticks",
+"input": "4b number",
+"output": "4b number",
+"files": [
+"OTHERCOMB001_decrementor.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB001_Decrementor"
+},
+{
+"code": "OTHERCOMB002",
+"name": "8-bit Magnitude Comparator w/ Equals",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "3 ticks",
+"input": "2 8b numbers",
+"output": "At each bit size: 1b for left > right, 1b for left == right",
+"files": [
+"OTHERCOMB002_8bit_magnitude_comparator_with_equals.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB002_8-bit_Magnitude_Comparator_w_Equals"
+},
+{
+"code": "OTHERCOMB003",
+"name": "Negator",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "2 ticks",
+"input": "4b number",
+"output": "4b number",
+"files": [
+"OTHERCOMB003_negator.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB003_Negator"
+},
+{
+"code": "OTHERCOMB004",
+"name": "Incrementor",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "3 ticks",
+"input": "4b number",
+"output": "4b number",
+"files": [
+"OTHERCOMB004_incrementor.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB004_Incrementor"
+},
+{
+"code": "OTHERCOMB005",
+"name": "Small Priority Circuit",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "4b",
+"output": "4b one-hot",
+"files": [
+"OTHERCOMB005_small_priority.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB005_Small_Priority_Circuit"
+},
+{
+"code": "OTHERCOMB006",
+"name": "Fast Priority Circuit",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "2 ticks",
+"input": "4b",
+"output": "4b one-hot",
+"files": [
+"OTHERCOMB006_fast_priority.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB006_Fast_Priority_Circuit"
+},
+{
+"code": "OTHERCOMB007",
+"name": "Choose-n Arbiter",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"OTHERCOMB007_arbiter.schem",
+"OTHERCOMB007_arbiterVertical.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB007_Choose-n_Arbiter"
+},
+{
+"code": "OTHERCOMB008",
+"name": "choose-n banking arbiter",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"OTHERCOMB008_bankingArbiter.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB008_choose-n_banking_arbiter"
+},
+{
+"code": "OTHERCOMB009",
+"name": "2t torchless incrementor (8 bit, FAST)",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional"
+],
+"speed": "2 ticks, 5 Hz pipeline ready",
+"input": "8-bit value (15 ss)",
+"output": "8-bit value (1 ss min)",
+"files": [
+"OTHERCOMB009_2tinc.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB009_2t_torchless_incrementor_8_bit_FAST"
+},
+{
+"code": "OTHERCOMB010",
+"name": "2t/port 3-wide CAM",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"OTHERCOMB010_CAM.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB010_2tport_3-wide_CAM"
+},
+{
+"code": "OTHERCOMB011",
+"name": "fastest and smallest possible 1t/port vertical read ports",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"OTHERCOMB011_readports.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB011_fastest_and_smallest_possible_1tport_vertical_read_ports"
+},
+{
+"code": "OTHERCOMB012",
+"name": "fastest and smallest possible 1t/port vertical write ports",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"OTHERCOMB012_writeports.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB012_fastest_and_smallest_possible_1tport_vertical_write_ports"
+},
+{
+"code": "OTHERCOMB013",
+"name": "cancellable priority encoder",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"OTHERCOMB013_cancelPriorityEncoder.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB013_cancellable_priority_encoder"
+},
+{
+"code": "OTHERCOMB015",
+"name": "3-tick absolute value",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "8 bit signed number HARD POWER",
+"output": "8 bit absolute value 15ss",
+"files": [
+"OTHERCOMB015_3tabsval.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB015_3-tick_absolute_value"
+},
+{
+"code": "OTHERCOMB016",
+"name": "15bit vertical priority schematic",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional"
+],
+"speed": "2t",
+"input": "15b number (any bits on or off)",
+"output": "15b number (only 1 bit on or all off)",
+"files": [
+"OTHERCOMB016_15bit_vertical_priority.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB016_15bit_vertical_priority_schematic"
+},
+{
+"code": "OTHERCOMB017",
+"name": "8 bit Binary Comparator",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional"
+],
+"speed": "8rt",
+"input": "8b input A, 8b input B",
+"output": "3 flags: A < B, A > B, A = B",
+"files": [
+"OTHERCOMB017_8bit_binary_comparator.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB017_8_bit_Binary_Comparator"
+},
+{
+"code": "OTHERCOMB018",
+"name": "32 bit Hex Comparator",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional"
+],
+"speed": "10rt",
+"input": "32b input A, 32b input B",
+"output": "3 flags: A < B, A > B, A = B",
+"files": [
+"OTHERCOMB018_32bit_hex_comparator.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB018_32_bit_Hex_Comparator"
+},
+{
+"code": "OTHERCOMB019",
+"name": "8 bit priority circuit",
+"category": "other-combinational",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "8b number",
+"output": "one-hot 8 bit number",
+"files": [
+"OTHERCOMB019_8b_priority.schem"
+],
+"path": "Archive/OTHERCOMB_other-combinational/OTHERCOMB019_8_bit_priority_circuit"
+},
+{
+"code": "OTHERCPU001",
+"name": "Big Math Units",
+"category": "other-cpu",
+"tags": [
+"Tested & Functional"
+],
+"speed": "Division and Modulo 112rt, Multiplication and Square 76rt, Square root 127rt",
+"input": "Numbers 8b A and 8b B, Start calculating, Multiply, Divide, Modulo, Square, Square Root",
+"output": "8b value, Finished calculating",
+"files": [
+"OTHERCPU001_big_math_units.schem"
+],
+"path": "Archive/OTHERCPU_other-cpu/OTHERCPU001_Big_Math_Units"
+},
+{
+"code": "OTHERDISPLAY001",
+"name": "Signal Strength Matrix Decoder (from Pacman)",
+"category": "other-displays",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "5b X, 5b Y, 4b strength",
+"output": "",
+"files": [
+"OTHERDISPLAY001_ss_matrix_decoder.schem"
+],
+"path": "Archive/OTHERDISPLAY_other-displays/OTHERDISPLAY001_Signal_Strength_Matrix_Decoder_from_Pacman"
+},
+{
+"code": "OTHERDISPLAY002",
+"name": "Loading Icon",
+"category": "other-displays",
+"tags": [
+"Recommended",
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"OTHERDISPLAY002_loading_icon.schem"
+],
+"path": "Archive/OTHERDISPLAY_other-displays/OTHERDISPLAY002_Loading_Icon"
+},
+{
+"code": "OTHERDISPLAY003",
+"name": "64x64 Expandable Matrix Decoder",
+"category": "other-displays",
+"tags": [
+"Tested & Functional"
+],
+"speed": "40 ticks (20 redstone ticks) for farthest pixel.",
+"input": "6b X, 6b Y",
+"output": "plotted pixel",
+"files": [
+"OTHERDISPLAY003_64x64_expandable_decoder_matrix.schem"
+],
+"path": "Archive/OTHERDISPLAY_other-displays/OTHERDISPLAY003_64x64_Expandable_Matrix_Decoder"
+},
+{
+"code": "OTHERSEQ001",
+"name": "8-bit Manual Accumulator",
+"category": "other-sequential",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "8b number, Add button",
+"output": "8b total",
+"files": [
+"OTHERSEQ001_8bit_accumulator.schem"
+],
+"path": "Archive/OTHERSEQ_other-sequential/OTHERSEQ001_8-bit_Manual_Accumulator"
+},
+{
+"code": "OTHERSEQ002",
+"name": "16-bit Automatic Accumulator",
+"category": "other-sequential",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "every 2 ticks",
+"input": "16b number (upside down, 2t pulse)",
+"output": "16b total (upside down, inverted)",
+"files": [
+"OTHERSEQ002_16bit_looping_accumulator.schem"
+],
+"path": "Archive/OTHERSEQ_other-sequential/OTHERSEQ002_16-bit_Automatic_Accumulator"
+},
+{
+"code": "OTHERSEQ003",
+"name": "Configurable clock",
+"category": "other-sequential",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"OTHERSEQ003_config_clock.schem"
+],
+"path": "Archive/OTHERSEQ_other-sequential/OTHERSEQ003_Configurable_clock"
+},
+{
+"code": "PACKDISPLAY001",
+"name": "Color Texture Pack (from ModPunchTree's IRIS)",
+"category": "texture-pack-displays",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "redstone signal strength",
+"output": "16 different color faces on redstone dots",
+"files": [],
+"path": "Archive/PACKDISPLAY_texture-pack-displays/PACKDISPLAY001_Color_Texture_Pack_from_ModPunchTrees_IRIS"
+},
+{
+"code": "PACKDISPLAY002",
+"name": "Black and White Lamp Texture Pack (from Pong)",
+"category": "texture-pack-displays",
+"tags": [
+"Recommended",
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [],
+"path": "Archive/PACKDISPLAY_texture-pack-displays/PACKDISPLAY002_Black_and_White_Lamp_Texture_Pack_from_Pong"
+},
+{
+"code": "PIXDISPLAY001",
+"name": "Passthrough Display",
+"category": "pixel-displays",
+"tags": [
+"Recommended",
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"PIXDISPLAY001_passthrough_display.schem"
+],
+"path": "Archive/PIXDISPLAY_pixel-displays/PIXDISPLAY001_Passthrough_Display"
+},
+{
+"code": "PIXDISPLAY002",
+"name": "4-function Display",
+"category": "pixel-displays",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "3b X, 3b Y, Data, Plot single, Plot all",
+"output": "",
+"files": [
+"PIXDISPLAY002_4function_display.schem"
+],
+"path": "Archive/PIXDISPLAY_pixel-displays/PIXDISPLAY002_4-function_Display"
+},
+{
+"code": "PIXDISPLAY003",
+"name": "ROM Display",
+"category": "pixel-displays",
+"tags": [
+"Recommended",
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"PIXDISPLAY003_rom_display.schem"
+],
+"path": "Archive/PIXDISPLAY_pixel-displays/PIXDISPLAY003_ROM_Display"
+},
+{
+"code": "PIXDISPLAY004",
+"name": "Basic Display",
+"category": "pixel-displays",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"PIXDISPLAY004_basic_display.schem"
+],
+"path": "Archive/PIXDISPLAY_pixel-displays/PIXDISPLAY004_Basic_Display"
+},
+{
+"code": "PIXDISPLAY005",
+"name": "Double-buffered Hex Colour Display",
+"category": "pixel-displays",
+"tags": [
+"Tested & Functional"
+],
+"speed": "Pipelinable at 3 redstone ticks.",
+"input": "Horizontal and vertical coordinates, plus a hex number representing colour.",
+"output": "Draws a pixel into a buffer; can fill the whole buffer with a selected colour and then draw the buffer to the display.",
+"files": [
+"PIXDISPLAY005_ColorScreenByUniAndTony2.schem"
+],
+"path": "Archive/PIXDISPLAY_pixel-displays/PIXDISPLAY005_Double-buffered_Hex_Colour_Display"
+},
+{
+"code": "QSTACK001",
+"name": "16 Layer 10 bit Call Stack",
+"category": "queues-stacks",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "10b data, Clock button, Push/pop lever",
+"output": "10b data at top of stack",
+"files": [
+"QSTACK001_call_stack.schem"
+],
+"path": "Archive/QSTACK_queues-stacks/QSTACK001_16_Layer_10_bit_Call_Stack"
+},
+{
+"code": "RANDOM001",
+"name": "Subset Selector (from 2048)",
+"category": "randomizers",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "4 bits. Press button to start",
+"output": "4b one-hot (pulsed)",
+"files": [
+"RANDOM001_subset_selector.schem"
+],
+"path": "Archive/RANDOM_randomizers/RANDOM001_Subset_Selector_from_2048"
+},
+{
+"code": "RANDOM002",
+"name": "2 way Randomizer",
+"category": "randomizers",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"RANDOM002_2way_randomizer.schem"
+],
+"path": "Archive/RANDOM_randomizers/RANDOM002_2_way_Randomizer"
+},
+{
+"code": "RANDOM003",
+"name": "3 way Randomizer",
+"category": "randomizers",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"RANDOM003_3way_randomizer.schem"
+],
+"path": "Archive/RANDOM_randomizers/RANDOM003_3_way_Randomizer"
+},
+{
+"code": "RANDOM004",
+"name": "9 way Randomizer",
+"category": "randomizers",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"RANDOM004_0-9way_randomizer.schem"
+],
+"path": "Archive/RANDOM_randomizers/RANDOM004_9_way_Randomizer"
+},
+{
+"code": "RANDOM005",
+"name": "Linear Feedback Shift Register",
+"category": "randomizers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "6t randomization + reset time",
+"input": "Randomizer pulse",
+"output": "8 bit random number",
+"files": [
+"RANDOM005_lfsr_1.schem"
+],
+"path": "Archive/RANDOM_randomizers/RANDOM005_Linear_Feedback_Shift_Register"
+},
+{
+"code": "REDCODE001",
+"name": "1-wide Redcoder (Pulse output)",
+"category": "redcoders",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "Hex number",
+"output": "16b one-hot (pulsed)",
+"files": [
+"REDCODE001_1wide_redcoder.schem"
+],
+"path": "Archive/REDCODE_redcoders/REDCODE001_1-wide_Redcoder_Pulse_output"
+},
+{
+"code": "REDCODE002",
+"name": "3-wide Redcoder",
+"category": "redcoders",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "Hex number",
+"output": "16b one-hot",
+"files": [
+"REDCODE002_3wide_redcoder.schem"
+],
+"path": "Archive/REDCODE_redcoders/REDCODE002_3-wide_Redcoder"
+},
+{
+"code": "REDCODE003",
+"name": "Vertical Redcoder",
+"category": "redcoders",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "Hex number",
+"output": "16b one-hot",
+"files": [
+"REDCODE003_vertical_redcoder.schem"
+],
+"path": "Archive/REDCODE_redcoders/REDCODE003_Vertical_Redcoder"
+},
+{
+"code": "REGISTERFILE001",
+"name": "16x 8 bit Register File (Dual-read)",
+"category": "register-files",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "2 4b read addresses, 4b write address, Clock button, Enable lever",
+"output": "2 8b read ports",
+"files": [
+"REGISTERFILE001_register_file.schem"
+],
+"path": "Archive/REGISTERFILE_register-files/REGISTERFILE001_16x_8_bit_Register_File_Dual-read"
+},
+{
+"code": "REGISTERFILE002",
+"name": "8x 8-bit Register File",
+"category": "register-files",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "8b number, 3b register address, Write button, Read button",
+"output": "8b number",
+"files": [
+"REGISTERFILE002_8x8bit_register_file.schem"
+],
+"path": "Archive/REGISTERFILE_register-files/REGISTERFILE002_8x_8-bit_Register_File"
+},
+{
+"code": "REGISTERFILE003",
+"name": "Register file",
+"category": "register-files",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "",
+"files": [
+"REGISTERFILE003_REG_FILE.mcstructure"
+],
+"path": "Archive/REGISTERFILE_register-files/REGISTERFILE003_Register_file"
+},
+{
+"code": "REGISTERFILE004",
+"name": "7 32-bit Dual read Register file",
+"category": "register-files",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "",
+"output": "Two independent outputs (A and B).",
+"files": [
+"REGISTERFILE004_32_bit_register.schem"
+],
+"path": "Archive/REGISTERFILE_register-files/REGISTERFILE004_7_32-bit_Dual_read_Register_file"
+},
+{
+"code": "REGISTER001",
+"name": "8-bit Register",
+"category": "registers",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "8b number, Write button, Read button",
+"output": "8b number",
+"files": [
+"REGISTER001_8bit_register.schem"
+],
+"path": "Archive/REGISTER_registers/REGISTER001_8-bit_Register"
+},
+{
+"code": "REGISTER002",
+"name": "Tristate Register",
+"category": "registers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "2 tick read, 3 tick including standard decoder",
+"input": "8-bit data, Read line, Write pulse",
+"output": "8-bit data",
+"files": [
+"REGISTER002_tristatereg.schem"
+],
+"path": "Archive/REGISTER_registers/REGISTER002_Tristate_Register"
+},
+{
+"code": "REGISTER003",
+"name": "2t 16b register",
+"category": "registers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "2t",
+"input": "read button, write button, 16b number",
+"output": "16b number",
+"files": [
+"REGISTER003_16bit_register.schem"
+],
+"path": "Archive/REGISTER_registers/REGISTER003_2t_16b_register"
+},
+{
+"code": "REGISTER004",
+"name": "8-bit register with  dual read",
+"category": "registers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "2t for write, 3t for read",
+"input": "8b number, write button, read 1, read 2",
+"output": "2 8b numbers",
+"files": [
+"REGISTER004_8bit_dual_read_register.schem"
+],
+"path": "Archive/REGISTER_registers/REGISTER004_8-bit_register_with_dual_read"
+},
+{
+"code": "ROM001",
+"name": "1024x 16 bit Instruction Memory",
+"category": "roms",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "10b address",
+"output": "16b read port",
+"files": [
+"ROM001_instruction_memory.schem"
+],
+"path": "Archive/ROM_roms/ROM001_1024x_16_bit_Instruction_Memory"
+},
+{
+"code": "ROM003",
+"name": "256 Byte, 8-bit word ROM",
+"category": "roms",
+"tags": [
+"Tested & Functional"
+],
+"speed": "9 tick read",
+"input": "8-bit address",
+"output": "8-bit preprogrammed value",
+"files": [
+"ROM003_8b8bROM.schem"
+],
+"path": "Archive/ROM_roms/ROM003_256_Byte_8-bit_word_ROM"
+},
+{
+"code": "RWM001",
+"name": "256x 8 bit Data Memory",
+"category": "read-write-memory",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "8b address, 8b data, Clock button, Write/read lever",
+"output": "8b read port (pulsed)",
+"files": [
+"RWM001_data_memory.schem"
+],
+"path": "Archive/RWM_read-write-memory/RWM001_256x_8_bit_Data_Memory"
+},
+{
+"code": "RWM002",
+"name": "256 Byte Cached Serial RAM",
+"category": "read-write-memory",
+"tags": [
+"Broken"
+],
+"speed": "10 hz swap, 9t read",
+"input": "5b address within cache, input data, page addr for swap",
+"output": "Data at address",
+"files": [
+"RWM002_256Bseriamram_1_1.schem"
+],
+"path": "Archive/RWM_read-write-memory/RWM002_256_Byte_Cached_Serial_RAM"
+},
+{
+"code": "SHIFT001",
+"name": "Shift Registers w/ Load (Up & Down versions)",
+"category": "shift-registers",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "8b number, Load button, Shift button",
+"output": "8b number",
+"files": [
+"SHIFT001_shift_regs_vertical_load.schem"
+],
+"path": "Archive/SHIFT_shift-registers/SHIFT001_Shift_Registers_w_Load_Up__Down_versions"
+},
+{
+"code": "SHIFT002",
+"name": "Shift Registers (Up & Down versions)",
+"category": "shift-registers",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "Shift button",
+"output": "8b number",
+"files": [
+"SHIFT002_shift_regs_vertical.schem"
+],
+"path": "Archive/SHIFT_shift-registers/SHIFT002_Shift_Registers_Up__Down_versions"
+},
+{
+"code": "SHIFT003",
+"name": "Bi-directional Shift Register w/ Load",
+"category": "shift-registers",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "8b number, Load button, Shift up button, Shift down button",
+"output": "8b number",
+"files": [
+"SHIFT003_bidirectional_shift_reg_load.schem"
+],
+"path": "Archive/SHIFT_shift-registers/SHIFT003_Bi-directional_Shift_Register_w_Load"
+},
+{
+"code": "SHIFT004",
+"name": "Bi-directional Shift Register",
+"category": "shift-registers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "",
+"input": "Shift left button, shift right button",
+"output": "8b number",
+"files": [
+"SHIFT004_bidirectional_shift_reg_pistons.schem"
+],
+"path": "Archive/SHIFT_shift-registers/SHIFT004_Bi-directional_Shift_Register"
+},
+{
+"code": "SHIFT005",
+"name": "Vertical-to-Horizontal BCD Shift Register",
+"category": "shift-registers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "2rt",
+"input": "1 nybble",
+"output": "1 nybble(locked)",
+"files": [
+"SHIFT005_bcd_shift_register.schem"
+],
+"path": "Archive/SHIFT_shift-registers/SHIFT005_Vertical-to-Horizontal_BCD_Shift_Register"
+},
+{
+"code": "SHIFT006",
+"name": "compact 2t bidirectional shift register",
+"category": "shift-registers",
+"tags": [
+"Tested & Functional"
+],
+"speed": "2t",
+"input": "8b number, buttons: load, reset, up, down",
+"output": "8b number",
+"files": [
+"SHIFT006_2t_4function_shift_register.schem"
+],
+"path": "Archive/SHIFT_shift-registers/SHIFT006_compact_2t_bidirectional_shift_register"
+},
+{
+"code": "SORT001",
+"name": "Counting Sorter",
+"category": "sorters",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "10 ticks",
+"input": "8 hex numbers",
+"output": "8 hex numbers",
+"files": [
+"SORT001_counting_sorter.schem"
+],
+"path": "Archive/SORT_sorters/SORT001_Counting_Sorter"
+},
+{
+"code": "SORT002",
+"name": "Bubble Sorter",
+"category": "sorters",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "17 ticks",
+"input": "8 hex numbers",
+"output": "8 hex numbers",
+"files": [
+"SORT002_bubble_sorter.schem"
+],
+"path": "Archive/SORT_sorters/SORT002_Bubble_Sorter"
+},
+{
+"code": "SQRT001",
+"name": "8-bit Sequential Square Root Extractor",
+"category": "squarerooters",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "1 8b number, Start button",
+"output": "4b.2b square root",
+"files": [
+"SQRT001_8bit_sqrt.schem"
+],
+"path": "Archive/SQRT_squarerooters/SQRT001_8-bit_Sequential_Square_Root_Extractor"
+},
+{
+"code": "SQRT002",
+"name": "8bit Square Rooter",
+"category": "squarerooters",
+"tags": [
+"Tested & Functional"
+],
+"speed": "Total of 71 rTicks after button press",
+"input": "8-bit Number, Extraction Button",
+"output": "4-bit Square Root, 5-bit Remainder",
+"files": [
+"SQRT002_8bit_seq_sqrt_71rt.schem"
+],
+"path": "Archive/SQRT_squarerooters/SQRT002_8bit_Square_Rooter"
+},
+{
+"code": "SQRT003",
+"name": "Square Root Lookup Table",
+"category": "squarerooters",
+"tags": [
+"Tested & Functional"
+],
+"speed": "9 ticks",
+"input": "8 bit value",
+"output": "8 bit value - unsigned 4.4 fixed point",
+"files": [
+"SQRT003_sqrtlut.schem"
+],
+"path": "Archive/SQRT_squarerooters/SQRT003_Square_Root_Lookup_Table"
+},
+{
+"code": "SQRT004",
+"name": "4 Tick Square Root Lookup Table",
+"category": "squarerooters",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "4 rt",
+"input": "8 bit number",
+"output": "4 bit floored square root",
+"files": [
+"SQRT004_4tsqrt.schem"
+],
+"path": "Archive/SQRT_squarerooters/SQRT004_4_Tick_Square_Root_Lookup_Table"
+},
+{
+"code": "SQRT005",
+"name": "2 tick square root",
+"category": "squarerooters",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "2 ticks",
+"input": "8b",
+"output": "4b",
+"files": [
+"SQRT005_2tsqrt.schem"
+],
+"path": "Archive/SQRT_squarerooters/SQRT005_2_tick_square_root"
+},
+{
+"code": "SQRT006",
+"name": "Slow 32 bit (integer) square root",
+"category": "squarerooters",
+"tags": [
+"Tested & Functional"
+],
+"speed": "18t per bit, so 18t * 16 = 288t = 28.8 seconds, plus input & output delay, so in total roughly 30 seconds",
+"input": "binary number A (max. 32 bit)",
+"output": "integer part of sqrt(A) as well as the remainder",
+"files": [
+"SQRT006_32bitsqrt.schem"
+],
+"path": "Archive/SQRT_squarerooters/SQRT006_Slow_32_bit_integer_square_root"
+},
+{
+"code": "SQRT007",
+"name": "Faster 32 bit square root extractor (no remainder)",
+"category": "squarerooters",
+"tags": [
+"Tested & Functional"
+],
+"speed": "Runs on a clock speed of 11rt per bit. Due to overhead, it needs a little over 20 seconds in total.",
+"input": "A 32 bit number A.",
+"output": "floor(sqrt(A)) (the square root of A rounded down).",
+"files": [
+"SQRT007_32bitsqrtbetter.schem"
+],
+"path": "Archive/SQRT_squarerooters/SQRT007_Faster_32_bit_square_root_extractor_no_remainder"
+},
+{
+"code": "TRANSMIT001",
+"name": "Upward Diagonal Binary Transmission",
+"category": "transmission",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "4b",
+"output": "4b",
+"files": [
+"TRANSMIT001_1wide_updiag.schem"
+],
+"path": "Archive/TRANSMIT_transmission/TRANSMIT001_Upward_Diagonal_Binary_Transmission"
+},
+{
+"code": "TRANSMIT002",
+"name": "Flat Hex Transmission",
+"category": "transmission",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "Hex",
+"output": "Hex",
+"files": [
+"TRANSMIT002_hex_transmit_flat.schem"
+],
+"path": "Archive/TRANSMIT_transmission/TRANSMIT002_Flat_Hex_Transmission"
+},
+{
+"code": "TRANSMIT003",
+"name": "Upward Hex Transmission",
+"category": "transmission",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "Hex",
+"output": "Hex",
+"files": [
+"TRANSMIT003_hex_transmit_up.schem"
+],
+"path": "Archive/TRANSMIT_transmission/TRANSMIT003_Upward_Hex_Transmission"
+},
+{
+"code": "TRANSMIT004",
+"name": "Downward Hex Transmission",
+"category": "transmission",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "Hex",
+"output": "Hex",
+"files": [
+"TRANSMIT004_hex_transmit_down.schem"
+],
+"path": "Archive/TRANSMIT_transmission/TRANSMIT004_Downward_Hex_Transmission"
+},
+{
+"code": "TRANSMIT005",
+"name": "Upward/Downward Binary Transmission",
+"category": "transmission",
+"tags": [
+"Tested & Functional",
+"Recommended"
+],
+"speed": "",
+"input": "4b",
+"output": "4b",
+"files": [
+"TRANSMIT005_stackable_spirals.schem"
+],
+"path": "Archive/TRANSMIT_transmission/TRANSMIT005_UpwardDownward_Binary_Transmission"
+},
+{
+"code": "TRANSMIT006",
+"name": "Serial transmission line basic",
+"category": "transmission",
+"tags": [
+"Tested & Functional"
+],
+"speed": "16RT (2RT per pulse) + 1RT every 15 blocks",
+"input": "8b input, CLK (must be pressed 1x for load, 8x for transmission)",
+"output": "8b output",
+"files": [
+"TRANSMIT006_8b_serial_transmission.schem"
+],
+"path": "Archive/TRANSMIT_transmission/TRANSMIT006_Serial_transmission_line_basic"
+},
+{
+"code": "TRANSMIT007",
+"name": "7-to-3 observer encoder (serial)",
+"category": "transmission",
+"tags": [
+"Tested & Functional"
+],
+"speed": "1t to prepare and 8t to send",
+"input": "7 levers, 1 button (send)",
+"output": "1 serial 4b data",
+"files": [
+"TRANSMIT007_7to3_serial_observer_encoder.schem"
+],
+"path": "Archive/TRANSMIT_transmission/TRANSMIT007_7-to-3_observer_encoder_serial"
+}
+]

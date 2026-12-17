@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Redstone schematic viewer</title>
+<meta name="claude:search" content="A 3D viewer for two Minecraft Java redstone schematics, a 4-bit copper bulb counter and a hex memory cell. Orbit the build, slice it layer by layer, tap any block to read its block state, and step through simulated button presses to watch bulbs, torches, comparators and dust change. Looks like a voxel model viewer or schematic preview tool.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#121212);--ink:light-dark(#1b1916,#ece8e1);--mute:light-dark(#6b655c,#9c968c);--line:light-dark(#d9d3c8,#2c2a27);--red:#d8261c;--panel:light-dark(#fff,#1c1b1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Archivo",system-ui,sans-serif;overflow-x:clip}
+h1{font:800 clamp(30px,5vw,46px)/1.05 "Archivo",sans-serif;margin:0}
+button,select{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+</head><body>
+<style>
+header{max-width:1240px;margin:0 auto;padding:20px 16px 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;border-top:6px solid var(--red)}
+header p{margin:4px 0 0;color:var(--mute);font-size:15px}
+#stage{position:relative;height:min(62vh,620px);background:light-dark(#dfe7ee,#0b0f14)}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+#info{position:absolute;left:12px;bottom:12px;right:12px;max-width:520px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
+#info code{font-size:13px;overflow-wrap:anywhere}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+.ctl{max-width:1240px;margin:0 auto;padding:14px 16px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#fl{font-weight:700;font-size:17px}
+.lab{font-size:14px;color:var(--mute)}
+input[type=range]{flex:1;accent-color:var(--red);min-height:44px}
+</style>
+<header><div><h1>Redstone schematic viewer</h1><p>Java Edition .schem files, rendered in 3D. States below come from my simplified simulator.</p></div>
+<select id="pick" aria-label="Schematic"></select></header>
+<div id="stage"><canvas id="cv"></canvas><div id="load">Loading 3D viewer…</div><div id="info">Drag to orbit, pinch or scroll to zoom. Tap a block to read its state.</div></div>
+<div class="ctl">
+<div><div class="lab">Simulation step</div><div class="row"><button id="prev" aria-label="Previous step">‹ Prev</button><button id="next" aria-label="Next step">Next ›</button><span id="fl"></span></div></div>
+<div><div class="lab">Show layers up to</div><div class="row"><input type="range" id="lay" min="0" max="1" value="1" aria-label="Top layer"><span id="lv"></span></div></div>
+</div>
