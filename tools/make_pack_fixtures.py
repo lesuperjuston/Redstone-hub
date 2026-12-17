@@ -42,6 +42,18 @@ vt = {
     'VT_test/assets/minecraft/blockstates/stone.json': {'variants': {'': {'model': 'block/test_overlay_stone'}}},
     'VT_test/assets/minecraft/models/block/test_overlay_stone.json': {'parent': 'block/test_cube_all', 'textures': {'all': 'block/test_overlay_stone'}},
     'VT_test/assets/minecraft/textures/block/test_overlay_stone.png': png((10, 200, 10)),
+    # Dust blockstate in the style of an overlay that reuses the game's dust part models and adds a
+    # power-level label (structure only; all names and geometry here are invented for the test).
+    'VT_test/assets/minecraft/blockstates/redstone_wire.json': {'multipart': [
+        {'apply': {'model': 'block/redstone_dust_dot'}},
+        {'when': {'north': 'side|up'}, 'apply': {'model': 'block/redstone_dust_side0'}},
+        {'when': {'east': 'side|up'}, 'apply': {'model': 'block/redstone_dust_side_alt1', 'y': 270}},
+        {'when': {'north': 'up'}, 'apply': {'model': 'block/not_in_any_pack'}},
+    ] + [{'when': {'power': p}, 'apply': {'model': f'block/test_level_{p:02d}'}} for p in range(16)]},
+    'VT_test/assets/minecraft/models/block/test_level_template.json': {'textures': {'level': '#level'}, 'elements': [
+        {'from': [4, 0.3, 4], 'to': [12, 0.3, 12], 'faces': {'up': {'uv': [0, 0, 4, 4], 'texture': '#level'}}}]},
+    **{f'VT_test/assets/minecraft/models/block/test_level_{p:02d}.json': {'parent': 'block/test_level_template', 'textures': {'level': f'block/test_level_{p:02d}'}} for p in range(16)},
+    **{f'VT_test/assets/minecraft/textures/block/test_level_{p:02d}.png': png((p * 16, 0, 0)) for p in range(16)},
 }
 write(os.path.join(OUT, 'overlay_pack.zip'), vt)
 write(os.path.join(OUT, 'stored_only.zip'), {'assets/minecraft/textures/block/a.png': png((1, 2, 3))}, zipfile.ZIP_STORED)

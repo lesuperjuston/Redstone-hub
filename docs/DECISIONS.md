@@ -57,3 +57,10 @@ Each entry records the decision, why it was made, and whether the owner has appr
 22. **Layer order** is Minecraft's own: built-in, then base, then jar, then overlays in the order the owner chooses. The highest layer wins per file. A
     blockstate that fails to resolve in a higher layer falls through to lower ones and never breaks the render.
 23. **Own zip reader** (`zip.js`, which uses the platform `DecompressionStream`), so JSZip isn't needed. CRC is verified on every read.
+24. **Stand-ins for vanilla parent models** (`VANILLA_SHIMS`). Without a jar, overlay models whose parents live in the game
+    (cube_all, slabs, stairs, the dust part models) resolve to project-written equivalents, so Vanilla Tweaks' Redstone Power Levels labels
+    render. A jar, if loaded, always wins. In a multipart blockstate, an unresolvable part is skipped and noted; it doesn't break the block.
+25. **Property defaults** for built-in variants, so generated schematics that omit properties (e.g. a comparator without `powered`) still match.
+26. **The owner's packs (2026-12-17):** the "Classic Texture Pack" (truyty) and a Vanilla Tweaks 26.4 selection. They are kept in the project's private files
+    (`local-packs/`), imported into the viewer locally, and never committed. With base → classic → Vanilla Tweaks, every block in the baseline circuits resolves,
+    with no missing textures.

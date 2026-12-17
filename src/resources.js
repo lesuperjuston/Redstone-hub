@@ -11,7 +11,7 @@
 // UVs (0..1 within that texture), tint and cull info. render.js turns those into meshes.
 
 import { ZipReader } from './zip.js';
-import { MODELS, BLOCKSTATES, FLAT_COLOURS, buttonBlockstate } from './fallbackpack.js';
+import { MODELS, BLOCKSTATES, FLAT_COLOURS, VANILLA_SHIMS, buttonBlockstate, withDefaults } from './fallbackpack.js';
 
 export class ResourceError extends Error {
   constructor(message) { super(message); this.name = 'ResourceError'; }
@@ -100,6 +100,7 @@ export class Resources {
     this._json = new Map();
     this._baked = new Map();
     this.missing = new Set(); // texture ids / blockstates that fell back
+    this.shimmed = new Set(); // vanilla parent models replaced by our stand-ins
   }
 
   /** Highest-priority layer that has the path. */
@@ -159,6 +160,7 @@ export class Resources {
     else {
       const [ns, path] = splitId(id);
       m = await this._readJson(`assets/${ns}/models/${path}.json`);
+      if (!m && VANILLA_SHIMS[id]) { m = VANILLA_SHIMS[id]; this.shimmed.add(id); }
     }
     if (!m) throw new ResourceError(`Missing model ${id}`);
     if (!m.parent) return { textures: { ...(m.textures ?? {}) }, elements: m.elements ?? null, ao: m.ambientocclusion ?? true };
@@ -186,11 +188,15 @@ export class Resources {
     const errors = [];
     for (const { src, def } of await this._blockstates(state.name)) {
       try {
-        const parts = selectParts(def, state.properties);
+        const parts = selectParts(def, withDefaults(splitId(state.name)[1], state.properties));
         if (!parts.length) { errors.push(`${src}: no variant matches`); continue; }
+        // Multipart: a part whose model can't be resolved is skipped (and noted), the rest still render.
         const quads = [];
-        for (const v of parts) quads.push(...(await this._bakeModel(v)));
-        if (quads.length) return { quads, source: src, flat: null };
+        const partErrors = [];
+        for (const v of parts) {
+          try { quads.push(...(await this._bakeModel(v))); } catch (e) { if (parts.length === 1) throw e; partErrors.push(e.message); }
+        }
+        if (quads.length) return { quads, source: src, flat: null, notes: partErrors };
       } catch (e) {
         errors.push(`${src}: ${e.message}`);
       }
@@ -217,10 +223,15 @@ export class Resources {
     const t = (n) => `minecraft:block/${n}`;
     const has = (n) => this.hasTexture(t(n));
     const p = state.properties;
-    let base = id;
+    let base = id.replace(/^waxed_/, '');
+    // Copper bulbs: one texture per lit/powered combination.
+    if (base.endsWith('copper_bulb')) {
+      const tex = t(`${base}${p.lit === 'true' ? '_lit' : ''}${p.powered === 'true' ? '_powered' : ''}`);
+      if (this.hasTexture(tex)) return { model: 'rv:cube_all', textures: { all: tex }, x: 0, y: 0 };
+    }
     // Slabs, stairs and carpets use their full block's textures.
     const shape = id.endsWith('_slab') ? 'slab' : id.endsWith('_stairs') ? 'stairs' : id.endsWith('_carpet') ? 'carpet' : id.endsWith('_pane') ? 'pane' : 'cube';
-    if (shape !== 'cube') base = id.replace(/_(slab|stairs|carpet|pane)$/, '');
+    if (shape !== 'cube') base = base.replace(/_(slab|stairs|carpet|pane)$/, '');
     const fix = { smooth_stone: 'smooth_stone', brick: 'bricks', stone_brick: 'stone_bricks', quartz: 'quartz_block', nether_brick: 'nether_bricks' };
     for (const wood of ['oak', 'spruce', 'birch', 'jungle', 'acacia', 'dark_oak', 'mangrove', 'cherry', 'crimson', 'warped', 'bamboo']) fix[wood] = `${wood}_planks`;
     if (fix[base] && !has(base)) base = fix[base];

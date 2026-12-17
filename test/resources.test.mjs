@@ -157,6 +157,29 @@ test('built-in redstone models: orientation and state variants', async () => {
   assert.ok(btn.quads.every((q) => q.positions.filter((_, i) => i % 3 === 2).every((z) => z >= 0.8)), 'wall button sits against the south wall');
 });
 
+test('overlay dust with game-jar parent models resolves via stand-ins; a missing part is skipped, not fatal', async () => {
+  const vt = Layer.fromZip('vt', 'overlay', read(join(PACKS, 'overlay_pack.zip')));
+  const res = new Resources([baseLayer(), vt]);
+  const d = await res.bake(S('redstone_wire[east=side,north=up,power=9,south=none,west=none]'));
+  assert.equal(d.source, 'vt');
+  const tex = new Set(d.quads.map((q) => q.texture));
+  assert.ok(tex.has('minecraft:block/test_level_09') && !tex.has('minecraft:block/test_level_08'));
+  assert.ok(tex.has('minecraft:block/redstone_dust_dot') && tex.has('minecraft:block/redstone_dust_line1'));
+  assert.ok(res.shimmed.has('minecraft:block/redstone_dust_side_alt1'));
+  assert.ok(d.notes.some((n) => n.includes('not_in_any_pack')));
+  // The east arm (south-half part rotated 270°) lies in the east half.
+  const arm = d.quads.filter((q) => q.texture === 'minecraft:block/redstone_dust_line1');
+  assert.ok(arm.every((q) => q.positions.filter((_, i) => i % 3 === 0).every((x) => x >= 0.5)));
+});
+
+test('states saved without some properties still match built-in variants', async () => {
+  const res = new Resources([baseLayer()]);
+  for (const k of ['comparator[facing=east,mode=compare]', 'repeater[facing=west]', 'redstone_wall_torch[facing=south]', 'lever']) {
+    const r = await res.bake(S(k));
+    assert.equal(r.source, 'built-in', k);
+  }
+});
+
 test('selectParts: variants, multipart OR/AND and pipe values', () => {
   const def = { multipart: [{ apply: { model: 'a' } }, { when: { OR: [{ north: 'side' }, { east: 'up|side' }] }, apply: { model: 'b' } }, { when: { AND: [{ north: 'side' }, { east: 'side' }] }, apply: { model: 'c' } }] };
   assert.deepEqual(selectParts(def, { north: 'none', east: 'up' }).map((p) => p.model), ['a', 'b']);

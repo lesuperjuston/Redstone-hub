@@ -39,8 +39,9 @@ export const MODELS = {
 
   // ---- redstone dust: a dot plus one arm per connected side (tinted by signal strength) ----
   'rv:dust_dot': { elements: [box([0, 0.25, 0], [16, 0.25, 16], { up: face(T('redstone_dust_dot'), { tintindex: 0 }), down: face(T('redstone_dust_dot'), { tintindex: 0 }) }, { shade: false })] },
-  'rv:dust_side': { elements: [box([0, 0.25, 0], [16, 0.25, 8], { up: face(T('redstone_dust_line0'), { uv: [0, 0, 16, 8], rotation: 90, tintindex: 0 }), down: face(T('redstone_dust_line0'), { uv: [0, 0, 16, 8], rotation: 90, tintindex: 0 }) }, { shade: false })] },
-  'rv:dust_up': { elements: [box([0, 0, 0.25], [16, 16, 0.25], { south: face(T('redstone_dust_line0'), { rotation: 90, tintindex: 0 }), north: face(T('redstone_dust_line0'), { rotation: 90, tintindex: 0 }) }, { shade: false })] },
+  // Line textures run north–south (vertically in the image), so an arm along z needs no UV rotation.
+  'rv:dust_side': { elements: [box([0, 0.25, 0], [16, 0.25, 8], { up: face(T('redstone_dust_line0'), { uv: [0, 0, 16, 8], tintindex: 0 }), down: face(T('redstone_dust_line0'), { uv: [0, 0, 16, 8], tintindex: 0 }) }, { shade: false })] },
+  'rv:dust_up': { elements: [box([0, 0, 0.25], [16, 16, 0.25], { south: face(T('redstone_dust_line0'), { tintindex: 0 }), north: face(T('redstone_dust_line0'), { tintindex: 0 }) }, { shade: false })] },
 
   // ---- repeater / comparator -------------------------------------------------------------
   'rv:diode_base': {
@@ -178,3 +179,53 @@ export const FLAT_COLOURS = {
   waxed_copper_bulb: '#c0714f', crafter: '#7a6a5c', calibrated_sculk_sensor: '#245c66', sculk_sensor: '#0d3a42',
   redstone_block: '#a81d0d', redstone_lamp: '#8a5a33', target: '#e6d3c3', observer: '#5e5e5e', default: '#8a8f99',
 };
+
+// ---- stand-ins for common vanilla parent models ----------------------------------------------
+// Overlay packs such as Vanilla Tweaks ship models whose parents (block/cube_all, the dust parts,
+// ...) live in the game jar. Without a jar, these project-written equivalents let such models
+// resolve. A jar layer, when present, always takes priority over them.
+const cubeFaces = (map) => Object.fromEntries(['down', 'up', 'north', 'south', 'west', 'east'].map((f) => [f, face(map[f], { cullface: f })]));
+const slabEl = (y0, y1) => box([0, y0, 0], [16, y1, 16], { down: face('#bottom', y0 === 0 ? { cullface: 'down' } : {}), up: face('#top', y1 === 16 ? { cullface: 'up' } : {}), north: face('#side', { cullface: 'north' }), south: face('#side', { cullface: 'south' }), west: face('#side', { cullface: 'west' }), east: face('#side', { cullface: 'east' }) });
+const stairsEls = MODELS['rv:stairs'].elements;
+const dustArm = (z0, z1, tex) => ({ elements: [box([0, 0.25, z0], [16, 0.25, z1], { up: face(T(tex), { uv: [0, z0, 16, z1], tintindex: 0 }), down: face(T(tex), { uv: [0, z0, 16, z1], tintindex: 0 }) }, { shade: false })] });
+export const VANILLA_SHIMS = {
+  'minecraft:block/block': {},
+  'minecraft:block/cube': { elements: [box([0, 0, 0], [16, 16, 16], cubeFaces({ down: '#down', up: '#up', north: '#north', south: '#south', west: '#west', east: '#east' }))] },
+  'minecraft:block/cube_all': { parent: 'minecraft:block/cube', textures: { down: '#all', up: '#all', north: '#all', south: '#all', west: '#all', east: '#all', particle: '#all' } },
+  'minecraft:block/cube_mirrored_all': { parent: 'minecraft:block/cube_all' },
+  'minecraft:block/cube_flipped_all': { parent: 'minecraft:block/cube_all' },
+  'minecraft:block/cube_column': { parent: 'minecraft:block/cube', textures: { down: '#end', up: '#end', north: '#side', south: '#side', west: '#side', east: '#side' } },
+  'minecraft:block/cube_column_horizontal': { parent: 'minecraft:block/cube_column' },
+  'minecraft:block/cube_bottom_top': { parent: 'minecraft:block/cube', textures: { down: '#bottom', up: '#top', north: '#side', south: '#side', west: '#side', east: '#side' } },
+  'minecraft:block/orientable': { parent: 'minecraft:block/cube', textures: { down: '#top', up: '#top', north: '#front', south: '#side', west: '#side', east: '#side' } },
+  'minecraft:block/orientable_with_bottom': { parent: 'minecraft:block/cube', textures: { down: '#bottom', up: '#top', north: '#front', south: '#side', west: '#side', east: '#side' } },
+  'minecraft:block/orientable_vertical': { parent: 'minecraft:block/cube', textures: { down: '#side', up: '#front', north: '#side', south: '#side', west: '#side', east: '#side' } },
+  'minecraft:block/slab': { elements: [slabEl(0, 8)] },
+  'minecraft:block/slab_top': { elements: [slabEl(8, 16)] },
+  'minecraft:block/stairs': { elements: stairsEls },
+  'minecraft:block/inner_stairs': { elements: stairsEls },
+  'minecraft:block/outer_stairs': { elements: stairsEls },
+  'minecraft:block/redstone_dust_dot': MODELS['rv:dust_dot'],
+  'minecraft:block/redstone_dust_side0': dustArm(0, 8, 'redstone_dust_line0'),
+  'minecraft:block/redstone_dust_side1': dustArm(0, 8, 'redstone_dust_line1'),
+  'minecraft:block/redstone_dust_side_alt0': dustArm(8, 16, 'redstone_dust_line0'),
+  'minecraft:block/redstone_dust_side_alt1': dustArm(8, 16, 'redstone_dust_line1'),
+  'minecraft:block/redstone_dust_up': MODELS['rv:dust_up'],
+};
+
+/** Property defaults, so a state saved without some properties (common in generated schematics) still matches a variant. */
+export const BLOCK_DEFAULTS = {
+  repeater: { delay: '1', facing: 'north', locked: 'false', powered: 'false' },
+  comparator: { facing: 'north', mode: 'compare', powered: 'false' },
+  redstone_torch: { lit: 'true' },
+  redstone_wall_torch: { facing: 'north', lit: 'true' },
+  lever: { face: 'wall', facing: 'north', powered: 'false' },
+  button: { face: 'wall', facing: 'north', powered: 'false' },
+  redstone_wire: { north: 'none', south: 'none', east: 'none', west: 'none', power: '0' },
+  redstone_lamp: { lit: 'false' },
+  daylight_detector: { inverted: 'false', power: '0' },
+};
+export function withDefaults(id, props) {
+  const d = BLOCK_DEFAULTS[id] ?? (id.endsWith('_button') ? BLOCK_DEFAULTS.button : null);
+  return d ? { ...d, ...props } : props;
+}
