@@ -143,7 +143,7 @@ def pixel_on(r, x, slot):
     return g[ROWS - 1 - r][9 - x]
 
 
-def build():
+def build(levers=False):
     b = Build()
 
     # ---------------- display face
@@ -249,10 +249,25 @@ def build():
     zi = ZB - 1
     b.put(8, YS, zi, M['inp'])                     # hard-powered copy of the input
     b.dust(8, YS + 1, zi)                          # starts the upper staircase one step behind
-    b.put(8, YS, zi - 1, 'comparator[facing=north,mode=compare]')
-    b.put(8, YS - 1, zi - 1, M['sup'])
-    b.put(8, YS, zi - 2, M['inp'])                 # INPUT wool
-    b.sign(8, YS + 1, zi - 2, ['HEX IN: power', 'this red wool', '0 off 1,14 A', '11J 12Q 13K 15X'], rotation=4)
+    if not levers:
+        b.put(8, YS, zi - 1, 'comparator[facing=north,mode=compare]')
+        b.put(8, YS - 1, zi - 1, M['sup'])
+        b.put(8, YS, zi - 2, M['inp'])             # INPUT wool
+        b.sign(8, YS + 1, zi - 2, ['HEX IN: power', 'this red wool', '0 off 1,14 A', '11J 12Q 13K 15X'], rotation=4)
+    else:
+        # Lever selector: a dust line runs back from the input wool; a lever d blocks along it
+        # gives strength 15 - d, so the lever nearest the wool that is on wins.
+        b.put(7, YS, zi, 'comparator[facing=west,mode=compare]')   # reads the lever line, hard-powers the copy block
+        b.put(7, YS - 1, zi, M['sup'])
+        names = {1: 'A', 11: 'J', 12: 'Q', 13: 'K', 14: 'A (high)', 15: 'X'}
+        for d in range(15):                        # the comparator reads the dust at d = 0 directly
+            z, v = zi + d, 15 - d
+            b.dust(6, YS, z, M['sup'])
+            b.put(4, YS, z, M['inp'])
+            b.put(5, YS, z, 'lever[face=wall,facing=east,powered=false]')
+            b.sign(4, YS + 1, z, [f'{v} = {names.get(v, str(v))}'], rotation=4)
+        b.put(5, YS, zi + 15, M['inp'])
+        b.sign(5, YS + 1, zi + 15, ['LEVERS: one on', 'at a time', 'all off = blank', 'nearest on wins'], rotation=8)
 
     # ---------------- buses on x = 10
     torch_z = {}
@@ -287,8 +302,8 @@ def build():
     return b
 
 
-def tiled(n):
-    one = build().s
+def tiled(n, levers=False):
+    one = build(levers).s
     t = Schematic()
     t.name, t.author = f'card_rank_display_x{n}', 'Claude'
     for k in range(n):
@@ -306,3 +321,7 @@ if __name__ == '__main__':
     print(f'{out}: {W}x{H}x{L}, {len(b.s.blocks)} blocks')
     t3 = os.path.join(os.path.dirname(out), 'card_rank_display_x3.schem')
     print(t3, tiled(3).save(t3))
+    lv = os.path.join(os.path.dirname(out), 'card_rank_display_levers.schem')
+    print(lv, build(True).s.save(lv))
+    lv3 = os.path.join(os.path.dirname(out), 'card_rank_display_levers_x3.schem')
+    print(lv3, tiled(3, True).save(lv3))

@@ -10,6 +10,7 @@ import { loadSchematic } from '../../src/formats.js';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const file = process.argv[2] ?? join(HERE, 'card_rank_display.schem');
 const TILES = Number(process.argv[3] ?? 1);
+const LEVERS = process.argv.includes('--levers');
 const sim = new Sim(await loadSchematic(readFileSync(file)));
 
 const Y0 = 33, ZOFF = 2;
@@ -18,7 +19,7 @@ const glyphs = JSON.parse(execFileSync('python3', ['-c',
 const VG = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K', 14: 'A', 15: 'X' };
 for (let v = 2; v <= 10; v++) VG[v] = String(v);
 
-const wools = Array.from({ length: TILES }, (_, k) => packPos(8 + 11 * k, 1, 41 + ZOFF));
+const wools = Array.from({ length: TILES }, (_, k) => (LEVERS ? packPos(4 + 11 * k, 1, 43 + ZOFF) : packPos(8 + 11 * k, 1, 41 + ZOFF)));
 for (const w of wools) if (sim.name(w) !== 'red_wool') throw new Error('input wool not found');
 
 // screen[row from top][col from viewer's left]; pixel = both lamps
@@ -43,7 +44,14 @@ const show = (s) => s.map((r) => r.map((b) => (b ? '#' : '.')).join('')).join('\
 
 const all = () => JSON.stringify(wools.map((_, k) => screen(k).out));
 function setInput(vs) {
-  vs.forEach((v, k) => { sim.props(wools[k]).fill = String(v); });
+  vs.forEach((v, k) => {
+    if (!LEVERS) { sim.props(wools[k]).fill = String(v); return; }
+    for (let u = 1; u <= 15; u++) {   // exactly one lever on (none for 0)
+      const lv = packPos(5 + 11 * k, 1, 43 + ZOFF + 15 - u);
+      if (sim.kind(lv) !== 'lever') throw new Error('lever missing');
+      if ((sim.props(lv).powered === 'true') !== (u === v)) sim.press(lv);
+    }
+  });
   sim.settle();
   const t0 = sim.t;
   let last = sim.t, prev = all();
