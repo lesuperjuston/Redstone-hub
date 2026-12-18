@@ -11,10 +11,11 @@ from glyphs import CH, LAMPS, COLOR  # noqa: E402
 from lib import B  # noqa: E402
 
 YT = 20
+ZOFF = 0                            # world z of the lamp plane
 
 
 def W(xf, yf, z):
-    return (9 - xf, YT - yf, z)
+    return (9 - xf, YT - yf, z + ZOFF)
 
 
 class Face:
@@ -55,7 +56,7 @@ class Face:
             assert t % 2 == par
 
 
-def build_face(b, entries_low=11):
+def build_face(b, entries_low=11, side_low=None):
     """entries_low: lowest face row (yf) the vertical ladders run down to (entry at its bottom)."""
     f = Face(b)
     # lamps and frame
@@ -64,7 +65,7 @@ def build_face(b, entries_low=11):
         for xf in range(9):
             f.put(xf, yf, 0, 'redstone_lamp' if (xf, yf) in seg else 'black_concrete')
     for yf in range(-1, 10):
-        b.put(0, YT - yf, 0, 'black_concrete'); b.put(10, YT - yf, 0, 'black_concrete')
+        b.put(0, YT - yf, ZOFF, 'black_concrete'); b.put(10, YT - yf, ZOFF, 'black_concrete')
     for xf in range(9):
         f.put(xf, -1, 0, 'black_concrete'); f.put(xf, 9, 0, 'black_concrete')
 
@@ -118,8 +119,8 @@ def build_face(b, entries_low=11):
         f.ladder(ch, out_xf, 3, 1, y_bot, [1, 3])
         f.entries[ch] = W(out_xf, y_bot, 3 if y_bot % 2 == 1 else 4)
 
-    vertical_side('UR', 8, 9, entries_low)
-    vertical_side('UL', 0, -1, entries_low)
+    vertical_side('UR', 8, 9, side_low or entries_low)
+    vertical_side('UL', 0, -1, side_low or entries_low)
 
     # ---- diagonals
     # DU (7,1),(6,2) share attachment (7,2) at z=1: (7,1) stands on it, (6,2) is a wall torch on it

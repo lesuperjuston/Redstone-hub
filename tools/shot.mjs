@@ -1,5 +1,5 @@
 // Render schematics to PNGs with the viewer page in headless Chromium.
-// usage: node tools/shot.mjs out_dir file.schem[:view[:fill=probeX,Y,Z=V]] ...
+// usage: node tools/shot.mjs out_dir file.schem[:view[:fill=X,Y,Z=V[+X,Y,Z=V...]]] ...
 //   view: iso | front | side | top | back (default iso). Optional fill sets a comparator-test
 //   block's fill (the sim reads it) and runs the sim to stable before the shot.
 import { createRequire } from 'node:module';
@@ -31,19 +31,20 @@ for (const job of jobs) {
     loaded = file;
   }
   if (fill) {
-    const [pos, v] = fill.replace('fill=', '').split('=');
-    await page.evaluate(async ([p, v]) => {
+    const sets = fill.replace('fill=', '').split('+').map((f) => f.split('='));   // x,y,z=V[+x,y,z=V]
+    await page.evaluate(async (sets) => {
       const { packPos } = await import('./src/sim.js');
-      const a = window.__rv; a.sim.props(packPos(...p.split(',').map(Number))).fill = v;
+      const a = window.__rv;
+      for (const [p, v] of sets) a.sim.props(packPos(...p.split(',').map(Number))).fill = v;
       a.sim.settle(); a.tl.runUntilStable({ maxTicks: 2000 });
-    }, [pos, v]);
+    }, sets);
   }
   await page.evaluate((v) => {
     const r = window.__rv.renderer;
     r.fit(null, v);
   }, view);
   await page.waitForTimeout(800);
-  const name = `${basename(file, '.schem')}_${view}${fill ? '_' + fill.split('=').pop() : ''}.png`;
+  const name = `${basename(file, '.schem')}_${view}${fill ? '_' + fill.split('+').map((f) => f.split('=').pop()).join('_') : ''}.png`;
   await page.locator('#canvas').screenshot({ path: join(out, name) });
   console.log(join(out, name));
 }

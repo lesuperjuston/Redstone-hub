@@ -17,6 +17,7 @@ Y0, HA = 2, 9                       # lower decoder line height, hub row A
 Y1 = Y0 + 15                        # upper decoder line height
 HB, HC = HA + 1, HA + 2
 ZF = HA - 7 - 2                     # front end of the wire stubs (probe point)
+FRONT_REP = False                   # True: the stub's front cell is a repeater (drives the routing)
 LOWER = [(Y0 + 5, {0: 'UR', 2: 'LR', 4: 'TR', 6: 'LL', 8: 'UL'}),
          (Y0 + 10, {0: 'MR', 2: 'BR', 4: 'TL', 6: 'ML', 8: 'BL'})]
 UPPER = [(Y1 + 5, {0: 'UR', 2: 'LR', 4: 'CV', 6: 'LL', 8: 'UL'}),
@@ -59,7 +60,10 @@ def bank(b, planes, layers, tag):
                 b.put(x, R + 3, z, 'redstone_wire')
         for x, ch in chans.items():                            # wire stub forward to the probe
             for z in range(ZF, zs[0]):
-                b.dust(x, R + 3, z, f'{COLOR[ch]}_concrete')
+                if FRONT_REP and z == ZF:
+                    b.rep(x, R + 3, z, 'south', f'{COLOR[ch]}_concrete')
+                else:
+                    b.dust(x, R + 3, z, f'{COLOR[ch]}_concrete')
             for z in range(zs[0], zs[-1] + 1):
                 if (x, R + 3, z) not in b.s.blocks:            # bridge over planes without a cell
                     b.dust(x, R + 3, z, f'{COLOR[ch]}_concrete')
