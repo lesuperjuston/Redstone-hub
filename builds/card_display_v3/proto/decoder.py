@@ -13,15 +13,17 @@ D = dict(line='red_concrete', x='cyan_concrete', sup='gray_concrete', inp='red_w
 NL, NU = 7, 6                       # words per decoder
 
 
-def slice_dec(b, xs, y, hA, n, inp_is_dust=False):
+def slice_dec(b, xs, y, hA, n, inp_is_dust=False, offset=0):
     """One v2-style decoder. xs = (line x, repeater x, gate x); words k = 1..n at z = hA - k.
     Hub at rows hA, hB = hA+1, hC = hA+2 on the inner side (line x, line x -/+ 1, -/+ 2)."""
     xl, xr, xg = xs
     d = 1 if xg > xl else -1                       # direction from line toward the gate side
     out_f = 'west' if d > 0 else 'east'            # repeater input side (toward the line)
     hB, hC = hA + 1, hA + 2
+    for k in range(1, offset + 1):                 # extra line cells before word 1 (shifts words by offset)
+        b.dust(xl, y, hA - k, D['sup']); b.dust(xl, y + 2, hA - k, D['sup'])
     for k in range(1, n + 1):
-        z = hA - k
+        z = hA - offset - k
         b.dust(xl, y, z, D['sup']); b.dust(xl, y + 2, z, D['sup'])     # lower / upper line
         b.rep(xr, y, z, out_f, D['sup']); b.rep(xr, y + 2, z, out_f, D['sup'])
         b.put(xg, y, z, D['line']); b.put(xg, y + 1, z, 'redstone_torch[lit=true]')   # not A
@@ -41,7 +43,7 @@ def slice_dec(b, xs, y, hA, n, inp_is_dust=False):
     b.cmp(xe, y + 1, hA, 'west' if d > 0 else 'east', sup=None)
     b.put(xl, y + 1, hA, D['hub'])
     b.dust(xl, y + 2, hA, None)
-    return {k: (xg, y + 3, hA - k) for k in range(1, n + 1)}
+    return {k: (xg, y + 3, hA - offset - k) for k in range(1, n + 1)}
 
 
 def decoders(b, y=2, hA=8):
