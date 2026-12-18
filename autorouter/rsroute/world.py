@@ -47,6 +47,7 @@ class World:
         self.sinks = {}        # pos -> set of nets allowed to power this (cell-owned) block
         self.sources = {}      # pos -> set of nets this (cell-owned) block may feed
         self.reserved = {}     # pos -> net (escape corridors, pending ports): other nets may not build here
+        self.users = {}        # inert support pos -> set of nets standing on it (refcount; removed at zero)
         self.bounds = bounds   # (x0, y0, z0, x1, y1, z1) inclusive, or None
         self._ov = None        # overlay used while checking a candidate
 
@@ -202,7 +203,7 @@ class World:
         if is_cell(oa) and not is_cell(ob) and ob in self.sources.get(a, ()): return None
         return 'cross-net'
 
-    def check(self, cells, net, anchor=None):
+    def check(self, cells, net, anchor=None, soft=None):
         """Would placing cells ({pos: state}) for `net` be legal?  Returns (conflicts, intended_edges, hits)
         where hits are this net's sink ports that the new cells power.
 
@@ -218,7 +219,8 @@ class World:
                 conf.append(Conflict('occupied', p, self.owner.get(p), cur)); continue
             r = self.reserved.get(p)
             if r is not None and r != net: conf.append(Conflict('reserved', p, r))
-        if conf: return conf, set(), set()
+        if conf and not (soft and all(c.rule == 'occupied' and soft(c.other) for c in conf)):
+            return conf, set(), set()
         aff = set()
         for p in cells:
             for o in AFF: aff.add((p[0] + o[0], p[1] + o[1], p[2] + o[2]))
@@ -227,10 +229,12 @@ class World:
         try:
             after = {(a, b, h) for a in aff for b, h in self.edges_from(a)}
             src = set(cells) | ({anchor} if anchor else set())
-            intended = {(a, b) for a, b, _ in after if a in src and (b in cells or b == anchor)}
+            under = add(anchor, DOWN) if anchor else None     # dust staircases also point into the anchor's pad
+            intended = {(a, b) for a, b, h in after if a in src and (b in cells or b == anchor or
+                        (b == under and h == 'weak' and self.own(b) == net))}
             hits = set()
             for a, b, h in after - before:
-                if a in cells and net in self.sinks.get(b, ()): hits.add(b)
+                if a in cells and net in self.sinks.get(b, ()) and h != 'side': hits.add(b)   # a side input is not a delivery
                 why = self.edge_ok(a, b, h, intended)
                 if why: conf.append(Conflict(why, b, self.own(a) if self.own(b) == net else self.own(b), f'{a}->{b} {h}'))
             lost = {(a, b) for a, b, _ in before} - {(a, b) for a, b, _ in after}
@@ -257,14 +261,38 @@ class World:
         new = [p for p in cells if p not in self.blocks]
         for p in new:
             st = cells[p]; self.blocks[p] = st; self.owner[p] = INERT if self._inert(st) else net
+        users = [p for p in cells if self.owner.get(p) == INERT and net not in self.users.setdefault(p, set())]
+        for p in users: self.users[p].add(net)
         added = set(intended) - self.intended
         self.intended |= added
-        return new, added
+        return new, added, users, net
 
     def pop(self, rec):
-        new, added = rec
-        for p in new: self.blocks.pop(p, None); self.owner.pop(p, None)
+        new, added, users, net = rec
+        for p in users: self.users.get(p, set()).discard(net)
+        for p in new: self.blocks.pop(p, None); self.owner.pop(p, None); self.users.pop(p, None)
         self.intended -= added
+
+    def release(self, net, cells):
+        """Remove a net: its own blocks go; shared inert supports go only when no other net uses them."""
+        gone = []
+        for p in cells:
+            o = self.owner.get(p)
+            if o == net: gone.append(p)
+            elif o == INERT:
+                u = self.users.get(p, set()); u.discard(net)
+                if not u: gone.append(p); self.users.pop(p, None)
+        self.remove(gone)
+        return gone
+
+    def snapshot(self):
+        return (dict(self.blocks), dict(self.owner), set(self.intended), {p: set(u) for p, u in self.users.items()},
+                dict(self.reserved))
+
+    def restore(self, snap):
+        self.blocks, self.owner, self.intended, users, self.reserved = (dict(snap[0]), dict(snap[1]), set(snap[2]),
+                                                                         snap[3], dict(snap[4]))
+        self.users = {p: set(u) for p, u in users.items()}
 
     def remove(self, cells):
         for p in cells:

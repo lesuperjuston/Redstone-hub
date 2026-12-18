@@ -32,6 +32,7 @@ class Net:
         self.source, self.source_kind = source, source_kind
         self.sinks = list(sinks)
         self.criticality = criticality
+        self.locked = False      # True: never displaced by negotiation (pre-routed / hand-approved)
         self.min_pulse_rt = min_pulse_rt
         # results
         self.moves = []          # [(macro, cells, anchor)]
@@ -55,6 +56,8 @@ class Router:
         self.nets = {n.name: n for n in nets}
         self.profile = set(profile or (HEX_PROFILE + DIG_PROFILE))
         self.max_expand, self.max_iters = max_expand, max_iters
+        self._displaced = set()
+        self._txlock = set()
         self.hist = defaultdict(float)
         self._contested = Counter()
         self._banned = set()
@@ -79,17 +82,24 @@ class Router:
     def _h(self, net, pos, goals):
         d = min(abs(pos[0] - g[0]) + abs(pos[1] - g[1]) + abs(pos[2] - g[2]) for g in goals)
         if net.kind == 'hex': return self.W_DELAY * max(0, d - 2) / 4.0 + self.W_BLOCK * d
-        return self.W_DELAY * (max(0, d - 16) // 16) + 1.8 * self.W_BLOCK * d   # dust + support per step
+        return d * (2 * self.W_BLOCK + self.W_DELAY / 15.0)   # dust + support per step, a repeater every ~15
 
-    def _search(self, net, tree, goals):
-        """A* from every tree node to any sink in goals. Returns (path, sink, arrival) or None."""
+    def _search(self, net, tree, goals, pres=None):
+        """A* from every tree node to any sink in goals.
+        Returns (path, sink, arrival, origin, displaced_nets) or None.
+
+        pres = present-congestion factor: a move that collides with another ROUTED net is allowed at a
+        cost of pres * (1 + history) per contested block; those nets are ripped up if the path wins.
+        Collisions with cells, bounds or the net itself are always illegal."""
         w = self.w; tie = itertools.count(); pq = []; best = {}
+        displaceable = lambda o: o is not None and o != INERT and not is_cell(o) and o != net.name and o in self.nets \
+            and not self.nets[o].locked and o not in self._txlock
         for node, delay in tree:
             g = self.W_DELAY * delay * net.criticality
-            heapq.heappush(pq, (g + self._h(net, node.pos, goals), next(tie), g, delay, node, None, None, node))
+            heapq.heappush(pq, (g + self._h(net, node.pos, goals), next(tie), g, delay, node, None, None, node, frozenset()))
         expanded = 0
         while pq and expanded < self.max_expand:
-            f, _, g, delay, node, move, parent, origin = heapq.heappop(pq)
+            f, _, g, delay, node, move, parent, origin, disp = heapq.heappop(pq)
             k = self._key(node)
             if k in best and best[k] <= g: continue
             best[k] = g; expanded += 1
@@ -103,45 +113,62 @@ class Router:
             np_ = node.pos
             for mv in reversed(seq):     # overlay the path near this node (the full path is rechecked on replay)
                 if any(abs(c[0] - np_[0]) <= 4 and abs(c[1] - np_[1]) <= 4 and abs(c[2] - np_[2]) <= 4 for c in mv.cells):
-                    undo.append(w.push(mv.cells, net.name, set(mv.required)))
+                    if not any(c in w.blocks and w.owner.get(c) != INERT for c in mv.cells):
+                        undo.append(w.push(mv.cells, net.name, set(mv.required)))
             try:
                 for mv in self._moves(net, node, goals):
                     if self._banned and any(c in self._banned for c in mv.cells): continue
-                    if any(p in w.blocks and not (w.owner.get(p) == INERT and w.blocks[p] == st) for p, st in mv.cells.items()):
-                        for p in mv.cells:
+                    penalty, nd_ = 0.0, set()
+                    occ = [p for p, st in mv.cells.items() if p in w.blocks and not (w.owner.get(p) == INERT and w.blocks[p] == st)]
+                    if occ and (pres is None or not all(displaceable(w.owner.get(p)) for p in occ)):
+                        for p in occ:
                             o = w.owner.get(p)
-                            if o is not None and o != INERT and not is_cell(o) and o != net.name: net.blockers[o] += 1; self._contest(p)
+                            if displaceable(o): net.blockers[o] += 1; self._contest(p)
                         continue
-                    anchor = node.pos
-                    conf, intended, hits = w.check(mv.cells, net.name, anchor)
-                    if conf:
-                        for c in conf:
-                            if c.other and c.other != INERT and not is_cell(c.other) and c.other != net.name:
-                                net.blockers[c.other] += 1; self._contest(c.pos)
-                        continue
+                    conf, intended, hits = w.check(mv.cells, net.name, node.pos, soft=displaceable if pres else None)
+                    bad = False
+                    for c in conf:
+                        if displaceable(c.other):
+                            net.blockers[c.other] += 1; self._contest(c.pos); nd_.add(c.other)
+                            penalty += 0.1 * self.hist.get(c.pos, 0)
+                        else: bad = True
+                    # ripping a net up is paid once per path, scaled by how critical / big that net is
+                    penalty += sum(1.0 + 0.5 * self.nets[o].criticality for o in nd_ - disp)
+                    if bad or (nd_ and pres is None): continue
                     if not all(e in intended for e in mv.required): continue
                     nd = delay + mv.delay
                     if net.kind == 'dig' and mv.node.s is not None and mv.node.s < 1: continue
                     ng = g + self.W_DELAY * mv.delay * net.criticality + self.W_BLOCK * len(mv.cells) \
-                        + self.HIST * sum(self.hist.get(p, 0) for p in mv.cells)
+                        + self.HIST * sum(self.hist.get(p, 0) for p in mv.cells) + (pres or 0) * penalty
                     hit = hits & goals
                     if mv.node.kind == 'T' and not hit: continue
                     if hit:
                         path = [mv] + seq
                         self.stats['expansions'] += expanded; net.expanded += expanded
-                        return list(reversed(path)), next(iter(hit)), nd, origin
+                        return list(reversed(path)), next(iter(hit)), nd, origin, disp | nd_
+                    if mv.node.kind == 'T': continue
                     k2 = self._key(mv.node)
                     if k2 in best and best[k2] <= ng: continue
-                    heapq.heappush(pq, (ng + self._h(net, mv.node.pos, goals), next(tie), ng, nd, mv.node, mv, here, origin))
+                    heapq.heappush(pq, (ng + self._h(net, mv.node.pos, goals), next(tie), ng, nd, mv.node, mv, here, origin, disp | nd_))
             finally:
                 for u in reversed(undo): w.pop(u)
         self.stats['expansions'] += expanded; net.expanded += expanded
         return None
 
+    def _resupport(self, net, mv):
+        """Supports can vanish between search and replay (a displaced net took its glass with it)."""
+        from .blocks import DOWN, add, kind, parse
+        from .macros import STYLE
+        for p, st in list(mv.cells.items()):
+            n = parse(st)[0]
+            if n == 'redstone_wire' or kind(n) in ('repeater', 'comparator'):
+                q = add(p, DOWN)
+                if q not in mv.cells and q not in self.w.blocks: mv.cells[q] = STYLE[net.kind]['support']
+
     def _contest(self, p):
         self._contested[p] += 1
 
-    def route_net(self, net):
+    def route_net(self, net, pres=None):
         w = self.w
         if net.kind == 'dig': tree = [(Node('src', net.source, 15, None), 0)]
         else: tree = [(Node(net.source_kind, net.source, None, None), 0)]
@@ -151,17 +178,23 @@ class Router:
         self._banned = set(); retries = 0
         while left:
             self.stats['searches'] += 1
-            r = self._search(net, tree, left)
+            r = self._search(net, tree, left, pres)
             if r is None:
                 self.rip(net); return False
-            path, sink, arrival, start = r
+            path, sink, arrival, start, disp = r
+            for o in disp:               # negotiated: the winning path displaces these nets
+                self.rip(self.nets[o]); self._displaced.add(o); self.stats['ripups'] += 1
             # replay the path for real: recheck each move against the committed world
             delays = dict(((self._key(n), d) for n, d in tree))
             prev = start; d = delays[self._key(start)]
             recs, mark = [], (len(net.moves), len(net.cells), len(tree), dict(net.arrival), set(left))
             for mv in path:
+                self._resupport(net, mv)
                 conf, intended, hits = w.check(mv.cells, net.name, prev.pos)
-                if conf:      # the path ran into itself far from the node being expanded: undo, ban, retry
+                if not conf and not all(e in intended for e in mv.required):
+                    from .world import Conflict
+                    conf = [Conflict('broken-link', p, None) for p in mv.cells]
+                if conf:      # the path ran into itself far from the node, or the world changed: undo, ban, retry
                     for rec in reversed(recs): w.pop(rec)
                     del net.moves[mark[0]:]; del net.cells[mark[1]:]; del tree[mark[2]:]
                     net.arrival, left = mark[3], mark[4]
@@ -185,37 +218,108 @@ class Router:
 
     def rip(self, net):
         w = self.w
-        mine = [p for p in net.cells if w.owner.get(p) == net.name]
-        inert = [p for p in net.cells if w.owner.get(p) == INERT]
-        w.remove(mine)
-        for p in inert:   # drop our glass supports unless something else now stands on them
+        w.release(net.name, net.cells)
+        net.cells, net.moves, net.arrival, net.routed = [], [], {}, False
+
+    # ------------------------------------------------------------------ transactions
+    def _snapshot(self):
+        return self.w.snapshot(), {n: (list(x.cells), list(x.moves), dict(x.arrival), x.routed) for n, x in self.nets.items()}
+
+    def _restore(self, snap):
+        ws, ns = snap
+        self.w.restore(ws)
+        for n, (c, m, a, r) in ns.items():
+            x = self.nets[n]; x.cells, x.moves, x.arrival, x.routed = list(c), list(m), dict(a), r
+
+    def _transaction(self, net, pres):
+        """Route `net` allowing displacement, reroute everything it displaced (one more level of
+        displacement allowed, never of nets already in the transaction), lint every routed net, and
+        commit only if all affected nets are routed and the layout is clean; otherwise restore."""
+        snap = self._snapshot()
+        self._contested = Counter(); self._displaced = set()
+        ok = self.route_net(net, pres)
+        for p, c in self._contested.most_common(40): self.hist[p] += 0.5
+        affected = set(self._displaced)
+        if ok:
+            todo, done = sorted(affected), {net.name}
+            while ok and todo:
+                o = todo.pop(0); done.add(o)
+                self._txlock = set(done)
+                self._displaced = set()
+                ok = self.route_net(self.nets[o], pres) or self.route_net(self.nets[o], None)
+                self._txlock = set()
+                new = self._displaced - done
+                affected |= new; todo += sorted(new - set(todo))
+                if len(affected) > 2 * len(self.nets): ok = False
+        if ok and self._lint_nets(): ok = False
+        if not ok:
+            blockers = net.blockers
+            self._restore(snap)
+            net.blockers = blockers
+            return False, affected
+        return True, affected
+
+    def _lint_nets(self):
+        nets = {n.name: ([n.source], n.sinks) for n in self.nets.values() if n.routed}
+        bad = set()
+        for pr in self.w.lint(nets):
+            if pr[0] == 'unreached-sink': bad.add(pr[1])
+            elif pr[0] == 'no-support': bad.add(self.w.owner.get(pr[1]))
+            else:
+                for o in (pr[3], pr[4]):
+                    if o in self.nets: bad.add(o)
+        return sorted(b for b in bad if b in self.nets)
+
+    def _restore_supports(self, removed):
+        """Anything left standing on a removed block gets a glass support back."""
+        from .blocks import kind, parse
+        from .macros import STYLE
+        for p in removed:
             above = (p[0], p[1] + 1, p[2])
-            if above not in w.blocks: w.remove([p])
-        net.cells, net.moves, net.routed = [], [], False
+            n = parse(self.w.blocks.get(above))[0]
+            if p not in self.w.blocks and n and (n == 'redstone_wire' or kind(n) in ('repeater', 'comparator', 'torch')):
+                self.w.blocks[p] = STYLE['hex']['support']; self.w.owner[p] = INERT
 
     # ------------------------------------------------------------------ all nets
     def run(self, order=None):
+        """Negotiated routing. First pass is strictly legal (no displacement). Nets that fail are retried
+        with displacement allowed at a present-congestion factor that grows every round; displaced nets
+        go back on the queue. History cost accumulates on contested blocks so nets learn to avoid them."""
+        from collections import deque
         t0 = time.time()
-        queue = list(order or sorted(self.nets, key=lambda n: -self.nets[n].criticality))
-        for it in range(self.max_iters):
-            self.stats['iterations'] = it + 1
-            failed = []
-            for name in queue:
-                net = self.nets[name]
-                if net.routed: continue
-                self._contested = Counter()
-                if not self.route_net(net):
-                    failed.append(name)
-                    for p, c in self._contested.most_common(40): self.hist[p] += 1
-            if not failed: break
-            ripped = []
-            for name in failed:
-                net = self.nets[name]
-                top = [b for b, _ in net.blockers.most_common(3) if self.nets[b].routed]
-                self.log(f'  iter {it + 1}: {name} blocked by {dict(net.blockers.most_common(3))}; rip up {top}')
-                for b in top:
-                    self.rip(self.nets[b]); ripped.append(b); self.stats['ripups'] += 1
-            queue = failed + [b for b in ripped if b not in failed] + [n for n in queue if n not in failed and n not in ripped]
+        queue = deque(order or sorted(self.nets, key=lambda n: -self.nets[n].criticality))
+        tries = Counter(); rnd = 0
+        limit = self.max_iters * max(1, len(self.nets))
+        while queue and sum(tries.values()) < limit:
+            name = queue.popleft(); net = self.nets[name]
+            if net.routed: continue
+            tries[name] += 1
+            pres = None if tries[name] == 1 else 0.6 * 1.6 ** (tries[name] - 2)
+            if pres is None:
+                self._contested = Counter(); self._displaced = set()
+                if not self.route_net(net, None):
+                    for p, c in self._contested.most_common(40): self.hist[p] += 0.5
+                    self.log(f'  {name} failed (try 1), blockers {dict(net.blockers.most_common(3))}')
+                    queue.append(name)
+                continue
+            ok, affected = self._transaction(net, pres)
+            if ok:
+                self.stats['commits'] = self.stats.get('commits', 0) + 1
+                if affected: self.log(f'  {name} (try {tries[name]}, pres {pres:.2f}) committed, rerouted {sorted(affected)}')
+            else:
+                self.stats['rollbacks'] = self.stats.get('rollbacks', 0) + 1
+                self.log(f'  {name} (try {tries[name]}) rolled back, blockers {dict(net.blockers.most_common(3))}')
+                if tries[name] < self.max_iters: queue.append(name)
+        # safety net: an independent lint of the whole layout; nets it flags are ripped and rerouted
+        for rep in range(3):
+            bad = self._lint_nets()
+            if not bad: break
+            self.stats['repairs'] = self.stats.get('repairs', 0) + len(bad)
+            for nm in bad:
+                self.log(f'  lint repair: reroute {nm}'); self.rip(self.nets[nm])
+            for nm in bad: self.route_net(self.nets[nm], None)
+        self.stats['iterations'] = max(tries.values()) if tries else 0
+        self.stats['attempts'] = sum(tries.values())
         self.stats['seconds'] = round(time.time() - t0, 2)
         return [n for n in self.nets.values() if not n.routed]
 

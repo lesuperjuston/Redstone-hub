@@ -11,7 +11,8 @@
   "ripups": 0,
   "searches": 1,
   "expansions": 67,
-  "seconds": 0.03
+  "seconds": 0.03,
+  "attempts": 1
  },
  "report": [
   {

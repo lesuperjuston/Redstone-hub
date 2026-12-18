@@ -5,13 +5,14 @@
  "failed": [],
  "lint": 0,
  "lint_first": [],
- "seconds": 1.69,
+ "seconds": 1.74,
  "stats": {
   "iterations": 1,
   "ripups": 0,
   "searches": 13,
-  "expansions": 3581,
-  "seconds": 1.69
+  "expansions": 3755,
+  "seconds": 1.74,
+  "attempts": 1
  },
  "report": [
   {
@@ -21,12 +22,10 @@
    "sinks": 13,
    "blocks": 221,
    "macros": {
-    "H02a": 52,
+    "H02a": 55,
     "H01": 44,
     "H01t": 8,
-    "H02b": 2,
-    "H01c": 5,
-    "H02c": 1
+    "H01c": 5
    },
    "max_rt": 16,
    "min_rt": 4,
@@ -37,8 +36,8 @@
  "manual_interventions": 0,
  "size": [
   45,
-  3,
+  2,
   46
  ],
- "blocks": 371
+ "blocks": 381
 }

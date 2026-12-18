@@ -44,11 +44,23 @@ MACROS = {
 }
 
 
+FULL_OK = None
+
+
 def _sup(w, cells, p, style):
-    """Support under p: keep an existing block, else a glass support."""
+    """Support under p: keep an existing full block of a cell, glass, or our own; else a glass support.
+    Anything else below (dust, a diode, another net's pad) is claimed with glass, which makes the move
+    collide with it: illegal, or a displacement during negotiation."""
     q = add(p, DOWN)
     if q in cells: return
-    if w.state(q) is None: cells[q] = style['support']
+    st = w.state(q)
+    if st is None: cells[q] = style['support']; return
+    from .blocks import parse, solid, transparent
+    from .world import INERT, is_cell
+    n = parse(st)[0]; o = w.own(q)
+    if is_cell(o) and (solid(n) or transparent(n)): return
+    if o == INERT: cells[q] = st; return          # shared glass: listed so the net is counted as a user
+    cells[q] = style['support']
 
 
 def hex_moves(w, node, profile):
@@ -122,6 +134,10 @@ def dig_moves(w, node, profile, max_delay=1):
             q = add(p, d)
             cells = {q: DUST}; _sup(w, cells, q, st)
             out.append(Move('D01', cells, Node('d', q, node.s - 1, d), 0, [(p, q)]))
+            # same level on a solid pad: needed before a downhill step (dust on glass can't feed down)
+            if w.state(add(q, DOWN)) is None:
+                cells = {q: DUST, add(q, DOWN): st['pad']}
+                out.append(Move('D01', cells, Node('d', q, node.s - 1, d), 0, [(p, q)]))
             # up one level: the support of the new dust is a solid pad so the step can also run downhill
             qu = add(q, UP)
             cells = {qu: DUST, q: st['pad']}
@@ -129,6 +145,9 @@ def dig_moves(w, node, profile, max_delay=1):
             qd = add(q, DOWN)
             cells = {qd: DUST}; _sup(w, cells, qd, st)
             out.append(Move('D01', cells, Node('d', qd, node.s - 1, d), 0, [(p, qd)]))
+            if w.state(add(qd, DOWN)) is None:     # landing on a pad so the staircase can keep descending
+                cells = {qd: DUST, add(qd, DOWN): st['pad']}
+                out.append(Move('D01', cells, Node('d', qd, node.s - 1, d), 0, [(p, qd)]))
     if 'D01r' in profile and node.head is not None:
         d = node.head
         r, q = add(p, d), add(p, d, 2)

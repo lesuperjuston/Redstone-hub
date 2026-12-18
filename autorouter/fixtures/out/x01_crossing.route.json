@@ -5,13 +5,14 @@
  "failed": [],
  "lint": 0,
  "lint_first": [],
- "seconds": 0.08,
+ "seconds": 0.17,
  "stats": {
   "iterations": 1,
   "ripups": 0,
   "searches": 2,
-  "expansions": 183,
-  "seconds": 0.08
+  "expansions": 335,
+  "seconds": 0.17,
+  "attempts": 2
  },
  "report": [
   {
@@ -34,15 +35,16 @@
    "kind": "hex",
    "routed": true,
    "sinks": 1,
-   "blocks": 30,
+   "blocks": 31,
    "macros": {
-    "H02a": 6,
+    "H02a": 4,
     "H01": 7,
-    "H02b": 1,
-    "H02c": 1
+    "H02b": 2,
+    "H02c": 2,
+    "H01t": 1
    },
-   "max_rt": 7,
-   "min_rt": 7,
+   "max_rt": 8,
+   "min_rt": 8,
    "skew_rt": 0,
    "blockers": {}
   }
@@ -50,8 +52,8 @@
  "manual_interventions": 0,
  "size": [
   34,
-  3,
+  4,
   32
  ],
- "blocks": 101
+ "blocks": 102
 }
