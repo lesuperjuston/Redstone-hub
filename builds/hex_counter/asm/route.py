@@ -89,7 +89,8 @@ class Router:
         return True
 
     def ok_dust(self, c, allow):
-        if not self.empty(c) or self.st(c[0], c[1], self.Y + 1) is not None: return False
+        above = self.st(c[0], c[1], self.Y + 1)
+        if not self.empty(c) or (above is not None and not (getattr(self, 'cover_ok', False) and above == 'minecraft:' + self.p.base)): return False
         for n in self.nb(c):
             if n in allow: continue
             if self.st(*n) is not None: return False
@@ -395,6 +396,7 @@ def _dig5(self, net, target, every=12, count_only=False, only=None, avoid=frozen
             if c in goals: hit = c; break
             for n in self.nb(c):
                 if n in Acells or (n in avoid and n not in goals): continue
+                if n in N5 and N5[n] not in ((net, 'd5'), (net, 'r5')): continue   # other nets' trunks and every drop column
                 allow = {c} | ({goals[n][0]} if n in goals else set())
                 if not self.ok_dust(n, allow): continue
                 if any(m in N5 and N5[m][0] == net and m != c for m in self.nb(n)): continue
@@ -446,3 +448,27 @@ def _dig5(self, net, target, every=12, count_only=False, only=None, avoid=frozen
 
 
 Router.dig5 = _dig5
+
+
+def _stairs(self, g, S):
+    """climb from a strongly powered y1 source block to the top layers: dust y2 on S, then y3..y7 in a straight line"""
+    W = 'minecraft:redstone_wire'
+    for dx, dz in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        cells = [(S[0] + k * dx, S[1] + k * dz) for k in range(1, 7)]
+        if self.p.s.blocks.get((S[0], 2, S[1])) not in (None, W): return False
+        ok = all((c[0], y, c[1]) not in self.p.s.blocks for k, c in enumerate(cells[:5]) for y in range(k + 2, 9)) and \
+             all((c[0], y, c[1]) not in self.p.s.blocks for y in range(6, 9) for c in cells[4:]) and \
+             all(self.st(n[0], n[1], y) is None for k, c in enumerate(cells[:5]) for n in self.nb(c) if n not in cells and n != S for y in (k + 2, k + 3))
+        if not ok: continue
+        self.p.put(S[0], 2, S[1], W)
+        for k, y in ((1, 3), (2, 4), (3, 5), (4, 6), (5, 7)): self.p.dust(S[0] + k * dx, S[1] + k * dz, y=y)
+        c5, c7 = cells[2], cells[4]
+        self.__dict__.setdefault('n5', {})[c5] = (g, 'd5'); self.lvl[('5',) + c5] = 4
+        nxt = cells[5]; self.p.rep(nxt[0], nxt[1], {(0, 1): 's', (0, -1): 'n', (1, 0): 'e', (-1, 0): 'w'}[(dx, dz)], y=7)
+        c8 = (nxt[0] + dx, nxt[1] + dz); self.p.dust(c8[0], c8[1], y=7)
+        self.__dict__.setdefault('n7', {})[c8] = (g, 'd5'); self.lvl[('7',) + c8] = 1
+        return True
+    return False
+
+
+Router.stairs = _stairs

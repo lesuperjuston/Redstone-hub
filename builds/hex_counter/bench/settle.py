@@ -21,22 +21,43 @@ for i, x in enumerate(range(-1, E)):
     if i < NSET: p.rep(x, 2, 'e', delay=4)
     elif (x - (-1 + NSET)) % 12 == 0 or x == E - 1: p.rep(x, 2, 'e')
     else: p.dust(x, 2)
-# RESET line (z 4, south of everything): branch down the SET feed column, repeaters east, then around the
-# latch's east side and into Q0 from the north
+# RESET line: a serpentine south of everything (rows z 6, 8, 10, ... alternating direction), NRST repeaters
+# of delay 4, then up a column on the east side (x E+8) and into Q0 from the north.
 p.dust(-2, 3); p.dust(-2, 4); p.dust(-2, 5); p.dust(-2, 6)
-xs = list(range(-1, E + 5))
-for i, x in enumerate(xs):
-    if i < NRST: p.rep(x, 6, 'e', delay=4)
-    elif (i - NRST) % 10 == 0: p.rep(x, 6, 'e')
-    else: p.dust(x, 6)
-p.dust(E + 5, 6); p.dust(E + 5, 5); p.dust(E + 5, 4); p.rep(E + 5, 3, 'n'); p.dust(E + 5, 2); p.dust(E + 5, 1); p.dust(E + 5, 0); p.dust(E + 5, -1); p.dust(E + 5, -2)
-for x in (E + 4, E + 3, E + 2, E + 1): p.dust(x, -2)
+x0, x1 = -1, E + 5
+cells = []          # (x, z, dir)
+row = 0
+while True:
+    z = 6 + 2 * row
+    xs = range(x0, x1 + 1) if row % 2 == 0 else range(x1, x0 - 1, -1)
+    d = 'e' if row % 2 == 0 else 'w'
+    for x in xs: cells.append((x, z, d))
+    if sum(1 for _ in cells) >= NRST + 4 and row % 2 == 0: break
+    ex = x1 + 1 if row % 2 == 0 else x0 - 1
+    cells.append((ex, z, 'dust')); cells.append((ex, z + 1, 'dust')); cells.append((ex, z + 2, 'dust'))
+    row += 1
+n = 0; run = 0
+for (x, z, d) in cells:
+    if d == 'dust': p.dust(x, z); run += 1; continue
+    if n < NRST: p.rep(x, z, d, delay=4); n += 1; run = 0
+    elif run >= 9: p.rep(x, z, d); run = 0
+    else: p.dust(x, z); run += 1
+zl = 6 + 2 * row
+p.dust(x1 + 1, zl); p.dust(x1 + 2, zl); p.dust(x1 + 3, zl)
+cx = E + 8
+assert cx == x1 + 3
+for z in range(zl - 1, -3, -1):
+    if (zl - 1 - z) % 10 == 4: p.rep(cx, z, 'n')
+    else: p.dust(cx, z)
+for x in range(cx - 1, E, -1): p.dust(x, -2)
 p.rep(E + 1, -1, 's')
 # latch: Q1 (E,2) set from west; TB wall torch south of Q1 -> dust east and up into Q0 (E+1,0) from the east
 p.blk(E, 2); p.blk(E + 1, 0)
 p.torch(E, 3, wall='s'); p.pr('TB', E, 3)
+_X, _Y, _Z = p.at(E, 3); p.put(_X, _Y, _Z, 'redstone_wall_torch[facing=south,lit=true]', over=True)
 for c in [(E + 1, 3), (E + 2, 3), (E + 3, 3), (E + 3, 2), (E + 3, 1), (E + 3, 0), (E + 2, 0)]: p.dust(*c)
 p.torch(E, 0, wall='w'); p.pr('TA', E, 0)                   # TA on Q0 (west face)
+_X, _Y, _Z = p.at(E, 0); p.put(_X, _Y, _Z, 'redstone_wall_torch[facing=west,lit=false]', over=True)  # idle state: TA off, TB lit (avoids symmetric RS start-up oscillation)
 p.dust(E, 1)                                                 # TA -> Q1 from the north
 # OUT: TA -> dust (E-1,0) -> repeaters west along z0 -> OUTB (1,0)
 p.dust(E - 1, 0)

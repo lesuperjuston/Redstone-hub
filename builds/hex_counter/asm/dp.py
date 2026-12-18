@@ -93,25 +93,7 @@ def build(seed):
             else:
                 cost[nm] = r.hex(net, [srcs[net]], t)
             if os.environ.get("V"): print("  ok", nm, cost[nm], flush=True)
-    def stairs(g, S):
-        """climb from a strongly powered y1 source block to the top layers: dust y2 on S, then y3..y7 in a straight line"""
-        W = 'minecraft:redstone_wire'
-        for dx, dz in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-            cells = [(S[0] + k * dx, S[1] + k * dz) for k in range(1, 7)]
-            if a.s.blocks.get((S[0], 2, S[1])) not in (None, W): return False
-            ok = all((c[0], y, c[1]) not in a.s.blocks for k, c in enumerate(cells[:5]) for y in range(k + 2, 9)) and \
-                 all((c[0], y, c[1]) not in a.s.blocks for y in range(6, 9) for c in cells[4:]) and \
-                 all(r.st(n[0], n[1], y) is None for k, c in enumerate(cells[:5]) for n in r.nb(c) if n not in cells and n != S for y in (k + 2, k + 3))
-            if not ok: continue
-            a.put(S[0], 2, S[1], W)
-            for k, y in ((1, 3), (2, 4), (3, 5), (4, 6), (5, 7)): a.dust(S[0] + k * dx, S[1] + k * dz, y=y)
-            c5, c7 = cells[2], cells[4]
-            r.__dict__.setdefault('n5', {})[c5] = (g, 'd5'); r.lvl[('5',) + c5] = 4
-            nxt = cells[5]; a.rep(nxt[0], nxt[1], {(0, 1): 's', (0, -1): 'n', (1, 0): 'e', (-1, 0): 'w'}[(dx, dz)], y=7)
-            c8 = (nxt[0] + dx, nxt[1] + dz); a.dust(c8[0], c8[1], y=7)
-            r.__dict__.setdefault('n7', {})[c8] = (g, 'd5'); r.lvl[('7',) + c8] = 1
-            return True
-        return False
+    def stairs(g, S): return r.stairs(g, S)
 
     def do_top():
         """hub-side static lines (FA, FD, ZC) on the fast top layers"""
