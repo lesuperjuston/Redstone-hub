@@ -55,6 +55,7 @@ class Router:
     def empty(self, c):
         """Free to place a y1 component: y1 empty, y0 empty or plain base block."""
         if not self.inb(c) or self.st(*c) is not None: return False
+        if self.Y < 5 and c in self.pend: return False     # another route's endpoint cell is never taken
         s0 = self.st(c[0], c[1], self.Y - 1)
         if self.Y > 1 and s0 is None:   # a new support block: not above anything that powers or cuts
             k = self.kind(c[0], c[1], self.Y - 2)[0]
@@ -197,7 +198,7 @@ class Router:
             pb, dn, k = prev[b]; segs.append((pb, dn, k, b)); b = pb
         allc = []
         for pb, dn, k, bb in segs:
-            dx, dz = DIRS[dn]; allc += [(pb[0] + dx * i, pb[1] + dz * i) for i in range(1, (k if k > 0 else 1) + 2)] + ([pb] if k < 0 else [])
+            dx, dz = DIRS[dn]; allc += [(pb[0] + dx * i, pb[1] + dz * i) for i in range(1, (k if k > 0 else 1) + 2)]
         dup = {c for c in allc if allc.count(c) > 1}
         if dup:
             banned |= dup; return True
@@ -239,7 +240,8 @@ class Router:
                     if not self.ok_dust(n, {c}): continue
                     if any(abs(n[0] - q[0]) + abs(n[1] - q[1]) <= 3 for k2, q in self.dsrc.items() if k2 != net): continue
                     if any(m in self.net and self.net[m][0] == net and m != c for m in self.nb(n)): continue
-                nd = d + 1 + (4 if n in self.zone else 0)
+                pc = prev.get(c)
+                nd = d + 1 + (4 if n in self.zone else 0) + (0.05 if pc and (c[0] - pc[0], c[1] - pc[1]) != (n[0] - c[0], n[1] - c[1]) else 0)
                 if nd < dist.get(n, 1e9):
                     dist[n] = nd; prev[n] = c; heapq.heappush(pq, (nd, n))
         if goal not in prev:
@@ -263,7 +265,7 @@ class Router:
         return len(path)
 
 
-def _dig3(self, net, src_block, target, every=12):
+def _dig3(self, net, src_block, target, every=10):
     """Digital route on the upper layer (dust at y3 on supports at y2).
     src_block: y1 block that is strongly powered by the source (dust is put on top of it, climbing to y3).
     target: y1 cell the cell reads; it becomes a block powered from above: repeater(y3) -> block(T,y3) -> dust(T,y2)."""
@@ -278,6 +280,7 @@ def _dig3(self, net, src_block, target, every=12):
                 A = (target[0] - dx, target[1] - dz); P = (A[0] - dx, A[1] - dz)
                 if self.ok_dust(A, {P, target}) and all(self.st(n[0], n[1], 2) in (None, 'minecraft:' + self.p.base) for n in self.nb(target)):
                     goals[P] = (A, dn)
+        Acells = {v[0] for v in goals.values()} | {target}
         starts = []
         if self.st(S[0], S[1], 2) is None and self.st(S[0], S[1], 3) is None:
             starts = [n for n in self.nb(S) if self.ok_dust(n, {S})]
@@ -292,10 +295,12 @@ def _dig3(self, net, src_block, target, every=12):
             if c in goals:
                 hit = c; break
             for n in self.nb(c):
+                if n in Acells: continue
                 if not self.ok_dust(n, {c} | ({goals[n][0]} if n in goals else set())): continue
                 if any(abs(n[0] - q[0]) + abs(n[1] - q[1]) <= 2 for k2, q in self.dsrc.items() if k2 != net): continue
                 if any(m in self.net and self.net[m][0] == net and m != c for m in self.nb(n)): continue
-                nd = d + 1 + (4 if n in self.zone else 0)
+                pc = prev.get(c)
+                nd = d + 1 + (4 if n in self.zone else 0) + (0.05 if pc and (c[0] - pc[0], c[1] - pc[1]) != (n[0] - c[0], n[1] - c[1]) else 0)
                 if nd < dist.get(n, 1e9):
                     dist[n] = nd; prev[n] = c; heapq.heappush(pq, (nd, n))
         if hit is None:
@@ -304,6 +309,14 @@ def _dig3(self, net, src_block, target, every=12):
         path = [hit]
         while path[-1] in prev: path.append(prev[path[-1]])
         path.reverse()
+        run = self.lvl.get(('3',) + path[0], 1)
+        for i, c in enumerate(path):     # dry run: a repeater must fit before the dust runs dry
+            run += 1
+            straight = 0 < i < len(path) - 1 and (path[i - 1][0] - c[0], path[i - 1][1] - c[1]) == (c[0] - path[i + 1][0], c[1] - path[i + 1][1])
+            if run >= every and straight: run = 0
+            if run >= 14:
+                if mine is not None: self.pend[target] = mine; self._zone()
+                raise RuntimeError(f'dig3 dust run too long: {net} {S}->{target}')
         if self.st(S[0], S[1], 2) is None: self.p.put(S[0], 2, S[1], 'redstone_wire')
         run = self.lvl.get(('3',) + path[0], 1)
         for i, c in enumerate(path):
@@ -326,3 +339,110 @@ def _dig3(self, net, src_block, target, every=12):
 
 
 Router.dig3 = _dig3
+
+
+def _dig5(self, net, target, every=12, count_only=False, only=None, avoid=frozenset(), L=5):
+    """Control trunk on the top layer (dust at y5 on y4 supports), branching from the net's existing y5 dust.
+    Ends in a straight drop line toward target T (a y1 cell read by the cell):
+        P2 dust y5 -> P1 dust y4 -> P0 dust y3 -> repeater A y3 -> block T y3 -> dust T y2 -> block T y1 (weak)."""
+    E = lambda c, y: self.st(c[0], c[1], y) is None
+    EB = lambda c, y: self.st(c[0], c[1], y) in (None, 'minecraft:' + self.p.base)
+    T = target
+    W = 'minecraft:redstone_wire'
+    solid = lambda c, y: self.st(c[0], c[1], y) not in (None, W) and not self.kind(c[0], c[1], y)[0] in ('repeater', 'comparator', 'redstone_torch', 'redstone_wall_torch', 'lever')
+    def chain_ok(own):
+        ownset = set(own)
+        for (c, y) in own:
+            if not E(c, y): return False
+            if y > 2 and not EB(c, y - 1): return False
+            for n in self.nb(c):
+                if (n, y) in ownset: continue
+                if not EB(n, y): return False
+                if (n, y - 1) not in ownset and self.st(n[0], n[1], y - 1) == W and not solid(n, y): return False
+                if (n, y + 1) not in ownset and self.st(n[0], n[1], y + 1) == W and not solid(c, y + 1): return False
+        return True
+    goals = {}
+    def ext(chain):
+        c, y = chain[-1]
+        if y == L:
+            if self.inb(c) and E(c, L + 1) and c not in goals and chain_ok(chain):
+                goals[c] = tuple(q for q, _ in reversed(chain[1:-1]))
+            return
+        prevc = chain[-2][0] if len(chain) > 1 else None
+        for n in self.nb(c):
+            if n == prevc or any(n == q for q, _ in chain): continue
+            if not E(n, y + 1) or not E(n, y + 2) and y + 1 < L: continue
+            if len(chain) >= 2 and not chain_ok(chain + [(n, y + 1)]) and y + 1 < L: continue
+            ext(chain + [(n, y + 1)])
+    if E(T, 2) and E(T, 3):
+        ext([(T, 2)])
+    if count_only == 'goals': return goals
+    if count_only: return len(goals)
+    if only is not None: goals = {k: v for k, v in goals.items() if k == only}
+    self.Y = L
+    try:
+        Acells = set()
+        for g, qs in goals.items(): Acells |= set(qs)
+        N5 = self.__dict__.setdefault('n%d' % L, {})
+        starts = [c for c, o in N5.items() if o == (net, 'd5')]
+        dist, prev, pq = {}, {}, []
+        for s in starts:
+            dist[s] = self.lvl.get((str(L),) + s, 1); heapq.heappush(pq, (dist[s], s))
+        hit = None
+        while pq:
+            d, c = heapq.heappop(pq)
+            if d > dist.get(c, 1e9): continue
+            if c in goals: hit = c; break
+            for n in self.nb(c):
+                if n in Acells or (n in avoid and n not in goals): continue
+                allow = {c} | ({goals[n][0]} if n in goals else set())
+                if not self.ok_dust(n, allow): continue
+                if any(m in N5 and N5[m][0] == net and m != c for m in self.nb(n)): continue
+                pc = prev.get(c)
+                nd = d + 1 + (0.05 if pc and (c[0] - pc[0], c[1] - pc[1]) != (n[0] - c[0], n[1] - c[1]) else 0)
+                if nd < dist.get(n, 1e9):
+                    dist[n] = nd; prev[n] = c; heapq.heappush(pq, (nd, n))
+        if hit is None: raise RuntimeError(f'dig5 route failed: {net} -> {T} ({len(goals)} drop spots)')
+        path = [hit]
+        while path[-1] in prev: path.append(prev[path[-1]])
+        path.reverse()
+        qs = goals[hit]
+        nxt = lambda i: path[i + 1] if i + 1 < len(path) else qs[0]
+        def plan():
+            run, reps = self.lvl.get((str(L),) + path[0], 1), set()
+            for i, c in enumerate(path):
+                run += 1
+                if i == 0: continue
+                pv, nx = path[i - 1], nxt(i)
+                straight = (pv[0] - c[0], pv[1] - c[1]) == (c[0] - nx[0], c[1] - nx[1])
+                if run >= every and straight and c not in N5 and i < len(path) - 1: reps.add(c); run = 0
+                if run >= 14: raise RuntimeError(f'dig5 dust run too long: {net} -> {T}')
+            if run + (L - 2) > 15: raise RuntimeError(f'dig5 dust run too long at drop: {net} -> {T}')
+            return reps
+        reps = None
+        for ev in (every, 9, 6, 4):
+            every = ev
+            try: reps = plan(); break
+            except RuntimeError as e: err = e
+        if reps is None: raise err
+        run = self.lvl.get((str(L),) + path[0], 1)
+        for i, c in enumerate(path):
+            run += 1
+            if c in N5: continue
+            if c in reps:
+                nx = nxt(i); ddx, ddz = nx[0] - c[0], nx[1] - c[1]
+                self.p.rep(c[0], c[1], next(k for k, v in DIRS.items() if v == (ddx, ddz)), y=L); N5[c] = (net, 'r5'); run = 0
+            else:
+                self.p.dust(c[0], c[1], y=L); N5[c] = (net, 'd5')
+            self.lvl[(str(L),) + c] = run
+        # drop staircase
+        for k, q in enumerate(qs): self.p.dust(q[0], q[1], y=L - 1 - k)
+        self.p.put(T[0], 2, T[1], 'redstone_wire')
+        if (T[0], 1, T[1]) not in self.p.s.blocks: self.p.blk(T[0], T[1], y=1)
+        for c in list(qs) + [T]: N5[c] = (net, 'drop')
+        return len(path) + 4
+    finally:
+        self.Y = 1
+
+
+Router.dig5 = _dig5

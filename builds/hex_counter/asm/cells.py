@@ -31,9 +31,9 @@ class Asm(P):
 def place(a, cell, tag, ox, oz, file=None):
     """Exec a bench cell script into builder `a` with its local origin moved to (ox, oz)."""
     src = open(file or os.path.join(BENCH, cell + '.py')).read()
-    m = re.search(r"p = P\('[^']*', y=1, ox=(-?\d+), oz=(-?\d+)\)", src)
-    bx, bz = int(m.group(1)), int(m.group(2))
-    src = src[m.end():]
+    m = re.search(r"p = P\('[^']*', y=1, ox=(-?\d+), oz=(-?\d+)\)", src) or re.search(r"p = P\('[^']*', y=1\)()()", src)
+    bx, bz = int(m.group(1) or 0), int(m.group(2) or 0)
+    src = src[:m.start()] + src[m.end():]
     a.ox, a.oz, a.tag = ox + bx, oz + bz, tag
     exec(compile(src, cell, 'exec'), {'p': a, 'P': P, 'os': os, 'sys': sys, '__file__': os.path.join(BENCH, cell + '.py')})
     a.ox = a.oz = 0; a.tag = ''
