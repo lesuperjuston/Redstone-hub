@@ -28,6 +28,9 @@ with the same behaviour tests.
 
 ## Environment
 Node v22.23.5, Python 3.13.18 (only the standard library + repo modules), Linux container.
+Rebuilding cells that embed the archive halver (`parts.py`, HEX004) needs a sparse checkout of
+mattbatwings/Logical-Redstone-Archive at /tmp/lra (commit 8938b32 checked by the router thread).
+`final.py` from `dpA.pkl` rebuilds `v1.schem` block-identical.
 1 rt = 2 gt = 0.1 s. The simulator is not vanilla- or MCHPRS-verified; V1 has only been tested in it.
 
 ## Reproduce
