@@ -1,0 +1,44 @@
+{
+ "fixture": "f05_fanout",
+ "routed": 1,
+ "nets": 1,
+ "failed": [],
+ "lint": 0,
+ "lint_first": [],
+ "seconds": 1.69,
+ "stats": {
+  "iterations": 1,
+  "ripups": 0,
+  "searches": 13,
+  "expansions": 3581,
+  "seconds": 1.69
+ },
+ "report": [
+  {
+   "net": "Q",
+   "kind": "hex",
+   "routed": true,
+   "sinks": 13,
+   "blocks": 221,
+   "macros": {
+    "H02a": 52,
+    "H01": 44,
+    "H01t": 8,
+    "H02b": 2,
+    "H01c": 5,
+    "H02c": 1
+   },
+   "max_rt": 16,
+   "min_rt": 4,
+   "skew_rt": 12,
+   "blockers": {}
+  }
+ ],
+ "manual_interventions": 0,
+ "size": [
+  45,
+  3,
+  46
+ ],
+ "blocks": 371
+}

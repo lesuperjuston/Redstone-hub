@@ -1,0 +1,42 @@
+{
+ "fixture": "t02_turns",
+ "routed": 1,
+ "nets": 1,
+ "failed": [],
+ "lint": 0,
+ "lint_first": [],
+ "seconds": 0.23,
+ "stats": {
+  "iterations": 1,
+  "ripups": 0,
+  "searches": 1,
+  "expansions": 394,
+  "seconds": 0.23
+ },
+ "report": [
+  {
+   "net": "A",
+   "kind": "hex",
+   "routed": true,
+   "sinks": 1,
+   "blocks": 31,
+   "macros": {
+    "H02b": 4,
+    "H01": 7,
+    "H02c": 4,
+    "H01t": 1
+   },
+   "max_rt": 8,
+   "min_rt": 8,
+   "skew_rt": 0,
+   "blockers": {}
+  }
+ ],
+ "manual_interventions": 0,
+ "size": [
+  28,
+  6,
+  21
+ ],
+ "blocks": 213
+}

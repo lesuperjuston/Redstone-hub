@@ -1,0 +1,56 @@
+{
+ "fixture": "f01_interleaved",
+ "routed": 2,
+ "nets": 2,
+ "failed": [],
+ "lint": 0,
+ "lint_first": [],
+ "seconds": 0.27,
+ "stats": {
+  "iterations": 1,
+  "ripups": 0,
+  "searches": 6,
+  "expansions": 576,
+  "seconds": 0.27
+ },
+ "report": [
+  {
+   "net": "L",
+   "kind": "hex",
+   "routed": true,
+   "sinks": 3,
+   "blocks": 36,
+   "macros": {
+    "H02a": 9,
+    "H01": 9
+   },
+   "max_rt": 9,
+   "min_rt": 6,
+   "skew_rt": 3,
+   "blockers": {}
+  },
+  {
+   "net": "n",
+   "kind": "hex",
+   "routed": true,
+   "sinks": 3,
+   "blocks": 38,
+   "macros": {
+    "H02a": 9,
+    "H01": 9,
+    "H02b": 1
+   },
+   "max_rt": 9,
+   "min_rt": 6,
+   "skew_rt": 3,
+   "blockers": {}
+  }
+ ],
+ "manual_interventions": 0,
+ "size": [
+  51,
+  4,
+  15
+ ],
+ "blocks": 275
+}

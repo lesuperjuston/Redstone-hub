@@ -1,0 +1,40 @@
+{
+ "fixture": "f07_f11_digital_maze",
+ "routed": 1,
+ "nets": 1,
+ "failed": [],
+ "lint": 0,
+ "lint_first": [],
+ "seconds": 23.22,
+ "stats": {
+  "iterations": 1,
+  "ripups": 0,
+  "searches": 1,
+  "expansions": 46604,
+  "seconds": 23.22
+ },
+ "report": [
+  {
+   "net": "w",
+   "kind": "dig",
+   "routed": true,
+   "sinks": 1,
+   "blocks": 156,
+   "macros": {
+    "D01": 136,
+    "D01r": 10
+   },
+   "max_rt": 10,
+   "min_rt": 10,
+   "skew_rt": 0,
+   "blockers": {}
+  }
+ ],
+ "manual_interventions": 0,
+ "size": [
+  45,
+  4,
+  30
+ ],
+ "blocks": 761
+}

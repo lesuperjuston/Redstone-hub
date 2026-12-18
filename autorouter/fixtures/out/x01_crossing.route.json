@@ -1,0 +1,57 @@
+{
+ "fixture": "x01_crossing",
+ "routed": 2,
+ "nets": 2,
+ "failed": [],
+ "lint": 0,
+ "lint_first": [],
+ "seconds": 0.08,
+ "stats": {
+  "iterations": 1,
+  "ripups": 0,
+  "searches": 2,
+  "expansions": 183,
+  "seconds": 0.08
+ },
+ "report": [
+  {
+   "net": "A",
+   "kind": "hex",
+   "routed": true,
+   "sinks": 1,
+   "blocks": 30,
+   "macros": {
+    "H02a": 8,
+    "H01": 7
+   },
+   "max_rt": 7,
+   "min_rt": 7,
+   "skew_rt": 0,
+   "blockers": {}
+  },
+  {
+   "net": "B",
+   "kind": "hex",
+   "routed": true,
+   "sinks": 1,
+   "blocks": 30,
+   "macros": {
+    "H02a": 6,
+    "H01": 7,
+    "H02b": 1,
+    "H02c": 1
+   },
+   "max_rt": 7,
+   "min_rt": 7,
+   "skew_rt": 0,
+   "blockers": {}
+  }
+ ],
+ "manual_interventions": 0,
+ "size": [
+  34,
+  3,
+  32
+ ],
+ "blocks": 101
+}
