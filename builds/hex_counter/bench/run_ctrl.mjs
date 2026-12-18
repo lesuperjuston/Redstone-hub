@@ -45,8 +45,8 @@ for (const a of OPS) for (const b of OPS) if (a !== b) for (let d = 0; d <= 40; 
 for (const a of OPS) for (const b of OPS) for (const c of OPS) if (a < b && b < c) for (const [db, dc] of [[0, 0], [1, 2], [2, 1], [0, 2]]) {
   const r = run([[0, a, 1], [db, b, 1], [dc, c, 1]], 90);
   const kinds = r.writes.map((w) => (w.stable ? '' : '!') + w.ops).join(',');
-  const hasR = [a, b, c].includes('rst');
-  say(hasR ? r.writes.length === 1 && r.writes[0].stable && r.writes[0].ops.includes('rst') : r.writes.length === 0, `triple ${a},${b},${c} ${db},${dc}: ${kinds}`);
+  // J chose speed: 3 coincident presses may be rejected even with RESET; if they write, RESET must be in it
+  say(r.writes.length === 0 || ([a, b, c].includes('rst') && r.writes.length === 1 && r.writes[0].stable && r.writes[0].len === 2 && r.writes[0].ops.includes('rst')), `triple ${a},${b},${c} ${db},${dc}: ${kinds}`);
   say(r.end === '-', `triple ${a},${b},${c} not idle`);
 }
 for (const [d, s] of Object.entries(res)) console.log('d', d, [...s].join(' | '));
