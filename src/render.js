@@ -226,7 +226,7 @@ export function createRenderer(canvas, { background = '#15171b' } = {}) {
       const c = new THREE.Vector3((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
       const r = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2;
       const dist = r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * (camera.aspect < 1 ? 1.25 / camera.aspect : 1.05);
-      const dir = { iso: [1, 0.8, 1.2], top: [0, 1, 0.0001], front: [0, 0.15, 1], side: [1, 0.15, 0] }[view] ?? [1, 0.8, 1.2];
+      const dir = { iso: [1, 0.8, 1.2], top: [0, 1, 0.0001], front: [0, 0.15, 1], side: [1, 0.15, 0], back: [0, 0.15, -1], isoback: [-1, 0.8, -1.2] }[view] ?? [1, 0.8, 1.2];
       const d = new THREE.Vector3(...dir).normalize().multiplyScalar(dist);
       camera.position.copy(c).add(d);
       camera.near = Math.max(0.05, dist / 500); camera.far = dist * 20 + 100;
