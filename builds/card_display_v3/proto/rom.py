@@ -43,7 +43,14 @@ def bank(b, planes, layers, tag):
         xmin = min(chans)
         for r, z in planes.items():
             for x in range(9, xmin, -2):                       # chain R9 S8 R7 ... S(xmin)
-                b.rep(x, R, z, 'east', 'light_gray_concrete')
+                i = (9 - x) // 2
+                if i and i % 2 == (0 if z % 2 else 1):
+                    # every other link is a dust dot: a strong S beside it feeds it, it powers the
+                    # next S weakly (enough for that S's torch and for the next repeater). Planes
+                    # alternate which links are dust, so no dust touches dust in a neighbour plane.
+                    b.dust(x, R, z, 'light_gray_concrete')
+                else:
+                    b.rep(x, R, z, 'east', 'light_gray_concrete')
             for x, ch in chans.items():
                 b.put(x, R, z, 'orange_wool')                  # S
                 if not lit(r, ch):
