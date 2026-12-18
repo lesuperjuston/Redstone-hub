@@ -1,0 +1,62 @@
+[
+ [
+  "Command inputs: edge detect + op latches + reject",
+  "yellow"
+ ],
+ [
+  "Sequencer + BUSY/DONE",
+  "orange"
+ ],
+ [
+  "N capture latch (hex)",
+  "purple"
+ ],
+ [
+  "Op-select trunks",
+  "white"
+ ],
+ [
+  "Low b-mux: ADD n / SUB 15-n / DBL L",
+  "light_blue"
+ ],
+ [
+  "Low hex adder digit",
+  "blue"
+ ],
+ [
+  "High b-mux: SUB 15 / DBL H",
+  "pink"
+ ],
+ [
+  "High hex adder digit",
+  "magenta"
+ ],
+ [
+  "Halver L/2 + 8*odd(H)",
+  "cyan"
+ ],
+ [
+  "Halver H/2 + odd(H)",
+  "light_gray"
+ ],
+ [
+  "Merge + clamp FF/00",
+  "lime"
+ ],
+ [
+  "Master/slave hex latches H, L + SAT flags",
+  "brown"
+ ],
+ [
+  "Q return to adders/halvers",
+  "gray"
+ ],
+ [
+  "OUT_LOW",
+  "red"
+ ],
+ [
+  "OUT_HIGH",
+  "red"
+ ]
+]

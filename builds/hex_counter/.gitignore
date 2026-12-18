@@ -1,0 +1,5 @@
+# scratch assembly attempts (only dpA and v1 are kept)
+asm/c[ABN].*
+asm/counter.*
+asm/d[pqrs][0-9].*
+__pycache__/
