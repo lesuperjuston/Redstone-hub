@@ -93,3 +93,23 @@ Fixture input states: all five levers off; N = white wool at schematic (0,2,90) 
 Note: `route.py` was fixed during assembly after `dpA` was routed. Re-running
 `LAYOUT=1 S0=4 S1=5 python3 dp.py` today leaves 3 digital nets unrouted (cA, NcD, cD), so the committed
 `dpA.pkl` is the fixture of record. That gap is itself a benchmark case: the new router should route it.
+
+## Settling measurements: previous vs corrected (recorded 2026-12-18)
+
+Canonical V1 benchmark = commit **b2e9015**. Later commits only add documentation.
+
+| Quantity | Previously reported | Corrected | How it was measured |
+|---|---|---|---|
+| "Worst settle over all 20,480 cases" | 235 rt | **235 gt (117.5 rt), and not a settle bound** | `run_dp.mjs` (open loop, exhaustive). Its `timed()` counts game ticks and watches only `hL.db`, `hH.db`, `hL.Q`, `hH.Q`. The gates are closed while Q/N change, so `db` stays 0 and Q is a wool source. The 20,480 run proves the answers are right; it does **not** measure how long the precomputed candidates take to settle. |
+| Datapath quiet after a press | (not reported) | **212 rt** (424 gt) worst seen | `probes/quiet.mjs`, full machine (closed loop): last tick any block at z >= 42 changed. Worst over a 23-op set of hard transitions; the 84-op `run_counter` sequence agrees. Observed, not exhaustive. |
+| Candidates stable after the stored value changes | 235 rt (from the row above) | **174 rt** worst seen | 212 rt minus the value change at 38 rt. Observed, not exhaustive. |
+| N setup (N change -> ready to press) | 233 rt | 233 rt (466 gt), unchanged | `run_counter.mjs` worst `settle()` after `fill('n')` (gt / 2). Observed over the test sequence. |
+
+**No exhaustive worst-case settling figure exists for V1.** Getting one would mean a closed-loop timing run over every (value, n, op) transition, watching the candidate inputs at both hubs. V2 should measure it that way.
+
+### How the BUSY margins were calculated
+- BUSY (settle hold) ends at **262 rt** after the press. The next press's gates open at the hubs **18 rt** after that press (earliest gate: add, low hub). Its write samples D **34-37 rt** after it.
+- So candidates must be stable by 262 + 18 = **280 rt** after the first press.
+- **Measured case:** candidates stable at 212 rt. BUSY needed = 212 - 18 = 194 rt. Margin = 262 - 194 = **68 rt**.
+- **Conservative case (the "9 rt"):** assume a value change can take as long as the slowest N change (233 rt) and starts when the value appears (38 rt). Stable at 38 + 233 = 271 rt. BUSY needed = 271 - 18 = 253 rt. Margin = 262 - 253 = **9 rt** before the next gate opens, plus 16 rt more before the next write samples D (34 - 18).
+- The earlier 7 rt figure used the wrong 235 "rt": 38 + 235 - 18 = 255 rt needed, 262 - 255 = 7 rt.
