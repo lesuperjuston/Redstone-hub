@@ -1,7 +1,7 @@
-"""Appendix A/C of handoff v3: 13 channels on a 9x9 face. Face coords x 0..8 left->right, y 0..8 top->bottom."""
+"""Appendix A/C of handoff v3: 13 channels on a 9x9 face (TR extended to the centre cell (4,0), J 2026-12-18: 43 lamps). Face coords x 0..8 left->right, y 0..8 top->bottom."""
 CH = ['TL', 'TR', 'UR', 'LR', 'BR', 'BL', 'LL', 'UL', 'ML', 'MR', 'CV', 'DU', 'DD']
 LAMPS = {
-    'TL': [(1, 0), (2, 0), (3, 0)], 'TR': [(5, 0), (6, 0), (7, 0)],
+    'TL': [(1, 0), (2, 0), (3, 0)], 'TR': [(4, 0), (5, 0), (6, 0), (7, 0)],
     'UR': [(8, 1), (8, 2), (8, 3)], 'LR': [(8, 5), (8, 6), (8, 7)],
     'BR': [(5, 8), (6, 8), (7, 8)], 'BL': [(1, 8), (2, 8), (3, 8)],
     'LL': [(0, 5), (0, 6), (0, 7)], 'UL': [(0, 1), (0, 2), (0, 3)],
@@ -27,7 +27,7 @@ def lit(v):
 
 
 if __name__ == '__main__':
-    assert len({p for c in CH for p in LAMPS[c]}) == 42
+    assert len({p for c in CH for p in LAMPS[c]}) == 43
     for v in range(16):
         print(v, NAME.get(v, v))
         print('\n'.join(''.join('#' if (x, y) in lit(v) else '.' for x in range(9)) for y in range(9)))

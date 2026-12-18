@@ -1,4 +1,4 @@
-"""v3 face: 9x9 segment face (42 lamps, 13 channels) with inverting torch drivers.
+"""v3 face: 9x9 segment face (43 lamps, 13 channels) with inverting torch drivers.
 Face coords (xf, yf): xf 0..8 left->right as seen from the front, yf 0..8 top->bottom.
 World: x = 9 - xf (frame at x=0 and x=10), y = YT - yf, lamps at z = 0, drivers behind (z > 0).
 Signal convention: channel ON = segment OFF (the face inverts), as in v2.
@@ -69,14 +69,18 @@ def build_face(b, entries_low=11):
         f.put(xf, -1, 0, 'black_concrete'); f.put(xf, 9, 0, 'black_concrete')
 
     # ---- horizontal bars --------------------------------------------------------------------
-    # top bars: attachments powered by dust laid on top of them (row above the face)
-    for ch, xs in (('TL', (1, 2, 3)), ('TR', (5, 6, 7))):
-        for xf in xs:
-            f.torch_back(ch, xf, 0)
-            f.put(xf, -1, 2, 'redstone_wire')
-        m = xs[1]
-        f.rep(m, -1, 3, ch)
-        f.entries[ch] = W(m, -1, 4)
+    # top-right bar (4 lamps, to the centre): attachments powered by dust laid on top (row above)
+    for xf in (4, 5, 6, 7):
+        f.torch_back('TR', xf, 0)
+        f.put(xf, -1, 2, 'redstone_wire')
+    f.rep(6, -1, 3, 'TR')
+    f.entries['TR'] = W(6, -1, 4)
+    # top-left bar: repeater per lamp (supports on row 1), so its feed can't touch TR's top dust
+    for xf in (1, 2, 3):
+        f.torch_back('TL', xf, 0)
+        f.rep(xf, 0, 3, 'TL')
+        f.dust(xf, 0, 4, 'TL')
+    f.entries['TL'] = W(2, 0, 5)
     # middle and bottom bars: repeater per lamp at z=3, fed by a dust row at z=4
     for ch, xs, yf in (('ML', (1, 2, 3), 4), ('MR', (5, 6, 7), 4), ('BL', (1, 2, 3), 8), ('BR', (5, 6, 7), 8)):
         for xf in xs:
