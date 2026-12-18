@@ -80,3 +80,7 @@ Each entry records the decision, why it was made, and whether the owner has appr
 34. **Private hosting as a Claude artifact.** The artifact host serves no `.zip` or `.schem` files, so `npm run build` also writes `dist/bundle.json`
     (the binary files, base64-encoded). The page reads from it when it exists and fetches the files otherwise. Where the host blocks IndexedDB, the
     page keeps imported packs in memory and says so in the Packs tab. Downloads ("Export compact pack") are blocked in the artifact; use a local copy for that.
+35. **Owner's packs built into the private copy (J, 2026-12-18).** J asked for Classic + Vanilla Tweaks to load by default, since the viewer is private.
+    `npm run build -- --pack "Name=path.zip" ...` puts them into `dist/bundle.json` (bottom to top: Classic, then Vanilla Tweaks), above Pixel Perfection CE
+    and below anything imported. Each can be switched off in the Packs tab. They go into `dist/` only and are still never committed. If the
+    private copy is ever shared, these packs would go with it.

@@ -38,6 +38,8 @@ The authoritative spec is *Redstone Viewer v2: The Professor's amended engineeri
 
 ```
 npm run build       # makes assets/base-pack.zip and dist/
+# owner's private copy, with default packs (never committed):
+# npm run build -- --pack "Classic Texture Pack (truyty)=<path>.zip" --pack "Vanilla Tweaks 26.4=<path>.zip"
 npm run serve       # then open http://localhost:8000/
 ```
 

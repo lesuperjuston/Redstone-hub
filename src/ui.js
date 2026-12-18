@@ -53,6 +53,7 @@ async function boot() {
   }
   app.lib = new PackLibrary(app.store);
   await loadBasePack();
+  await loadBundledPacks();
   await rebuildResources();
   loadCatalog();
   const last = await app.store.get('settings', 'lastExample');
@@ -86,8 +87,22 @@ async function loadBasePack() {
   }
 }
 
+// Default packs built into this copy (bundle.json `_packs`, bottom to top). They sit above the base textures and below
+// anything imported. Each can be switched off; the choice is remembered per browser.
+async function loadBundledPacks() {
+  await fetchBytes('assets/base-pack.zip').catch(() => {}); // makes sure bundle.json has been read
+  const off = new Set((await app.store.get('settings', 'bundledOff')) ?? []);
+  app.bundled = [];
+  for (const p of bundle?._packs ?? []) {
+    try {
+      app.bundled.push({ ...p, enabled: !off.has(p.name), layer: Layer.fromZip(p.name, 'overlay', await fetchBytes(p.path)) });
+    } catch (e) { toast(`Built-in pack "${p.name}" could not be read: ${e.message}`); }
+  }
+}
+
 async function rebuildResources() {
   const layers = app.base ? [app.base] : [];
+  for (const p of app.bundled ?? []) if (p.enabled) layers.push(p.layer);
   for (const p of await app.lib.list()) {
     if (!p.enabled) continue;
     try { layers.push(Layer.fromZip(p.name, p.kind, await app.lib.bytes(p.id))); } catch (e) { toast(`Pack "${p.name}" could not be read: ${e.message}`); }
@@ -509,6 +524,9 @@ async function renderPacks() {
         <input type="checkbox" ${p.enabled ? 'checked' : ''} title="Enabled">
         <div style="min-width:0"><div class="name" title="${esc(p.name)}">${esc(p.name)}</div><div class="meta">${p.kind === 'jar-compact' ? `from client jar ${esc(p.version ?? '')}` : 'overlay pack'} · ${(p.size / 1024).toFixed(0)} KB</div></div>
         <div class="row"><button class="btn small" data-act="up" title="Higher priority">▲</button><button class="btn small" data-act="down" title="Lower priority">▼</button><button class="btn small" data-act="rm" title="Remove from this device">✕</button></div></div>`).join('')}
+      ${(app.bundled ?? []).slice().reverse().map((p) => `<div class="pack" data-bundled="${esc(p.name)}">
+        <input type="checkbox" ${p.enabled ? 'checked' : ''} title="Enabled">
+        <div style="min-width:0"><div class="name" title="${esc(p.name)}">${esc(p.name)}</div><div class="meta">built into this copy · ${(p.size / 1024).toFixed(0)} KB</div></div><span></span></div>`).join('')}
       <div class="pack"><span></span><div><div>${esc(app.base?.name ?? 'No base textures')}</div><div class="meta">CC BY-SA 4.0 · always at the bottom</div></div><span></span></div>
       <div class="pack"><span></span><div><div>Built-in redstone models</div><div class="meta">project-written geometry</div></div><span></span></div>
     </div></div>
@@ -519,6 +537,14 @@ async function renderPacks() {
   $('#btnImportPack').onclick = () => $('#packInput').click();
   $('#packInput').onchange = async (e) => { const f = e.target.files[0]; if (f) await importPack(new Uint8Array(await f.arrayBuffer()), f.name); e.target.value = ''; };
   $('#btnExportPack').onclick = exportCompact;
+  el.querySelectorAll('.pack[data-bundled]').forEach((row) => {
+    row.querySelector('input').onchange = async (e) => {
+      const p = app.bundled.find((b) => b.name === row.dataset.bundled);
+      p.enabled = e.target.checked;
+      await app.store.put('settings', 'bundledOff', app.bundled.filter((b) => !b.enabled).map((b) => b.name));
+      await reloadPacks();
+    };
+  });
   el.querySelectorAll('.pack[data-id]').forEach((row) => {
     const id = row.dataset.id;
     row.querySelector('input').onchange = async (e) => { await app.lib.setEnabled(id, e.target.checked); await reloadPacks(); };

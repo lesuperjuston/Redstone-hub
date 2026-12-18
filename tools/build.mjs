@@ -1,6 +1,8 @@
 // Build step: packs the bundled base textures into one zip and assembles dist/, a self-contained
 // static copy of the viewer (about 25 files) for private hosting. Never copies local-packs.
-// Usage: node tools/build.mjs
+// Usage: node tools/build.mjs [--pack "Display name=path/to/pack.zip" ...]
+// Each --pack is built into dist/bundle.json as a default texture layer, bottom to top in the order given.
+// Packs go into dist/ only (gitignored), never into the repository.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, statSync, copyFileSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,5 +34,18 @@ const list = [
 for (const f of list) copy(f);
 // bundle.json: the binary files again, base64-encoded, for hosts that only serve text and image types.
 const binary = list.filter((f) => /\.(zip|schem|litematic|nbt)$/.test(f));
-writeFileSync(join(dist, 'bundle.json'), JSON.stringify(Object.fromEntries(binary.map((f) => [f, readFileSync(join(ROOT, f)).toString('base64')]))));
-console.log(`dist/: ${list.length + 1} files (bundle.json carries ${binary.length} binaries)`);
+const bundle = Object.fromEntries(binary.map((f) => [f, readFileSync(join(ROOT, f)).toString('base64')]));
+const packs = [];
+process.argv.slice(2).forEach((a, i, all) => {
+  if (a !== '--pack') return;
+  const spec = all[i + 1] ?? '';
+  const eq = spec.indexOf('=');
+  if (eq < 1) throw new Error(`--pack wants "Display name=path", got ${JSON.stringify(spec)}`);
+  const name = spec.slice(0, eq), file = spec.slice(eq + 1);
+  const key = `packs/${packs.length}.zip`;
+  bundle[key] = readFileSync(file).toString('base64');
+  packs.push({ name, path: key, size: statSync(file).size });
+});
+if (packs.length) bundle._packs = packs;
+writeFileSync(join(dist, 'bundle.json'), JSON.stringify(bundle));
+console.log(`dist/: ${list.length + 1} files (bundle.json carries ${binary.length} binaries${packs.length ? ` and ${packs.length} default packs: ${packs.map((p) => p.name).join(', ')}` : ''})`);
