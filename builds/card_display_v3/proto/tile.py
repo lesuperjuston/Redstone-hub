@@ -69,16 +69,39 @@ def route(b, ch, spec):
             d(x, hr, zz)
 
 
-def sign(b, x, y, z, lines):
-    b.put(x, y - 1, z, 'gray_concrete')
-    b.put(x, y, z, 'oak_sign[rotation=0]')                 # text faces +z (behind the tile)
+def sign(b, x, y, z, lines, rot=0, sup=True):
+    if sup:
+        b.put(x, y - 1, z, 'gray_concrete')
+    b.put(x, y, z, f'oak_sign[rotation={rot}]')            # 0: text faces +z (behind), 4: faces +x
     msgs = ['{"text":"%s"}' % t for t in (lines + [''] * 4)[:4]]
     side = lambda m: {'messages': m, 'color': 'black', 'has_glowing_text': Tag(BYTE, 0)}
     b.s.entities[(x, y, z)] = {'id': 'minecraft:sign', 'is_waxed': Tag(BYTE, 0),
                                'front_text': side(msgs), 'back_text': side(['{"text":""}'] * 4)}
 
 
-def build(name='card_display_v3_tile'):
+NAMES = {1: 'A', 10: '10', 11: 'J', 12: 'Q', 13: 'K', 14: 'blank', 15: 'blank'}
+
+
+def lever_panel(b):
+    """Test input: a dust line runs back from the HEX IN comparator; the lever d blocks along it
+    gives 15 - d, so each lever is one value and the on lever nearest the tile wins."""
+    x, y, z0 = 8, 2, 19
+    b.put(x, y, z0, 'redstone_wire', over=True)            # replaces the test wool
+    b.put(x, y - 1, z0, 'gray_concrete')
+    b.probes.pop('in', None)
+    for d in range(15):
+        z, v = z0 + d, 15 - d
+        if d:
+            b.dust(x, y, z)
+        b.put(x - 2, y, z, 'red_concrete')
+        b.put(x - 1, y, z, 'lever[face=wall,facing=east,powered=false]')
+        b.probe(f'lever{v}', x - 1, y, z)
+        sign(b, x - 2, y + 1, z, [f'{v} = {NAMES.get(v, str(v))}'], rot=4, sup=False)
+    b.put(x - 2, y, z0 + 15, 'red_concrete')
+    sign(b, x - 2, y + 1, z0 + 15, ['HEX IN levers', 'one on at a time', 'all off = blank', 'nearest on wins'], rot=4, sup=False)
+
+
+def build(name='card_display_v3_tile', levers=False):
     rom.FRONT_REP = True
     b = rom_b2b.build(name)
     face.YT, face.ZOFF = YT, FACE_Z
@@ -86,7 +109,10 @@ def build(name='card_display_v3_tile'):
     for ch, spec in ROUTES.items():
         route(b, ch, spec)
     # labels, read from behind (the input side)
-    sign(b, 9, 2, 19, ['HEX IN', 'replace wool', 'with 0-15 line'])
+    if levers:
+        lever_panel(b)
+    else:
+        sign(b, 9, 2, 19, ['HEX IN', 'replace wool', 'with 0-15 line'])
     sign(b, 1, 2, 17, ['SCREEN ON', 'power the black', 'block (lever)'])
     for c in CH:
         for (xf, yf) in LAMPS[c]:
@@ -115,3 +141,5 @@ if __name__ == '__main__':
     print(b.save(os.path.join(HERE, 'card_display_v3_tile.schem')), len(b.s.blocks))
     r = build_row()
     print(r.save(os.path.join(HERE, 'card_display_v3_row.schem')), len(r.s.blocks))
+    lv = build('card_display_v3_levers', levers=True)
+    print(lv.save(os.path.join(HERE, 'card_display_v3_levers.schem')), len(lv.s.blocks))
