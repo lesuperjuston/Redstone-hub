@@ -2,8 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { Sim, packPos } from '../../../src/sim.js';
 import { loadSchematic } from '../../../src/formats.js';
-export async function load(name) {
-  const dir = new URL('.', import.meta.url).pathname;
+export async function load(name, dir = new URL('.', import.meta.url).pathname) {
   const meta = JSON.parse(readFileSync(dir + name + '.json'));
   const sim = new Sim(await loadSchematic(readFileSync(dir + name + '.schem')));
   const P = (k) => { const [x, y, z] = meta.probes[k]; return packPos(x, y, z); };

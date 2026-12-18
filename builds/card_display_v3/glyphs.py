@@ -13,9 +13,9 @@ MASK = {0: 0, 1: 0x03CF, 2: 0x0377, 3: 0x033F, 4: 0x038C, 5: 0x03BB, 6: 0x03FB, 
         9: 0x03BF, 10: 0x04DE, 11: 0x007C, 12: 0x10FF, 13: 0x19C0, 14: 0, 15: 0}
 NAME = {0: 'blank', 1: 'A', 10: '10', 11: 'J', 12: 'Q', 13: 'K', 14: 'blank', 15: 'blank'}
 # colour code per channel (stained glass / concrete / wool share the dye name)
-COLOR = {'TL': 'red', 'TR': 'orange', 'UR': 'yellow', 'LR': 'lime', 'BR': 'green', 'BL': 'cyan',
-         'LL': 'light_blue', 'UL': 'blue', 'ML': 'purple', 'MR': 'magenta', 'CV': 'pink',
-         'DU': 'brown', 'DD': 'white'}
+COLOR = {'TL': 'yellow', 'TR': 'yellow', 'ML': 'lime', 'MR': 'lime', 'BL': 'green', 'BR': 'green',
+         'UL': 'light_blue', 'UR': 'light_blue', 'LL': 'purple', 'LR': 'purple', 'CV': 'magenta',
+         'DU': 'brown', 'DD': 'brown'}
 
 
 def lit(v):
