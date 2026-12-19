@@ -33,7 +33,7 @@ def lay(f, net, node, plan, kind='hex'):
         ok = None
         for m in mv:
             conf, intended, _ = w.check(m.cells, net.name, node.pos)
-            if not conf and all(e in intended for e in m.required): ok = m; break
+            if not conf and all(e in intended and e in w.last_true for e in m.required): ok = m; break
         if ok is None: raise ValueError(f'{net.name}: {macro} to {off} from {node} rejected: {conf[:2]} / required link missing')
         mv = ok
         w.place(mv.cells, net.name, node.pos)

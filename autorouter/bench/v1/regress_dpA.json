@@ -7,7 +7,7 @@
  "failed": [],
  "lint": 0,
  "lint_first": [],
- "seconds": 125.5,
+ "seconds": 142.0,
  "report": [
   {
    "net": "g.cA",
@@ -30,7 +30,7 @@
    "kind": "dig",
    "routed": true,
    "sinks": 1,
-   "blocks": 66,
+   "blocks": 65,
    "macros": {
     "D01": 50,
     "D01r": 2,
@@ -60,11 +60,11 @@
  "stats": {
   "iterations": 2,
   "ripups": 1,
-  "searches": 5,
-  "expansions": 126890,
-  "seconds": 125.52,
+  "searches": 6,
+  "expansions": 114855,
+  "seconds": 141.93,
   "commits": 1,
   "attempts": 4
  },
- "scratch": "/tmp/v1frozen_mcuxb3g0"
+ "scratch": "/tmp/v1frozen_2c2d8lc1"
 }

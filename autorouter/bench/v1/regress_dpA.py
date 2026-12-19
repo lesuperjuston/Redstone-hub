@@ -60,7 +60,8 @@ def main():
                log=lambda *a: print(*a, flush=True))
     only = os.environ.get('RS_ONLY')
     if only: nets = [n for n in nets if n.name in only.split(',')]; R = Router(w, nets, log=lambda *a: print(*a, flush=True))
-    fail = R.run()
+    order = os.environ.get('RS_ORDER')
+    fail = R.run(order=order.split(',') if order else None)
     lint = w.lint({n.name: ([n.source] + [tp for tp, _ in getattr(n, "taps", [])], n.sinks) for n in nets if n.routed})
     res = dict(routed=[n.name for n in nets if n.routed], failed=[n.name for n in fail], lint=len(lint), lint_first=[str(x) for x in lint[:8]],
                seconds=round(time.time() - t0, 1), report=R.report(), stats=R.stats, scratch=t)

@@ -52,7 +52,7 @@ class Router:
     W_BLOCK = 0.06
     HIST = 0.5
 
-    def __init__(self, world, nets, profile=None, max_expand=60000, max_iters=12, log=print):
+    def __init__(self, world, nets, profile=None, max_expand=60000, max_iters=6, log=print):
         self.w, self.log = world, log
         self.nets = {n.name: n for n in nets}
         self.profile = set(profile or (HEX_PROFILE + DIG_PROFILE))
@@ -137,7 +137,7 @@ class Router:
                     # ripping a net up is paid once per path, scaled by how critical / big that net is
                     penalty += sum(1.0 + 0.5 * self.nets[o].criticality for o in nd_ - disp)
                     if bad or (nd_ and pres is None): continue
-                    if not all(e in intended for e in mv.required): continue
+                    if not all(e in intended and e in w.last_true for e in mv.required): continue
                     nd = delay + mv.delay
                     if net.kind == 'dig' and mv.node.s is not None and mv.node.s < 1: continue
                     ng = g + self.W_DELAY * mv.delay * net.criticality + self.W_BLOCK * len(mv.cells) \
@@ -193,7 +193,7 @@ class Router:
             for mv in path:
                 self._resupport(net, mv)
                 conf, intended, hits = w.check(mv.cells, net.name, prev.pos)
-                if not conf and not all(e in intended for e in mv.required):
+                if not conf and not all(e in intended and e in w.last_true for e in mv.required):
                     from .world import Conflict
                     conf = [Conflict('broken-link', p, None) for p in mv.cells]
                 if conf:      # the path ran into itself far from the node, or the world changed: undo, ban, retry
@@ -288,7 +288,27 @@ class Router:
                 self.w.blocks[p] = STYLE['hex']['support']; self.w.owner[p] = INERT
 
     # ------------------------------------------------------------------ all nets
-    def run(self, order=None):
+    def run(self, order=None, restarts=2):
+        """Route all nets; if some fail, start over from the original world with the failed nets first
+        (history costs are kept, so the next pass knows where the contention was)."""
+        snap = self._snapshot(); t0 = time.time(); first = None
+        for k in range(restarts + 1):
+            failed = self._run_once(order)
+            if first is None: first = [n.name for n in failed]
+            if not failed: break
+            if k == restarts: break
+            names = [n.name for n in failed]
+            span = lambda n: max((sum(abs(a - b) for a, b in zip(self.nets[n].source, t)) for t in self.nets[n].sinks), default=0)
+            rest = sorted((n for n in self.nets if n not in names), key=lambda n: (-self.nets[n].criticality, -span(n), n))
+            order = names + rest
+            self.log(f'  restart {k + 1}: failed {names} go first')
+            self._restore(snap)
+            self.stats['restarts'] = k + 1
+        self.stats['first_pass_failed'] = first
+        self.stats['seconds'] = round(time.time() - t0, 2)
+        return [n for n in self.nets.values() if not n.routed]
+
+    def _run_once(self, order=None):
         """Negotiated routing. First pass is strictly legal (no displacement). Nets that fail are retried
         with displacement allowed at a present-congestion factor that grows every round; displaced nets
         go back on the queue. History cost accumulates on contested blocks so nets learn to avoid them."""

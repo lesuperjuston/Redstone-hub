@@ -124,6 +124,24 @@ class World:
         if n == 'redstone_lamp': return 'lamp'
         return None
 
+    def dust_dirs(self, w):
+        """Directions dust at w points into (same rules as sim.js connects/dustDirs)."""
+        up_solid = solid(self.name(add(w, UP)))
+        con = []
+        for d in HORIZ:
+            q = add(w, d); n = self.name(q); k = kind(n) if n else None
+            c = False
+            if n == 'redstone_wire' or k in ('torch', 'lever', 'button', 'redstone_block', 'comparator', 'target', 'observer'):
+                c = True
+            elif k == 'repeater':
+                c = d in (diode_in(parse(self.state(q))[1]), diode_out(parse(self.state(q))[1]))
+            else:
+                if (n is None or not solid(n)) and self.name(add(q, DOWN)) == 'redstone_wire': c = True
+                if not up_solid and self.name(add(q, UP)) == 'redstone_wire': c = True
+            if c: con.append(d)
+        if len(con) == 1: con.append((-con[0][0], 0, -con[0][2]))
+        return con or list(HORIZ)
+
     def edges_from(self, p):
         """[(q, how)] for every neighbour q the block at p can power or feed."""
         st = self.state(p)
@@ -134,13 +152,16 @@ class World:
             if solid(self.name(below)): out.append((below, 'weak'))
             up_cut = solid(self.name(add(p, UP)))
             on_glass = transparent(self.name(below))
+            dirs = self.dust_dirs(p)
             for d in HORIZ:
                 q = add(p, d); qn = self.name(q)
                 if qn == 'redstone_wire': out.append((q, 'dust'))
                 elif qn is not None:
                     how = self._reads(q, p)
-                    if how in ('rear', 'side', 'lamp'): out.append((q, how))
-                    elif solid(qn): out.append((q, 'weak'))
+                    pts = d in dirs
+                    if how in ('rear', 'side'): out.append((q, how))
+                    elif how == 'lamp': out.append((q, 'lamp' if pts else 'lamp?'))
+                    elif solid(qn): out.append((q, 'weak' if pts else 'weak?'))   # '?': only if the shape changes
                 if not solid(qn) and not on_glass:
                     q2 = add(q, DOWN)
                     if self.name(q2) == 'redstone_wire': out.append((q2, 'dust'))
@@ -203,9 +224,9 @@ class World:
             if is_cell(oa) and a in self.sinks: return None   # a route strongly powers a declared sink block
             return 'self-feed'
         if not is_cell(oa) and is_cell(ob) and oa in self.sinks.get(b, ()): return None
-        if how == 'weak' and solid(self.name(b)) and not self._weak_readers(b, a):
-            return None   # weak power into a block nothing reads (diode rear, torch, lamp): electrically dead
-        if not is_cell(oa) and is_cell(ob) and how == 'weak' and oa in self.sources.get(b, ()): return None  # dust back into its own source pad
+        if how in ('weak', 'weak?') and is_cell(ob) and solid(self.name(b)) and not self._weak_readers(b, a):
+            return None   # weak power into a fixed cell block nothing reads (diode rear, torch, lamp): electrically dead
+        if not is_cell(oa) and is_cell(ob) and how in ('weak', 'weak?') and oa in self.sources.get(b, ()): return None  # dust back into its own source pad
         if not is_cell(oa) and is_cell(ob) and how == 'dust' and (b == self._anchor or self._ov is None) and oa in self.sources.get(b, ()):
             return None   # a branch tapped off an existing dust line of the same signal (dust-dust is two-way)
         if is_cell(oa) and not is_cell(ob) and ob in self.sources.get(a, ()): return None
@@ -242,11 +263,12 @@ class World:
             intended = {(a, b) for a, b, h in after if a in src and (b in cells or b == anchor or
                         (b == under and h == 'weak' and self.own(b) == net))}
             hits = set()
+            self.last_true = {(a, b) for a, b, h in after if not h.endswith('?')}
             for a, b, h in after - before:
-                if a in cells and net in self.sinks.get(b, ()) and h != 'side': hits.add(b)   # a side input is not a delivery
+                if a in cells and net in self.sinks.get(b, ()) and h != 'side' and not h.endswith('?'): hits.add(b)   # a side input is not a delivery
                 why = self.edge_ok(a, b, h, intended)
                 if why: conf.append(Conflict(why, b, self.own(a) if self.own(b) == net else self.own(b), f'{a}->{b} {h}'))
-            lost = {(a, b) for a, b, _ in before} - {(a, b) for a, b, _ in after}
+            lost = {(a, b) for a, b, h in before if not h.endswith('?')} - self.last_true
             for a, b in lost:
                 if (a, b) in self.intended:
                     conf.append(Conflict('cut', b, self.owner.get(a), f'{a}->{b}'))
@@ -327,7 +349,7 @@ class World:
                 while todo:
                     a = todo.pop()
                     for b, h in self.edges_from(a):
-                        if b in seen: continue
+                        if b in seen or h.endswith('?'): continue
                         if self.owner.get(b) == net or b in snks:
                             seen.add(b)
                             if self.owner.get(b) == net: todo.append(b)
