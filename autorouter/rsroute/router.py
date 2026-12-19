@@ -289,21 +289,33 @@ class Router:
 
     # ------------------------------------------------------------------ all nets
     def run(self, order=None, restarts=2):
-        """Route all nets; if some fail, start over from the original world with the failed nets first
-        (history costs are kept, so the next pass knows where the contention was)."""
+        """Route all nets; if some fail, start over from the original world with a new net order
+        (history costs are cleared: on the V1 regression, history learned under a stuck order made the
+        good order fail too, while a fresh pass with that order routes). Candidate orders,
+        first one not yet tried wins: failed nets first, failed nets first with the rest reversed,
+        failed nets last, then seeded shuffles."""
+        import random
         snap = self._snapshot(); t0 = time.time(); first = None
+        span = lambda n: max((sum(abs(a - b) for a, b in zip(self.nets[n].source, t)) for t in self.nets[n].sinks), default=0)
+        default = sorted(self.nets, key=lambda n: (-self.nets[n].criticality, -span(n), n))
+        cur = list(order or default); seen = set(); rng = random.Random(1)
         for k in range(restarts + 1):
-            failed = self._run_once(order)
+            seen.add(tuple(cur))
+            failed = self._run_once(cur)
             if first is None: first = [n.name for n in failed]
-            if not failed: break
-            if k == restarts: break
+            if not failed or k == restarts: break
             names = [n.name for n in failed]
-            span = lambda n: max((sum(abs(a - b) for a, b in zip(self.nets[n].source, t)) for t in self.nets[n].sinks), default=0)
-            rest = sorted((n for n in self.nets if n not in names), key=lambda n: (-self.nets[n].criticality, -span(n), n))
-            order = names + rest
-            self.log(f'  restart {k + 1}: failed {names} go first')
-            self._restore(snap)
+            rest = [n for n in cur if n not in names]
+            cands = [names + rest, names + rest[::-1], rest + names]
+            for _ in range(50):
+                sh = list(cur); rng.shuffle(sh); cands.append(sh)
+            nxt = next((c for c in cands if tuple(c) not in seen), None)
+            if nxt is None: break
+            cur = nxt
+            self.log(f'  restart {k + 1}: failed {names}; new order {cur}')
+            self._restore(snap); self.hist.clear()
             self.stats['restarts'] = k + 1
+        self.stats['order'] = cur
         self.stats['first_pass_failed'] = first
         self.stats['seconds'] = round(time.time() - t0, 2)
         return [n for n in self.nets.values() if not n.routed]
@@ -317,9 +329,14 @@ class Router:
         span = lambda n: max((sum(abs(a - b) for a, b in zip(self.nets[n].source, t)) for t in self.nets[n].sinks), default=0)
         # most critical first, then longest span first (long nets have the fewest alternatives)
         queue = deque(order or sorted(self.nets, key=lambda n: (-self.nets[n].criticality, -span(n), n)))
-        tries = Counter(); rnd = 0
+        tries = Counter(); rnd = 0; stall = 0
+        stall_limit = max(3, len(self.nets))
         limit = self.max_iters * max(1, len(self.nets))
         while queue and sum(tries.values()) < limit:
+            if stall >= stall_limit:
+                # no commit for a whole round of rollbacks: this order is stuck, let run() restart
+                self.log(f'  stalled after {stall} rollbacks without a commit'); self.stats['stalls'] = self.stats.get('stalls', 0) + 1
+                break
             name = queue.popleft(); net = self.nets[name]
             if net.routed: continue
             tries[name] += 1
@@ -333,10 +350,10 @@ class Router:
                 continue
             ok, affected = self._transaction(net, pres)
             if ok:
-                self.stats['commits'] = self.stats.get('commits', 0) + 1
+                self.stats['commits'] = self.stats.get('commits', 0) + 1; stall = 0
                 if affected: self.log(f'  {name} (try {tries[name]}, pres {pres:.2f}) committed, rerouted {sorted(affected)}')
             else:
-                self.stats['rollbacks'] = self.stats.get('rollbacks', 0) + 1
+                self.stats['rollbacks'] = self.stats.get('rollbacks', 0) + 1; stall += 1
                 self.log(f'  {name} (try {tries[name]}) rolled back, blockers {dict(net.blockers.most_common(3))}')
                 if tries[name] < self.max_iters: queue.append(name)
         # safety net: an independent lint of the whole layout; nets it flags are ripped and rerouted

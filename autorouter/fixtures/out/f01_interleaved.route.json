@@ -13,6 +13,10 @@
   "expansions": 564,
   "seconds": 0.29,
   "attempts": 2,
+  "order": [
+   "L",
+   "n"
+  ],
   "first_pass_failed": []
  },
  "report": [

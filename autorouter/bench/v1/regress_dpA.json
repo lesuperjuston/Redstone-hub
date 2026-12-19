@@ -7,7 +7,7 @@
  "failed": [],
  "lint": 0,
  "lint_first": [],
- "seconds": 142.0,
+ "seconds": 1572.9,
  "report": [
   {
    "net": "g.cA",
@@ -59,12 +59,23 @@
  ],
  "stats": {
   "iterations": 2,
-  "ripups": 1,
-  "searches": 6,
-  "expansions": 114855,
-  "seconds": 141.93,
+  "ripups": 7,
+  "searches": 43,
+  "expansions": 1269564,
+  "seconds": 1572.86,
+  "rollbacks": 9,
+  "stalls": 3,
+  "attempts": 4,
+  "restarts": 3,
   "commits": 1,
-  "attempts": 4
+  "order": [
+   "g.cA",
+   "g.cD",
+   "g.NcD"
+  ],
+  "first_pass_failed": [
+   "g.cA"
+  ]
  },
- "scratch": "/tmp/v1frozen_2c2d8lc1"
+ "scratch": "/tmp/v1frozen_v7kf3u7l"
 }
