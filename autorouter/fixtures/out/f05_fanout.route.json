@@ -12,7 +12,8 @@
   "searches": 13,
   "expansions": 3768,
   "seconds": 1.9,
-  "attempts": 1
+  "attempts": 1,
+  "first_pass_failed": []
  },
  "report": [
   {

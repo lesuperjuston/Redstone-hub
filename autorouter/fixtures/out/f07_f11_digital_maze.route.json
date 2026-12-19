@@ -5,14 +5,15 @@
  "failed": [],
  "lint": 0,
  "lint_first": [],
- "seconds": 0.44,
+ "seconds": 46.6,
  "stats": {
   "iterations": 1,
   "ripups": 0,
   "searches": 1,
-  "expansions": 562,
-  "seconds": 0.44,
-  "attempts": 1
+  "expansions": 40688,
+  "seconds": 46.6,
+  "attempts": 1,
+  "first_pass_failed": []
  },
  "report": [
   {
@@ -20,14 +21,13 @@
    "kind": "dig",
    "routed": true,
    "sinks": 1,
-   "blocks": 36,
+   "blocks": 152,
    "macros": {
-    "D01": 27,
-    "D01r": 1,
-    "D03": 1
+    "D01": 134,
+    "D01r": 9
    },
-   "max_rt": 2,
-   "min_rt": 2,
+   "max_rt": 9,
+   "min_rt": 9,
    "skew_rt": 0,
    "blockers": {}
   }
@@ -35,8 +35,8 @@
  "manual_interventions": 0,
  "size": [
   45,
-  5,
+  6,
   30
  ],
- "blocks": 509
+ "blocks": 1197
 }

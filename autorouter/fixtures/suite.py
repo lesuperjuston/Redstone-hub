@@ -96,9 +96,9 @@ def f07_f11_digital_maze():
     """V1 log 8 + 15: a long digital path through a serpentine (repeaters must fit on straights) that
     carries a 2 rt LOW pulse and a 2 rt HIGH pulse intact."""
     f = Fixture('f07_f11_digital_maze', (-4, 0, -2, 40, 5, 30))
-    for i, z in enumerate(range(4, 28, 6)):
-        if i % 2 == 0: f.wall(-4, 1, z, 32, 3, z)
-        else: f.wall(4, 1, z, 40, 3, z)
+    for i, z in enumerate(range(4, 28, 6)):     # walls fill the whole routing height: no hopping over
+        if i % 2 == 0: f.wall(-4, 0, z, 32, 5, z)
+        else: f.wall(4, 0, z, 40, 5, z)
     f.nets.append(Net('w', 'dig', f.dig_source('w', (0, 1, 0)), [f.dig_sink('w', (2, 1, 29), W, 0)], min_pulse_rt=2))
     return f
 

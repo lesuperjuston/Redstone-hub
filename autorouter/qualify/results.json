@@ -638,7 +638,7 @@
  },
  "q_adjacent_gap1": {
   "status": "rejected-by-checker",
-  "detail": "a1: H02a to (2, 0, 0) from Node(kind='S', pos=(0, 1, 1), s=None, head=(1, 0, 0)) rejected: [Conflict(cross-net at (1, 1, 0) vs a0 (1, 1, 1)->(1, 1, 0) dust), Conflict(cross-net at (1, 1, 1) vs a0 (1, 1, 0)->(1, 1, 1) dust)] / required link missing"
+  "detail": "a1: H02a to (2, 0, 0) from Node(kind='S', pos=(0, 1, 1), s=None, head=(1, 0, 0)) rejected: [Conflict(cross-net at (1, 1, 1) vs a0 (1, 1, 0)->(1, 1, 1) dust), Conflict(cross-net at (1, 1, 0) vs a0 (1, 1, 1)->(1, 1, 0) dust)] / required link missing"
  },
  "q_adjacent_gap2": {
   "status": "PASS",
