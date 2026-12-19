@@ -41,6 +41,7 @@ MACROS = {
     'H02c': dict(kind='hex', pitch=2, delay=0, doc='dust beside S pad, its support pad one level down'),
     'D01': dict(kind='dig', pitch=1, delay=0, doc='dust step'),
     'D01r': dict(kind='dig', pitch=2, delay=1, doc='delay-1 repeater + dust'),
+    'D03': dict(kind='dig', pitch=2, delay=1, doc='repeater + strong block + dust under it (drop one level)'),
 }
 
 
@@ -148,6 +149,13 @@ def dig_moves(w, node, profile, max_delay=1):
             if w.state(add(qd, DOWN)) is None:     # landing on a pad so the staircase can keep descending
                 cells = {qd: DUST, add(qd, DOWN): st['pad']}
                 out.append(Move('D01', cells, Node('d', qd, node.s - 1, d), 0, [(p, qd)]))
+    # D03 drop: repeater -> solid block (strongly powered) -> dust directly under that block, one level
+    # down (V1 dig3 piece). Avoids the downhill-dust rule, so it can descend beside crowded layers.
+    if 'D03' in profile and node.head is not None:
+        d = node.head
+        r, b = add(p, d), add(p, d, 2); q = add(b, DOWN)
+        cells = {r: repeater(d, 1), b: st['pad'], q: DUST}; _sup(w, cells, r, st); _sup(w, cells, q, st)
+        out.append(Move('D03', cells, Node('d', q, 15, d), 1, [(p, r), (r, b), (b, q)]))
     if 'D01r' in profile and node.head is not None:
         d = node.head
         r, q = add(p, d), add(p, d, 2)

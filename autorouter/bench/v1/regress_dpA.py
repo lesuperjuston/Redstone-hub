@@ -15,6 +15,27 @@ from rsroute.router import Net, Router  # noqa: E402
 from rsroute.world import World  # noqa: E402
 
 
+def v1_taps(w, r, b, src):
+    """Existing V1 dust of logical net b, with its strength (15 at a repeater/source, -1 per dust)."""
+    from rsroute.blocks import DUST
+    mine = set()
+    for (x, z), (nm, k) in r.net.items():
+        if nm in (b, 'D' + b):
+            for y in range(1, 9):
+                if w.blocks.get((x, y, z)) == DUST: mine.add((x, y, z))
+    for key, (nm, k) in getattr(r, 'n5', {}).items() if hasattr(r, 'n5') else []:
+        pass
+    strength, todo = {}, []
+    for p in mine:
+        if any(q == p for q, h in w.edges_from(src)): strength[p] = 15; todo.append(p)
+    while todo:
+        p = todo.pop(0)
+        for q, h in w.edges_from(p):
+            if q in mine and strength.get(q, -1) < strength[p] - 1:
+                strength[q] = strength[p] - 1; todo.append(q)
+    return [(p, s) for p, s in strength.items() if s >= 2]
+
+
 def main():
     t = freeze.scratch()
     asm = freeze.run(t, 'dp.py', dict(LAYOUT='1', S0='4', S1='5', OUT='repro_dp'))
@@ -24,18 +45,24 @@ def main():
     w.add_cell('v1', dict(a.s.blocks))
     nets = []
     for nm, b, (x, z) in failed:
-        tgt = (x, 1, z); sink = None
-        for d in HORIZ:
-            q = add(tgt, d); n, pr = parse(w.blocks.get(q))
-            if n and kind(n) in ('repeater', 'comparator') and add(q, diode_in(pr)) == tgt: sink = q
+        # V1 pins are a block at the target read by the cell's repeater, powered weakly from above
+        # (dpA put gray_concrete there + dust on top). Place that pin block as part of the cell; it is the sink.
+        tgt = (x, 1, z); sink = tgt
+        w.add_cell('v1', {tgt: 'minecraft:gray_concrete'})
+        a.s.blocks[tgt] = 'minecraft:gray_concrete'
         sx, sz = dsrc[b]
-        nets.append(Net(nm, 'dig', (sx, 1, sz), [sink]))
-        print(nm, 'source', (sx, 1, sz), 'sink diode', sink)
+        taps = v1_taps(w, r, b, (sx, 1, sz))
+        nets.append(Net(nm, 'dig', (sx, 1, sz), [sink], taps=taps))
+        print(nm, 'taps', len(taps))
+        print(nm, 'source', (sx, 1, sz), 'pin', sink)
     t0 = time.time()
-    R = Router(w, nets)
+    R = Router(w, nets, max_expand=int(os.environ.get('RS_EXPAND', 60000)), max_iters=int(os.environ.get('RS_ITERS', 12)),
+               log=lambda *a: print(*a, flush=True))
+    only = os.environ.get('RS_ONLY')
+    if only: nets = [n for n in nets if n.name in only.split(',')]; R = Router(w, nets, log=lambda *a: print(*a, flush=True))
     fail = R.run()
-    lint = w.lint({n.name: ([n.source], n.sinks) for n in nets if n.routed})
-    res = dict(routed=[n.name for n in nets if n.routed], failed=[n.name for n in fail], lint=len(lint),
+    lint = w.lint({n.name: ([n.source] + [tp for tp, _ in getattr(n, "taps", [])], n.sinks) for n in nets if n.routed})
+    res = dict(routed=[n.name for n in nets if n.routed], failed=[n.name for n in fail], lint=len(lint), lint_first=[str(x) for x in lint[:8]],
                seconds=round(time.time() - t0, 1), report=R.report(), stats=R.stats, scratch=t)
     print(json.dumps(res, indent=1, default=str))
     added = {p: st for p, st in w.blocks.items() if p not in a.s.blocks}

@@ -50,6 +50,7 @@ class World:
         self.users = {}        # inert support pos -> set of nets standing on it (refcount; removed at zero)
         self.bounds = bounds   # (x0, y0, z0, x1, y1, z1) inclusive, or None
         self._ov = None        # overlay used while checking a candidate
+        self._anchor = None
 
     # ------------------------------------------------------------------ access
     def state(self, p):
@@ -191,6 +192,9 @@ class World:
         return out
 
     # ------------------------------------------------------------------ legality
+    def _weak_readers(self, b, a):
+        return [q for q, h in self.edges_from(b) if h in ('rear', 'torch', 'lamp') and q != a]
+
     def edge_ok(self, a, b, how, intended):
         oa, ob = self.own(a), self.own(b)
         if oa == ob:
@@ -199,7 +203,11 @@ class World:
             if is_cell(oa) and a in self.sinks: return None   # a route strongly powers a declared sink block
             return 'self-feed'
         if not is_cell(oa) and is_cell(ob) and oa in self.sinks.get(b, ()): return None
+        if how == 'weak' and solid(self.name(b)) and not self._weak_readers(b, a):
+            return None   # weak power into a block nothing reads (diode rear, torch, lamp): electrically dead
         if not is_cell(oa) and is_cell(ob) and how == 'weak' and oa in self.sources.get(b, ()): return None  # dust back into its own source pad
+        if not is_cell(oa) and is_cell(ob) and how == 'dust' and (b == self._anchor or self._ov is None) and oa in self.sources.get(b, ()):
+            return None   # a branch tapped off an existing dust line of the same signal (dust-dust is two-way)
         if is_cell(oa) and not is_cell(ob) and ob in self.sources.get(a, ()): return None
         return 'cross-net'
 
@@ -226,6 +234,7 @@ class World:
             for o in AFF: aff.add((p[0] + o[0], p[1] + o[1], p[2] + o[2]))
         before = {(a, b, h) for a in aff for b, h in self.edges_from(a)}
         self._ov = {p: (st, INERT if self._inert(st) else net) for p, st in cells.items()}
+        self._anchor = anchor
         try:
             after = {(a, b, h) for a in aff for b, h in self.edges_from(a)}
             src = set(cells) | ({anchor} if anchor else set())
@@ -242,7 +251,7 @@ class World:
                 if (a, b) in self.intended:
                     conf.append(Conflict('cut', b, self.owner.get(a), f'{a}->{b}'))
         finally:
-            self._ov = None
+            self._ov = None; self._anchor = None
         return conf, intended, hits
 
     @staticmethod

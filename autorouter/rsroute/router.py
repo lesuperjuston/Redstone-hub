@@ -23,15 +23,16 @@ from .macros import Node, dig_moves, dig_starts, hex_moves, terminal_moves
 from .world import INERT, is_cell
 
 HEX_PROFILE = ('H01', 'H01c', 'H02a', 'H02b', 'H02c')
-DIG_PROFILE = ('D01', 'D01r')
+DIG_PROFILE = ('D01', 'D01r', 'D03')
 
 
 class Net:
-    def __init__(self, name, kind, source, sinks, source_kind='S', criticality=1.0, min_pulse_rt=None):
+    def __init__(self, name, kind, source, sinks, source_kind='S', criticality=1.0, min_pulse_rt=None, taps=()):
         self.name, self.kind = name, kind
         self.source, self.source_kind = source, source_kind
         self.sinks = list(sinks)
         self.criticality = criticality
+        self.taps = list(taps)   # [(pos, strength)] existing dust of the same signal a digital net may branch from
         self.locked = False      # True: never displaced by negotiation (pre-routed / hand-approved)
         self.min_pulse_rt = min_pulse_rt
         # results
@@ -64,6 +65,7 @@ class Router:
         self.stats = dict(iterations=0, ripups=0, searches=0, expansions=0, seconds=0.0)
         for n in nets:
             self.w.sources.setdefault(n.source, set()).add(n.name)
+            for tp, _ in n.taps: self.w.sources.setdefault(tp, set()).add(n.name)
             for t in n.sinks: self.w.sinks.setdefault(t, set()).add(n.name)
 
     # ------------------------------------------------------------------ one net
@@ -170,7 +172,7 @@ class Router:
 
     def route_net(self, net, pres=None):
         w = self.w
-        if net.kind == 'dig': tree = [(Node('src', net.source, 15, None), 0)]
+        if net.kind == 'dig': tree = [(Node('src', net.source, 15, None), 0)] + [(Node('d', tp, s, None), 0) for tp, s in net.taps]
         else: tree = [(Node(net.source_kind, net.source, None, None), 0)]
         left = set(net.sinks)
         net.moves, net.cells, net.arrival = [], [], {}
@@ -251,8 +253,13 @@ class Router:
                 new = self._displaced - done
                 affected |= new; todo += sorted(new - set(todo))
                 if len(affected) > 2 * len(self.nets): ok = False
-        if ok and self._lint_nets(): ok = False
+        why = 'route' if not ok else ''
+        if ok:
+            bad = self._lint_nets()
+            if bad: ok = False; why = f'lint {bad}'
+        elif affected: why = f'reroute of displaced {sorted(affected)}' if self.nets[net.name].routed else 'no path'
         if not ok:
+            self.log(f'    rollback reason: {why}')
             blockers = net.blockers
             self._restore(snap)
             net.blockers = blockers
@@ -260,7 +267,7 @@ class Router:
         return True, affected
 
     def _lint_nets(self):
-        nets = {n.name: ([n.source], n.sinks) for n in self.nets.values() if n.routed}
+        nets = {n.name: ([n.source] + [tp for tp, _ in getattr(n, "taps", [])], n.sinks) for n in self.nets.values() if n.routed}
         bad = set()
         for pr in self.w.lint(nets):
             if pr[0] == 'unreached-sink': bad.add(pr[1])
@@ -287,7 +294,9 @@ class Router:
         go back on the queue. History cost accumulates on contested blocks so nets learn to avoid them."""
         from collections import deque
         t0 = time.time()
-        queue = deque(order or sorted(self.nets, key=lambda n: -self.nets[n].criticality))
+        span = lambda n: max((sum(abs(a - b) for a, b in zip(self.nets[n].source, t)) for t in self.nets[n].sinks), default=0)
+        # most critical first, then longest span first (long nets have the fewest alternatives)
+        queue = deque(order or sorted(self.nets, key=lambda n: (-self.nets[n].criticality, -span(n), n)))
         tries = Counter(); rnd = 0
         limit = self.max_iters * max(1, len(self.nets))
         while queue and sum(tries.values()) < limit:
