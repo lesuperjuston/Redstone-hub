@@ -1,0 +1,36 @@
+{
+ "from": "q_digital.schem",
+ "nets": {
+  "d": {
+   "kind": "dig",
+   "pred_rt": [
+    2
+   ],
+   "sinks": [
+    {
+     "probe": [
+      31,
+      1,
+      0
+     ],
+     "read": [
+      31,
+      1,
+      0
+     ],
+     "how": "powered"
+    }
+   ],
+   "lever": [
+    0,
+    2,
+    0
+   ]
+  }
+ },
+ "size": [
+  32,
+  5,
+  1
+ ]
+}

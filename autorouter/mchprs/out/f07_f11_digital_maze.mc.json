@@ -1,0 +1,36 @@
+{
+ "from": "f07_f11_digital_maze.schem",
+ "nets": {
+  "w": {
+   "kind": "dig",
+   "pred_rt": [
+    9
+   ],
+   "sinks": [
+    {
+     "probe": [
+      5,
+      1,
+      29
+     ],
+     "read": [
+      5,
+      1,
+      29
+     ],
+     "how": "powered"
+    }
+   ],
+   "lever": [
+    4,
+    2,
+    0
+   ]
+  }
+ },
+ "size": [
+  45,
+  6,
+  30
+ ]
+}
