@@ -23,6 +23,7 @@ H4 = [(1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1)]
 DUST_SUP = 'minecraft:white_stained_glass'
 LEVER_SUP = 'minecraft:stone'
 DUST = 'minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]'
+BARREL_OK = True     # fall back to a barrel source when the lever DAC does not fit
 FACING = {(1, 0, 0): 'east', (-1, 0, 0): 'west', (0, 0, 1): 'south', (0, 0, -1): 'north'}
 
 
@@ -47,7 +48,9 @@ def make(src, dst):
         t, net = k.split(':')[:2]
         nets.setdefault(net, {'src': None, 'sinks': []})
         if t == 'src': nets[net]['src'] = tuple(pos)
-        else: nets[net]['sinks'].append(tuple(pos))
+        else: nets[net]['sinks'].append((int(k.split(':')[2]), tuple(pos)))
+    for d in nets.values():      # sink i must line up with the router's arrival[i]
+        d['sinks'] = [p for _, p in sorted(d['sinks'])]
     for net, d in sorted(nets.items()):
         kind = meta['nets'].get(net, {}).get('kind', 'hex')
         info = {'kind': kind, 'pred_rt': meta['nets'].get(net, {}).get('arrival'), 'sinks': []}
@@ -71,7 +74,22 @@ def make(src, dst):
                 need += [add(line[-1], back), add(line[-1], add(back, (0, -1, 0)))]
                 if all(air(p) for p in need): side = sd; break
             if side is None:
-                raise SystemExit(f'{net}: no free space for the lever DAC behind {sp}')
+                if not BARREL_OK:
+                    raise SystemExit(f'{net}: no free space for the lever DAC behind {sp}')
+                # packed layout: a barrel replaces the wool (MCHPRS sets its comparator override; in game,
+                # fill it with items). Transitions are then exact on the base engine only.
+                B[sp] = 'minecraft:barrel[facing=up,open=false]'
+                info['barrel'] = list(sp)
+                for snk in d['sinks']:
+                    o = comp_out(B[snk]); rd = add(snk, o)
+                    around = [add(rd, h) for h in H4 if add(rd, h) != snk] + [add(rd, (0, 1, 0))]
+                    if air(rd) and air(add(rd, (0, -1, 0))) and all(air(q) for q in around):
+                        B[rd] = DUST; B[add(rd, (0, -1, 0))] = DUST_SUP
+                        info['sinks'].append({'probe': list(snk), 'read': list(rd), 'how': 'dust'})
+                    else:
+                        info['sinks'].append({'probe': list(snk), 'read': list(snk), 'how': 'comparator'})
+                out['nets'][net] = info
+                continue
             levers = [None] * 16
             for k, p in enumerate(line):
                 B[p] = DUST; B[add(p, (0, -1, 0))] = DUST_SUP
@@ -103,6 +121,7 @@ def make(src, dst):
     s.blocks = {tuple(shift(p)): st for p, st in B.items()}
     for info in out['nets'].values():
         if 'levers' in info: info['levers'] = [shift(p) if p else None for p in info['levers']]
+        if 'barrel' in info: info['barrel'] = shift(info['barrel'])
         if 'lever' in info: info['lever'] = shift(info['lever'])
         for sk in info['sinks']: sk['probe'], sk['read'] = shift(sk['probe']), shift(sk['read'])
     s.save(dst)
@@ -120,7 +139,9 @@ def write_spec(s, out, path):
     for net, i in out['nets'].items():
         pred = max(x for x in (i['pred_rt'] or [0]) if x is not None) if i['pred_rt'] else 0
         L.append(f"net {net} {i['kind']} {pred}")
-        if i['kind'] == 'hex':
+        if i['kind'] == 'hex' and 'barrel' in i:
+            L.append('barrel %d %d %d' % tuple(i['barrel']))
+        elif i['kind'] == 'hex':
             L += ['lever %d %d %d %d' % (v, *i['levers'][v]) for v in range(1, 16)]
         else:
             L.append('lever 15 %d %d %d' % tuple(i['lever']))

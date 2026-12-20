@@ -1,0 +1,234 @@
+{
+ "from": "p03_bus.schem",
+ "nets": {
+  "h0": {
+   "kind": "hex",
+   "pred_rt": [
+    2
+   ],
+   "sinks": [
+    {
+     "probe": [
+      11,
+      1,
+      13
+     ],
+     "read": [
+      11,
+      1,
+      13
+     ],
+     "how": "comparator"
+    }
+   ],
+   "barrel": [
+    1,
+    1,
+    14
+   ]
+  },
+  "h1": {
+   "kind": "hex",
+   "pred_rt": [
+    3
+   ],
+   "sinks": [
+    {
+     "probe": [
+      11,
+      1,
+      17
+     ],
+     "read": [
+      11,
+      1,
+      17
+     ],
+     "how": "comparator"
+    }
+   ],
+   "barrel": [
+    1,
+    1,
+    17
+   ]
+  },
+  "h2": {
+   "kind": "hex",
+   "pred_rt": [
+    5
+   ],
+   "sinks": [
+    {
+     "probe": [
+      11,
+      1,
+      15
+     ],
+     "read": [
+      11,
+      1,
+      15
+     ],
+     "how": "comparator"
+    }
+   ],
+   "barrel": [
+    20,
+    1,
+    27
+   ]
+  },
+  "h3": {
+   "kind": "hex",
+   "pred_rt": [
+    2
+   ],
+   "sinks": [
+    {
+     "probe": [
+      24,
+      1,
+      17
+     ],
+     "read": [
+      24,
+      1,
+      17
+     ],
+     "how": "comparator"
+    }
+   ],
+   "barrel": [
+    23,
+    1,
+    27
+   ]
+  },
+  "k": {
+   "kind": "hex",
+   "pred_rt": [
+    3
+   ],
+   "sinks": [
+    {
+     "probe": [
+      30,
+      1,
+      5
+     ],
+     "read": [
+      30,
+      1,
+      5
+     ],
+     "how": "comparator"
+    }
+   ],
+   "barrel": [
+    25,
+    1,
+    15
+   ]
+  },
+  "qa": {
+   "kind": "hex",
+   "pred_rt": [
+    4,
+    4
+   ],
+   "sinks": [
+    {
+     "probe": [
+      32,
+      1,
+      5
+     ],
+     "read": [
+      32,
+      1,
+      5
+     ],
+     "how": "comparator"
+    },
+    {
+     "probe": [
+      10,
+      1,
+      1
+     ],
+     "read": [
+      10,
+      1,
+      1
+     ],
+     "how": "comparator"
+    }
+   ],
+   "barrel": [
+    20,
+    1,
+    3
+   ]
+  },
+  "s": {
+   "kind": "hex",
+   "pred_rt": [
+    4,
+    4,
+    4
+   ],
+   "sinks": [
+    {
+     "probe": [
+      27,
+      1,
+      17
+     ],
+     "read": [
+      27,
+      1,
+      17
+     ],
+     "how": "comparator"
+    },
+    {
+     "probe": [
+      19,
+      1,
+      1
+     ],
+     "read": [
+      19,
+      1,
+      1
+     ],
+     "how": "comparator"
+    },
+    {
+     "probe": [
+      10,
+      1,
+      4
+     ],
+     "read": [
+      10,
+      1,
+      4
+     ],
+     "how": "comparator"
+    }
+   ],
+   "barrel": [
+    14,
+    1,
+    15
+   ]
+  }
+ },
+ "size": [
+  34,
+  3,
+  29
+ ]
+}

@@ -21,6 +21,7 @@ struct Net {
     hex: bool,
     pred: i64,
     levers: HashMap<u8, BlockPos>,
+    barrel: Option<BlockPos>, // hex source driven by a barrel's comparator override (no room for levers)
     sinks: Vec<BlockPos>,
 }
 
@@ -70,12 +71,14 @@ fn load(path: &str) -> Spec {
                 hex: t[2] == "hex",
                 pred: t[3].parse().unwrap(),
                 levers: HashMap::new(),
+                barrel: None,
                 sinks: vec![],
             }),
             "lever" => {
                 let n = sp.nets.last_mut().unwrap();
                 n.levers.insert(t[1].parse().unwrap(), BlockPos::new(i(2), i(3), i(4)));
             }
+            "barrel" => sp.nets.last_mut().unwrap().barrel = Some(BlockPos::new(i(1), i(2), i(3))),
             "sink" | "sinkc" => sp.nets.last_mut().unwrap().sinks.push(BlockPos::new(i(1), i(2), i(3))),
             _ => panic!("bad line {line}"),
         }
@@ -104,12 +107,26 @@ struct Runner {
     rp: Option<Compiler>,
 }
 
+fn set_barrel(world: &mut TestWorld, p: BlockPos, v: u8) {
+    use mchprs_blocks::block_entities::{BlockEntity, ContainerType};
+    world.set_block_entity(p, BlockEntity::Container { comparator_override: v, inventory: vec![], ty: ContainerType::Barrel });
+}
+
 impl Runner {
     fn new(sp: &Spec, engine: Engine) -> Runner {
+        Runner::new_with(sp, engine, &HashMap::new())
+    }
+
+    fn new_with(sp: &Spec, engine: Engine, barrels: &HashMap<BlockPos, u8>) -> Runner {
         let ch = |v: i32| (v + 15) / 16 + 1;
         let mut world = TestWorld::new(ch(sp.size.0), ch(sp.size.1), ch(sp.size.2));
         for (p, b) in &sp.blocks {
             world.set_block(*p, *b);
+        }
+        for n in &sp.nets {
+            if let Some(bp) = n.barrel {
+                set_barrel(&mut world, bp, *barrels.get(&bp).unwrap_or(&0));
+            }
         }
         // dust shapes as a player placing each dust would get them (schematics may store bare dust;
         // vanilla keeps whatever shape is pasted, so the in-game export writes these shapes explicitly)
@@ -233,6 +250,16 @@ impl Runner {
 
 /// Drive net `n` to value v (hex 0..15; digital 0 or 15). Toggles happen in the same tick.
 fn set(r: &mut Runner, n: &Net, v: u8) {
+    if let Some(bp) = n.barrel {
+        // base engine only (redpiler compiles containers as constants; see run())
+        set_barrel(&mut r.world, bp, v);
+        for d in [BlockPos::new(1, 0, 0), BlockPos::new(-1, 0, 0), BlockPos::new(0, 0, 1), BlockPos::new(0, 0, -1)] {
+            let q = BlockPos::new(bp.x + d.x, bp.y, bp.z + d.z);
+            let b = r.world.get_block(q);
+            mchprs_redstone::update(b, &mut r.world, q);
+        }
+        return;
+    }
     let want: Vec<(BlockPos, bool)> = if n.hex {
         (1..=15u8).map(|k| (n.levers[&k], k == v)).collect()
     } else {
@@ -258,7 +285,42 @@ fn got(n: &Net, x: u8) -> u8 {
     if x == 255 { x } else if x >= 100 { if x > 100 { 15 } else { 0 } } else if n.hex { x } else if x > 0 { 15 } else { 0 }
 }
 
+fn run_static_rebuild(sp: &Spec, engine: Engine) -> String {
+    // redpiler with barrel sources: values are compile-time constants, so every static round is a fresh
+    // compile with the barrels preset; transitions and latency are measured on the base engine only.
+    let t0 = std::time::Instant::now();
+    let mut errors: Vec<String> = vec![];
+    for t in 0..16u8 {
+        let mut bar = HashMap::new();
+        let mut cur = vec![0u8; sp.nets.len()];
+        for (i, n) in sp.nets.iter().enumerate() {
+            let v = (t + 5 * i as u8) % 16;
+            cur[i] = if n.hex { v } else if v & 1 == 1 { 15 } else { 0 };
+            if let Some(bp) = n.barrel { bar.insert(bp, cur[i]); }
+        }
+        let mut r = Runner::new_with(sp, engine, &bar);
+        for (i, n) in sp.nets.iter().enumerate() {
+            if n.barrel.is_none() { set(&mut r, n, cur[i]); }
+        }
+        r.settle(20000);
+        for (i, n) in sp.nets.iter().enumerate() {
+            for s in &n.sinks {
+                let g = got(n, r.read(*s));
+                if g != want_raw(n, r.read(*s), cur[i]) && errors.len() < 20 {
+                    errors.push(format!("static {} t{} sink {:?} want {} got {}", n.name, t, s, want(n, cur[i]), g));
+                }
+            }
+        }
+    }
+    format!(
+        "{{\"engine\":\"{}\",\"errors\":{},\"first_errors\":{:?},\"transitions\":0,\"latency_rt\":{{}},\"router_arrival_rt\":{{}},\"pulse\":{{}},\"unknown_blocks\":{:?},\"static_only\":true,\"seconds\":{:.2}}}",
+        engine.name(), errors.len(), errors, sp.unknown, t0.elapsed().as_secs_f64())
+}
+
 fn run(sp: &Spec, engine: Engine, allpairs: bool) -> String {
+    if engine != Engine::Redstone && sp.nets.iter().any(|n| n.barrel.is_some()) {
+        return run_static_rebuild(sp, engine);
+    }
     let t0 = std::time::Instant::now();
     let mut r = Runner::new(sp, engine);
     let mut errors: Vec<String> = vec![];

@@ -1,0 +1,56 @@
+{
+ "routed": 5,
+ "nets": 5,
+ "failed": [],
+ "total_rt": 18,
+ "worst_rt": 6,
+ "route_s": 0.6,
+ "blocks": 86,
+ "place_s": 0.71,
+ "rounds": [
+  {
+   "round": 0,
+   "legal": true,
+   "place_s": 0.71,
+   "route_s": 0.6,
+   "failed": [],
+   "place_cost": 20.81
+  }
+ ],
+ "placement": {
+  "bank": [
+   11,
+   14,
+   0
+  ],
+  "alu": [
+   21,
+   14,
+   0
+  ],
+  "reg": [
+   21,
+   26,
+   0
+  ],
+  "disp": [
+   33,
+   16,
+   0
+  ]
+ },
+ "size": [
+  27,
+  3,
+  17
+ ],
+ "naive": {
+  "routed": 5,
+  "nets": 5,
+  "failed": [],
+  "total_rt": 27,
+  "worst_rt": 7,
+  "route_s": 1.76,
+  "blocks": 113
+ }
+}

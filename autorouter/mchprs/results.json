@@ -1,9 +1,149 @@
 {
  "mchprs_commit": "3c93c33066e1e3da568235d9002f2c816384e6e8",
  "results": {
+  "a01_align_bus": {
+   "status": "PASS",
+   "predicted_rt": {
+    "B0@52,1,1": 10,
+    "B1@52,1,7": 10,
+    "B2@52,1,13": 10,
+    "s@51,1,18": 9
+   },
+   "engines": {
+    "mchprs-redstone": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 770,
+     "latency_rt": {
+      "B0@52,1,1:fall": 10,
+      "B0@52,1,1:rise": 10,
+      "B1@52,1,7:fall": 10,
+      "B1@52,1,7:rise": 10,
+      "B2@52,1,13:fall": 10,
+      "B2@52,1,13:rise": 10,
+      "s@51,1,18:fall": 9,
+      "s@51,1,18:rise": 9
+     },
+     "latency_mismatch": {},
+     "pulse": {
+      "s:low2": "ok",
+      "s:high2": "ok"
+     },
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 770,
+     "latency_rt": {
+      "B0@52,1,1:fall": 10,
+      "B0@52,1,1:rise": 10,
+      "B1@52,1,7:fall": 10,
+      "B1@52,1,7:rise": 10,
+      "B2@52,1,13:fall": 10,
+      "B2@52,1,13:rise": 10,
+      "s@51,1,18:fall": 9,
+      "s@51,1,18:rise": 9
+     },
+     "latency_mismatch": {},
+     "pulse": {
+      "s:low2": "ok",
+      "s:high2": "ok"
+     },
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler-optimized": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 770,
+     "latency_rt": {
+      "B0@52,1,1:fall": 10,
+      "B0@52,1,1:rise": 10,
+      "B1@52,1,7:fall": 10,
+      "B1@52,1,7:rise": 10,
+      "B2@52,1,13:fall": 10,
+      "B2@52,1,13:rise": 10,
+      "s@51,1,18:fall": 9,
+      "s@51,1,18:rise": 9
+     },
+     "latency_mismatch": {},
+     "pulse": {
+      "s:low2": "ok",
+      "s:high2": "ok"
+     },
+     "unknown_blocks": []
+    }
+   }
+  },
   "c01_channel": {
-   "status": "no-variant",
-   "detail": "h3: no free space for the lever DAC behind (2, 1, 15)"
+   "status": "PASS",
+   "predicted_rt": {
+    "d0@57,1,27": 6,
+    "d1@57,1,1": 5,
+    "h0@55,1,26": 19,
+    "h1@56,1,22": 16,
+    "h2@56,1,18": 15,
+    "h3@56,1,14": 18,
+    "h4@56,1,10": 17,
+    "h5@56,1,6": 17
+   },
+   "engines": {
+    "mchprs-redstone": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 1540,
+     "latency_rt": {
+      "d0@57,1,27:fall": 6,
+      "d0@57,1,27:rise": 6,
+      "d1@57,1,1:fall": 5,
+      "d1@57,1,1:rise": 5,
+      "h0@55,1,26:fall": 19,
+      "h0@55,1,26:rise": 19,
+      "h1@56,1,22:fall": 16,
+      "h1@56,1,22:rise": 16,
+      "h2@56,1,18:fall": 15,
+      "h2@56,1,18:rise": 15,
+      "h3@56,1,14:fall": 18,
+      "h3@56,1,14:rise": 18,
+      "h4@56,1,10:fall": 17,
+      "h4@56,1,10:rise": 17,
+      "h5@56,1,6:fall": 17,
+      "h5@56,1,6:rise": 17
+     },
+     "latency_mismatch": {},
+     "pulse": {
+      "d0:low2": "ok",
+      "d0:high2": "ok",
+      "d1:low2": "ok",
+      "d1:high2": "ok"
+     },
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 0,
+     "latency_rt": {},
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler-optimized": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 0,
+     "latency_rt": {},
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    }
+   }
   },
   "f01_interleaved": {
    "status": "PASS",
@@ -424,6 +564,201 @@
      "latency_rt": {
       "A@42,1,12:fall": 10,
       "A@42,1,12:rise": 10
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    }
+   }
+  },
+  "t03_long_h03": {
+   "status": "PASS",
+   "predicted_rt": {
+    "A@108,1,8": 13
+   },
+   "engines": {
+    "mchprs-redstone": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 256,
+     "latency_rt": {
+      "A@108,1,8:fall": 13,
+      "A@108,1,8:rise": 13
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 256,
+     "latency_rt": {
+      "A@108,1,8:fall": 13,
+      "A@108,1,8:rise": 13
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler-optimized": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 256,
+     "latency_rt": {
+      "A@108,1,8:fall": 13,
+      "A@108,1,8:rise": 13
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    }
+   }
+  },
+  "t04_h03_pair": {
+   "status": "PASS",
+   "predicted_rt": {
+    "P0@82,1,6": 9,
+    "P1@82,1,14": 9
+   },
+   "engines": {
+    "mchprs-redstone": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 512,
+     "latency_rt": {
+      "P0@82,1,6:fall": 9,
+      "P0@82,1,6:rise": 9,
+      "P1@82,1,14:fall": 9,
+      "P1@82,1,14:rise": 9
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 512,
+     "latency_rt": {
+      "P0@82,1,6:fall": 9,
+      "P0@82,1,6:rise": 9,
+      "P1@82,1,14:fall": 9,
+      "P1@82,1,14:rise": 9
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler-optimized": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 512,
+     "latency_rt": {
+      "P0@82,1,6:fall": 9,
+      "P0@82,1,6:rise": 9,
+      "P1@82,1,14:fall": 9,
+      "P1@82,1,14:rise": 9
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    }
+   }
+  },
+  "t05_h03_corridor": {
+   "status": "PASS",
+   "predicted_rt": {
+    "A@94,1,5": 12
+   },
+   "engines": {
+    "mchprs-redstone": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 256,
+     "latency_rt": {
+      "A@94,1,5:fall": 12,
+      "A@94,1,5:rise": 12
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 256,
+     "latency_rt": {
+      "A@94,1,5:fall": 12,
+      "A@94,1,5:rise": 12
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler-optimized": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 256,
+     "latency_rt": {
+      "A@94,1,5:fall": 12,
+      "A@94,1,5:rise": 12
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    }
+   }
+  },
+  "t06_h03_narrow": {
+   "status": "PASS",
+   "predicted_rt": {
+    "A@94,1,4": 13
+   },
+   "engines": {
+    "mchprs-redstone": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 256,
+     "latency_rt": {
+      "A@94,1,4:fall": 13,
+      "A@94,1,4:rise": 13
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 256,
+     "latency_rt": {
+      "A@94,1,4:fall": 13,
+      "A@94,1,4:rise": 13
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler-optimized": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 256,
+     "latency_rt": {
+      "A@94,1,4:fall": 13,
+      "A@94,1,4:rise": 13
      },
      "latency_mismatch": {},
      "pulse": {},
@@ -1230,9 +1565,9 @@
    "status": "PASS",
    "predicted_rt": {
     "r0@46,1,26": 4,
-    "r1@100,1,60": 4,
-    "r2@146,1,34": 4,
-    "r3@252,1,0": 4
+    "r1@120,1,60": 4,
+    "r2@186,1,34": 4,
+    "r3@312,1,0": 4
    },
    "engines": {
     "mchprs-redstone": {
@@ -1243,12 +1578,12 @@
      "latency_rt": {
       "r0@46,1,26:fall": 4,
       "r0@46,1,26:rise": 4,
-      "r1@100,1,60:fall": 4,
-      "r1@100,1,60:rise": 4,
-      "r2@146,1,34:fall": 4,
-      "r2@146,1,34:rise": 4,
-      "r3@252,1,0:fall": 4,
-      "r3@252,1,0:rise": 4
+      "r1@120,1,60:fall": 4,
+      "r1@120,1,60:rise": 4,
+      "r2@186,1,34:fall": 4,
+      "r2@186,1,34:rise": 4,
+      "r3@312,1,0:fall": 4,
+      "r3@312,1,0:rise": 4
      },
      "latency_mismatch": {},
      "pulse": {},
@@ -1262,12 +1597,12 @@
      "latency_rt": {
       "r0@46,1,26:fall": 4,
       "r0@46,1,26:rise": 4,
-      "r1@100,1,60:fall": 4,
-      "r1@100,1,60:rise": 4,
-      "r2@146,1,34:fall": 4,
-      "r2@146,1,34:rise": 4,
-      "r3@252,1,0:fall": 4,
-      "r3@252,1,0:rise": 4
+      "r1@120,1,60:fall": 4,
+      "r1@120,1,60:rise": 4,
+      "r2@186,1,34:fall": 4,
+      "r2@186,1,34:rise": 4,
+      "r3@312,1,0:fall": 4,
+      "r3@312,1,0:rise": 4
      },
      "latency_mismatch": {},
      "pulse": {},
@@ -1281,12 +1616,12 @@
      "latency_rt": {
       "r0@46,1,26:fall": 4,
       "r0@46,1,26:rise": 4,
-      "r1@100,1,60:fall": 4,
-      "r1@100,1,60:rise": 4,
-      "r2@146,1,34:fall": 4,
-      "r2@146,1,34:rise": 4,
-      "r3@252,1,0:fall": 4,
-      "r3@252,1,0:rise": 4
+      "r1@120,1,60:fall": 4,
+      "r1@120,1,60:rise": 4,
+      "r2@186,1,34:fall": 4,
+      "r2@186,1,34:rise": 4,
+      "r3@312,1,0:fall": 4,
+      "r3@312,1,0:rise": 4
      },
      "latency_mismatch": {},
      "pulse": {},
@@ -1298,9 +1633,9 @@
    "status": "PASS",
    "predicted_rt": {
     "r0@46,1,34": 4,
-    "r1@92,1,60": 4,
-    "r2@146,1,26": 4,
-    "r3@260,1,0": 4
+    "r1@112,1,60": 4,
+    "r2@186,1,26": 4,
+    "r3@320,1,0": 4
    },
    "engines": {
     "mchprs-redstone": {
@@ -1311,12 +1646,12 @@
      "latency_rt": {
       "r0@46,1,34:fall": 4,
       "r0@46,1,34:rise": 4,
-      "r1@92,1,60:fall": 4,
-      "r1@92,1,60:rise": 4,
-      "r2@146,1,26:fall": 4,
-      "r2@146,1,26:rise": 4,
-      "r3@260,1,0:fall": 4,
-      "r3@260,1,0:rise": 4
+      "r1@112,1,60:fall": 4,
+      "r1@112,1,60:rise": 4,
+      "r2@186,1,26:fall": 4,
+      "r2@186,1,26:rise": 4,
+      "r3@320,1,0:fall": 4,
+      "r3@320,1,0:rise": 4
      },
      "latency_mismatch": {},
      "pulse": {},
@@ -1330,12 +1665,12 @@
      "latency_rt": {
       "r0@46,1,34:fall": 4,
       "r0@46,1,34:rise": 4,
-      "r1@92,1,60:fall": 4,
-      "r1@92,1,60:rise": 4,
-      "r2@146,1,26:fall": 4,
-      "r2@146,1,26:rise": 4,
-      "r3@260,1,0:fall": 4,
-      "r3@260,1,0:rise": 4
+      "r1@112,1,60:fall": 4,
+      "r1@112,1,60:rise": 4,
+      "r2@186,1,26:fall": 4,
+      "r2@186,1,26:rise": 4,
+      "r3@320,1,0:fall": 4,
+      "r3@320,1,0:rise": 4
      },
      "latency_mismatch": {},
      "pulse": {},
@@ -1349,373 +1684,12 @@
      "latency_rt": {
       "r0@46,1,34:fall": 4,
       "r0@46,1,34:rise": 4,
-      "r1@92,1,60:fall": 4,
-      "r1@92,1,60:rise": 4,
-      "r2@146,1,26:fall": 4,
-      "r2@146,1,26:rise": 4,
-      "r3@260,1,0:fall": 4,
-      "r3@260,1,0:rise": 4
-     },
-     "latency_mismatch": {},
-     "pulse": {},
-     "unknown_blocks": []
-    }
-   }
-  },
-  "t03_long_h03": {
-   "status": "PASS",
-   "predicted_rt": {
-    "A@108,1,8": 13
-   },
-   "engines": {
-    "mchprs-redstone": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 256,
-     "latency_rt": {
-      "A@108,1,8:fall": 13,
-      "A@108,1,8:rise": 13
-     },
-     "latency_mismatch": {},
-     "pulse": {},
-     "unknown_blocks": []
-    },
-    "mchprs-redpiler": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 256,
-     "latency_rt": {
-      "A@108,1,8:fall": 13,
-      "A@108,1,8:rise": 13
-     },
-     "latency_mismatch": {},
-     "pulse": {},
-     "unknown_blocks": []
-    },
-    "mchprs-redpiler-optimized": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 256,
-     "latency_rt": {
-      "A@108,1,8:fall": 13,
-      "A@108,1,8:rise": 13
-     },
-     "latency_mismatch": {},
-     "pulse": {},
-     "unknown_blocks": []
-    }
-   }
-  },
-  "t04_h03_pair": {
-   "status": "PASS",
-   "predicted_rt": {
-    "P0@82,1,6": 9,
-    "P1@82,1,14": 9
-   },
-   "engines": {
-    "mchprs-redstone": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 512,
-     "latency_rt": {
-      "P0@82,1,6:fall": 9,
-      "P0@82,1,6:rise": 9,
-      "P1@82,1,14:fall": 9,
-      "P1@82,1,14:rise": 9
-     },
-     "latency_mismatch": {},
-     "pulse": {},
-     "unknown_blocks": []
-    },
-    "mchprs-redpiler": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 512,
-     "latency_rt": {
-      "P0@82,1,6:fall": 9,
-      "P0@82,1,6:rise": 9,
-      "P1@82,1,14:fall": 9,
-      "P1@82,1,14:rise": 9
-     },
-     "latency_mismatch": {},
-     "pulse": {},
-     "unknown_blocks": []
-    },
-    "mchprs-redpiler-optimized": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 512,
-     "latency_rt": {
-      "P0@82,1,6:fall": 9,
-      "P0@82,1,6:rise": 9,
-      "P1@82,1,14:fall": 9,
-      "P1@82,1,14:rise": 9
-     },
-     "latency_mismatch": {},
-     "pulse": {},
-     "unknown_blocks": []
-    }
-   }
-  },
-  "a01_align_bus": {
-   "status": "PASS",
-   "predicted_rt": {
-    "B0@52,1,1": 10,
-    "B1@52,1,7": 10,
-    "B2@52,1,13": 10,
-    "s@51,1,18": 9
-   },
-   "engines": {
-    "mchprs-redstone": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 770,
-     "latency_rt": {
-      "B0@52,1,1:fall": 10,
-      "B0@52,1,1:rise": 10,
-      "B1@52,1,7:fall": 10,
-      "B1@52,1,7:rise": 10,
-      "B2@52,1,13:fall": 10,
-      "B2@52,1,13:rise": 10,
-      "s@51,1,18:fall": 9,
-      "s@51,1,18:rise": 9
-     },
-     "latency_mismatch": {},
-     "pulse": {
-      "s:low2": "ok",
-      "s:high2": "ok"
-     },
-     "unknown_blocks": []
-    },
-    "mchprs-redpiler": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 770,
-     "latency_rt": {
-      "B0@52,1,1:fall": 10,
-      "B0@52,1,1:rise": 10,
-      "B1@52,1,7:fall": 10,
-      "B1@52,1,7:rise": 10,
-      "B2@52,1,13:fall": 10,
-      "B2@52,1,13:rise": 10,
-      "s@51,1,18:fall": 9,
-      "s@51,1,18:rise": 9
-     },
-     "latency_mismatch": {},
-     "pulse": {
-      "s:low2": "ok",
-      "s:high2": "ok"
-     },
-     "unknown_blocks": []
-    },
-    "mchprs-redpiler-optimized": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 770,
-     "latency_rt": {
-      "B0@52,1,1:fall": 10,
-      "B0@52,1,1:rise": 10,
-      "B1@52,1,7:fall": 10,
-      "B1@52,1,7:rise": 10,
-      "B2@52,1,13:fall": 10,
-      "B2@52,1,13:rise": 10,
-      "s@51,1,18:fall": 9,
-      "s@51,1,18:rise": 9
-     },
-     "latency_mismatch": {},
-     "pulse": {
-      "s:low2": "ok",
-      "s:high2": "ok"
-     },
-     "unknown_blocks": []
-    }
-   }
-  },
-  "q_h03c_long": {
-   "status": "PASS",
-   "predicted_rt": {
-    "L@96,1,3": 11
-   },
-   "engines": {
-    "mchprs-redstone": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 256,
-     "latency_rt": {
-      "L@96,1,3:fall": 11,
-      "L@96,1,3:rise": 11
-     },
-     "latency_mismatch": {},
-     "pulse": {},
-     "unknown_blocks": []
-    },
-    "mchprs-redpiler": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 256,
-     "latency_rt": {
-      "L@96,1,3:fall": 11,
-      "L@96,1,3:rise": 11
-     },
-     "latency_mismatch": {},
-     "pulse": {},
-     "unknown_blocks": []
-    },
-    "mchprs-redpiler-optimized": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 256,
-     "latency_rt": {
-      "L@96,1,3:fall": 11,
-      "L@96,1,3:rise": 11
-     },
-     "latency_mismatch": {},
-     "pulse": {},
-     "unknown_blocks": []
-    }
-   }
-  },
-  "q_h03c_rotL": {
-   "status": "PASS",
-   "predicted_rt": {
-    "r0@64,1,46": 7,
-    "r1@118,1,96": 7,
-    "r2@168,1,50": 7,
-    "r3@314,1,0": 7
-   },
-   "engines": {
-    "mchprs-redstone": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 1024,
-     "latency_rt": {
-      "r0@64,1,46:fall": 7,
-      "r0@64,1,46:rise": 7,
-      "r1@118,1,96:fall": 7,
-      "r1@118,1,96:rise": 7,
-      "r2@168,1,50:fall": 7,
-      "r2@168,1,50:rise": 7,
-      "r3@314,1,0:fall": 7,
-      "r3@314,1,0:rise": 7
-     },
-     "latency_mismatch": {},
-     "pulse": {},
-     "unknown_blocks": []
-    },
-    "mchprs-redpiler": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 1024,
-     "latency_rt": {
-      "r0@64,1,46:fall": 7,
-      "r0@64,1,46:rise": 7,
-      "r1@118,1,96:fall": 7,
-      "r1@118,1,96:rise": 7,
-      "r2@168,1,50:fall": 7,
-      "r2@168,1,50:rise": 7,
-      "r3@314,1,0:fall": 7,
-      "r3@314,1,0:rise": 7
-     },
-     "latency_mismatch": {},
-     "pulse": {},
-     "unknown_blocks": []
-    },
-    "mchprs-redpiler-optimized": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 1024,
-     "latency_rt": {
-      "r0@64,1,46:fall": 7,
-      "r0@64,1,46:rise": 7,
-      "r1@118,1,96:fall": 7,
-      "r1@118,1,96:rise": 7,
-      "r2@168,1,50:fall": 7,
-      "r2@168,1,50:rise": 7,
-      "r3@314,1,0:fall": 7,
-      "r3@314,1,0:rise": 7
-     },
-     "latency_mismatch": {},
-     "pulse": {},
-     "unknown_blocks": []
-    }
-   }
-  },
-  "q_h03c_rotR": {
-   "status": "PASS",
-   "predicted_rt": {
-    "r0@64,1,50": 7,
-    "r1@114,1,96": 7,
-    "r2@168,1,46": 7,
-    "r3@318,1,0": 7
-   },
-   "engines": {
-    "mchprs-redstone": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 1024,
-     "latency_rt": {
-      "r0@64,1,50:fall": 7,
-      "r0@64,1,50:rise": 7,
-      "r1@114,1,96:fall": 7,
-      "r1@114,1,96:rise": 7,
-      "r2@168,1,46:fall": 7,
-      "r2@168,1,46:rise": 7,
-      "r3@318,1,0:fall": 7,
-      "r3@318,1,0:rise": 7
-     },
-     "latency_mismatch": {},
-     "pulse": {},
-     "unknown_blocks": []
-    },
-    "mchprs-redpiler": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 1024,
-     "latency_rt": {
-      "r0@64,1,50:fall": 7,
-      "r0@64,1,50:rise": 7,
-      "r1@114,1,96:fall": 7,
-      "r1@114,1,96:rise": 7,
-      "r2@168,1,46:fall": 7,
-      "r2@168,1,46:rise": 7,
-      "r3@318,1,0:fall": 7,
-      "r3@318,1,0:rise": 7
-     },
-     "latency_mismatch": {},
-     "pulse": {},
-     "unknown_blocks": []
-    },
-    "mchprs-redpiler-optimized": {
-     "pass": true,
-     "errors": 0,
-     "first_errors": [],
-     "transitions": 1024,
-     "latency_rt": {
-      "r0@64,1,50:fall": 7,
-      "r0@64,1,50:rise": 7,
-      "r1@114,1,96:fall": 7,
-      "r1@114,1,96:rise": 7,
-      "r2@168,1,46:fall": 7,
-      "r2@168,1,46:rise": 7,
-      "r3@318,1,0:fall": 7,
-      "r3@318,1,0:rise": 7
+      "r1@112,1,60:fall": 4,
+      "r1@112,1,60:rise": 4,
+      "r2@186,1,26:fall": 4,
+      "r2@186,1,26:rise": 4,
+      "r3@320,1,0:fall": 4,
+      "r3@320,1,0:rise": 4
      },
      "latency_mismatch": {},
      "pulse": {},
@@ -1863,6 +1837,53 @@
       "p@46,1,5:rise": 4,
       "q@46,1,11:fall": 4,
       "q@46,1,11:rise": 4
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    }
+   }
+  },
+  "q_h03c_long": {
+   "status": "PASS",
+   "predicted_rt": {
+    "L@96,1,3": 11
+   },
+   "engines": {
+    "mchprs-redstone": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 256,
+     "latency_rt": {
+      "L@96,1,3:fall": 11,
+      "L@96,1,3:rise": 11
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 256,
+     "latency_rt": {
+      "L@96,1,3:fall": 11,
+      "L@96,1,3:rise": 11
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler-optimized": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 256,
+     "latency_rt": {
+      "L@96,1,3:fall": 11,
+      "L@96,1,3:rise": 11
      },
      "latency_mismatch": {},
      "pulse": {},
@@ -2041,20 +2062,29 @@
     }
    }
   },
-  "t05_h03_corridor": {
+  "q_h03c_rotL": {
    "status": "PASS",
    "predicted_rt": {
-    "A@94,1,5": 12
+    "r0@64,1,46": 7,
+    "r1@118,1,96": 7,
+    "r2@168,1,50": 7,
+    "r3@314,1,0": 7
    },
    "engines": {
     "mchprs-redstone": {
      "pass": true,
      "errors": 0,
      "first_errors": [],
-     "transitions": 256,
+     "transitions": 1024,
      "latency_rt": {
-      "A@94,1,5:fall": 12,
-      "A@94,1,5:rise": 12
+      "r0@64,1,46:fall": 7,
+      "r0@64,1,46:rise": 7,
+      "r1@118,1,96:fall": 7,
+      "r1@118,1,96:rise": 7,
+      "r2@168,1,50:fall": 7,
+      "r2@168,1,50:rise": 7,
+      "r3@314,1,0:fall": 7,
+      "r3@314,1,0:rise": 7
      },
      "latency_mismatch": {},
      "pulse": {},
@@ -2064,10 +2094,16 @@
      "pass": true,
      "errors": 0,
      "first_errors": [],
-     "transitions": 256,
+     "transitions": 1024,
      "latency_rt": {
-      "A@94,1,5:fall": 12,
-      "A@94,1,5:rise": 12
+      "r0@64,1,46:fall": 7,
+      "r0@64,1,46:rise": 7,
+      "r1@118,1,96:fall": 7,
+      "r1@118,1,96:rise": 7,
+      "r2@168,1,50:fall": 7,
+      "r2@168,1,50:rise": 7,
+      "r3@314,1,0:fall": 7,
+      "r3@314,1,0:rise": 7
      },
      "latency_mismatch": {},
      "pulse": {},
@@ -2077,10 +2113,16 @@
      "pass": true,
      "errors": 0,
      "first_errors": [],
-     "transitions": 256,
+     "transitions": 1024,
      "latency_rt": {
-      "A@94,1,5:fall": 12,
-      "A@94,1,5:rise": 12
+      "r0@64,1,46:fall": 7,
+      "r0@64,1,46:rise": 7,
+      "r1@118,1,96:fall": 7,
+      "r1@118,1,96:rise": 7,
+      "r2@168,1,50:fall": 7,
+      "r2@168,1,50:rise": 7,
+      "r3@314,1,0:fall": 7,
+      "r3@314,1,0:rise": 7
      },
      "latency_mismatch": {},
      "pulse": {},
@@ -2088,20 +2130,29 @@
     }
    }
   },
-  "t06_h03_narrow": {
+  "q_h03c_rotR": {
    "status": "PASS",
    "predicted_rt": {
-    "A@94,1,4": 13
+    "r0@64,1,50": 7,
+    "r1@114,1,96": 7,
+    "r2@168,1,46": 7,
+    "r3@318,1,0": 7
    },
    "engines": {
     "mchprs-redstone": {
      "pass": true,
      "errors": 0,
      "first_errors": [],
-     "transitions": 256,
+     "transitions": 1024,
      "latency_rt": {
-      "A@94,1,4:fall": 13,
-      "A@94,1,4:rise": 13
+      "r0@64,1,50:fall": 7,
+      "r0@64,1,50:rise": 7,
+      "r1@114,1,96:fall": 7,
+      "r1@114,1,96:rise": 7,
+      "r2@168,1,46:fall": 7,
+      "r2@168,1,46:rise": 7,
+      "r3@318,1,0:fall": 7,
+      "r3@318,1,0:rise": 7
      },
      "latency_mismatch": {},
      "pulse": {},
@@ -2111,10 +2162,16 @@
      "pass": true,
      "errors": 0,
      "first_errors": [],
-     "transitions": 256,
+     "transitions": 1024,
      "latency_rt": {
-      "A@94,1,4:fall": 13,
-      "A@94,1,4:rise": 13
+      "r0@64,1,50:fall": 7,
+      "r0@64,1,50:rise": 7,
+      "r1@114,1,96:fall": 7,
+      "r1@114,1,96:rise": 7,
+      "r2@168,1,46:fall": 7,
+      "r2@168,1,46:rise": 7,
+      "r3@318,1,0:fall": 7,
+      "r3@318,1,0:rise": 7
      },
      "latency_mismatch": {},
      "pulse": {},
@@ -2124,11 +2181,197 @@
      "pass": true,
      "errors": 0,
      "first_errors": [],
-     "transitions": 256,
+     "transitions": 1024,
      "latency_rt": {
-      "A@94,1,4:fall": 13,
-      "A@94,1,4:rise": 13
+      "r0@64,1,50:fall": 7,
+      "r0@64,1,50:rise": 7,
+      "r1@114,1,96:fall": 7,
+      "r1@114,1,96:rise": 7,
+      "r2@168,1,46:fall": 7,
+      "r2@168,1,46:rise": 7,
+      "r3@318,1,0:fall": 7,
+      "r3@318,1,0:rise": 7
      },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    }
+   }
+  },
+  "p01_datapath": {
+   "status": "PASS",
+   "predicted_rt": {
+    "a@11,1,1": 4,
+    "b@11,1,4": 4,
+    "c@11,1,13": 6,
+    "q@23,1,3": 8,
+    "y@13,1,13": 4,
+    "y@23,1,5": 4
+   },
+   "engines": {
+    "mchprs-redstone": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 1280,
+     "latency_rt": {
+      "a@11,1,1:fall": 4,
+      "a@11,1,1:rise": 4,
+      "b@11,1,4:fall": 4,
+      "b@11,1,4:rise": 4,
+      "c@11,1,13:fall": 6,
+      "c@11,1,13:rise": 6,
+      "q@23,1,3:fall": 8,
+      "q@23,1,3:rise": 8,
+      "y@13,1,13:fall": 4,
+      "y@13,1,13:rise": 4,
+      "y@23,1,5:fall": 4,
+      "y@23,1,5:rise": 4
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 0,
+     "latency_rt": {},
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler-optimized": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 0,
+     "latency_rt": {},
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    }
+   }
+  },
+  "p02_scattered": {
+   "status": "PASS",
+   "predicted_rt": {
+    "a@15,1,19": 5,
+    "b@15,1,16": 6,
+    "c@8,1,4": 4,
+    "q@3,1,16": 4,
+    "y@8,1,6": 5,
+    "y@1,1,16": 6
+   },
+   "engines": {
+    "mchprs-redstone": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 1280,
+     "latency_rt": {
+      "a@15,1,19:fall": 5,
+      "a@15,1,19:rise": 5,
+      "b@15,1,16:fall": 6,
+      "b@15,1,16:rise": 6,
+      "c@8,1,4:fall": 4,
+      "c@8,1,4:rise": 4,
+      "q@3,1,16:fall": 4,
+      "q@3,1,16:rise": 4,
+      "y@1,1,16:fall": 6,
+      "y@1,1,16:rise": 6,
+      "y@8,1,6:fall": 5,
+      "y@8,1,6:rise": 5
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 0,
+     "latency_rt": {},
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler-optimized": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 0,
+     "latency_rt": {},
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    }
+   }
+  },
+  "p03_bus": {
+   "status": "PASS",
+   "predicted_rt": {
+    "h0@11,1,13": 4,
+    "h1@11,1,17": 5,
+    "h2@11,1,15": 7,
+    "h3@24,1,17": 4,
+    "k@30,1,5": 5,
+    "qa@32,1,5": 6,
+    "qa@10,1,1": 6,
+    "s@27,1,17": 6,
+    "s@19,1,1": 6,
+    "s@10,1,4": 6
+   },
+   "engines": {
+    "mchprs-redstone": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 1792,
+     "latency_rt": {
+      "h0@11,1,13:fall": 4,
+      "h0@11,1,13:rise": 4,
+      "h1@11,1,17:fall": 5,
+      "h1@11,1,17:rise": 5,
+      "h2@11,1,15:fall": 7,
+      "h2@11,1,15:rise": 7,
+      "h3@24,1,17:fall": 4,
+      "h3@24,1,17:rise": 4,
+      "k@30,1,5:fall": 5,
+      "k@30,1,5:rise": 5,
+      "qa@10,1,1:fall": 6,
+      "qa@10,1,1:rise": 6,
+      "qa@32,1,5:fall": 6,
+      "qa@32,1,5:rise": 6,
+      "s@10,1,4:fall": 6,
+      "s@10,1,4:rise": 6,
+      "s@19,1,1:fall": 6,
+      "s@19,1,1:rise": 6,
+      "s@27,1,17:fall": 6,
+      "s@27,1,17:rise": 6
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 0,
+     "latency_rt": {},
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler-optimized": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 0,
+     "latency_rt": {},
      "latency_mismatch": {},
      "pulse": {},
      "unknown_blocks": []

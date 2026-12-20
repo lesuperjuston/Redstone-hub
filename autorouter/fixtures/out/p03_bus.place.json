@@ -1,0 +1,71 @@
+{
+ "routed": 7,
+ "nets": 7,
+ "failed": [],
+ "total_rt": 35,
+ "worst_rt": 5,
+ "route_s": 1.11,
+ "blocks": 166,
+ "place_s": 1.08,
+ "rounds": [
+  {
+   "round": 0,
+   "legal": true,
+   "place_s": 1.08,
+   "route_s": 1.11,
+   "failed": [],
+   "place_cost": 35.0
+  }
+ ],
+ "placement": {
+  "in0": [
+   17,
+   25,
+   0
+  ],
+  "in1": [
+   36,
+   40,
+   3
+  ],
+  "add": [
+   27,
+   24,
+   0
+  ],
+  "cmp": [
+   40,
+   30,
+   3
+  ],
+  "latA": [
+   35,
+   12,
+   0
+  ],
+  "latB": [
+   46,
+   18,
+   3
+  ],
+  "out": [
+   28,
+   17,
+   2
+  ]
+ },
+ "size": [
+  34,
+  3,
+  29
+ ],
+ "naive": {
+  "routed": 7,
+  "nets": 7,
+  "failed": [],
+  "total_rt": 55,
+  "worst_rt": 12,
+  "route_s": 7.21,
+  "blocks": 223
+ }
+}

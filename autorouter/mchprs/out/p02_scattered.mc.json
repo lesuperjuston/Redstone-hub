@@ -1,0 +1,154 @@
+{
+ "from": "p02_scattered.schem",
+ "nets": {
+  "a": {
+   "kind": "hex",
+   "pred_rt": [
+    3
+   ],
+   "sinks": [
+    {
+     "probe": [
+      15,
+      1,
+      19
+     ],
+     "read": [
+      15,
+      1,
+      19
+     ],
+     "how": "comparator"
+    }
+   ],
+   "barrel": [
+    18,
+    1,
+    7
+   ]
+  },
+  "b": {
+   "kind": "hex",
+   "pred_rt": [
+    4
+   ],
+   "sinks": [
+    {
+     "probe": [
+      15,
+      1,
+      16
+     ],
+     "read": [
+      15,
+      1,
+      16
+     ],
+     "how": "comparator"
+    }
+   ],
+   "barrel": [
+    18,
+    1,
+    4
+   ]
+  },
+  "c": {
+   "kind": "hex",
+   "pred_rt": [
+    2
+   ],
+   "sinks": [
+    {
+     "probe": [
+      8,
+      1,
+      4
+     ],
+     "read": [
+      8,
+      1,
+      4
+     ],
+     "how": "comparator"
+    }
+   ],
+   "barrel": [
+    18,
+    1,
+    1
+   ]
+  },
+  "q": {
+   "kind": "hex",
+   "pred_rt": [
+    2
+   ],
+   "sinks": [
+    {
+     "probe": [
+      3,
+      1,
+      16
+     ],
+     "read": [
+      3,
+      1,
+      16
+     ],
+     "how": "comparator"
+    }
+   ],
+   "barrel": [
+    6,
+    1,
+    6
+   ]
+  },
+  "y": {
+   "kind": "hex",
+   "pred_rt": [
+    3,
+    4
+   ],
+   "sinks": [
+    {
+     "probe": [
+      8,
+      1,
+      6
+     ],
+     "read": [
+      8,
+      1,
+      6
+     ],
+     "how": "comparator"
+    },
+    {
+     "probe": [
+      1,
+      1,
+      16
+     ],
+     "read": [
+      1,
+      1,
+      16
+     ],
+     "how": "comparator"
+    }
+   ],
+   "barrel": [
+    12,
+    1,
+    17
+   ]
+  }
+ },
+ "size": [
+  20,
+  3,
+  21
+ ]
+}
