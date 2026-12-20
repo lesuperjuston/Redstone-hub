@@ -39,6 +39,7 @@ MACROS = {
     'H02a': dict(kind='hex', pitch=2, delay=0, doc='dust + pad (flat, may turn)'),
     'H02b': dict(kind='hex', pitch=2, delay=0, doc='dust on top of S pad, pad one level up'),
     'H02c': dict(kind='hex', pitch=2, delay=0, doc='dust beside S pad, its support pad one level down'),
+    'H03': dict(kind='hex', pitch=14, delay=1, block_w=0.3, doc='analog repeater wire: comparator, n x 15-repeater segments, comparator, pad (n+2 rt, 14n+4 along, 2n sideways)'),
     'D01': dict(kind='dig', pitch=1, delay=0, doc='dust step'),
     'D01r': dict(kind='dig', pitch=2, delay=1, doc='delay-1 repeater + dust'),
     'D03': dict(kind='dig', pitch=2, delay=1, doc='repeater + strong block + dust under it (drop one level)'),
@@ -176,4 +177,27 @@ def dig_starts(w, src, profile):
         out.append(Move('D01r', cells, Node('d', q2, 15, d), 1, [(src, r), (r, q2)]))
     q = add(src, UP)
     out.append(Move('D01', {q: DUST}, Node('d', q, 15, None), 0, [(src, q)]))
+    return out
+
+
+def h03_moves(w, node, profile, goals, max_seg=8):
+    """H03 trunks from a hex pad: comparator -> n ARW segments -> comparator -> S pad. Only offered in a
+    direction where some goal lies at least one full trunk ahead (long straight runs)."""
+    from .h03 import trunk
+    if 'H03' not in profile or node.kind not in ('S', 'W'): return []
+    st = STYLE['hex']; p = node.pos; out = []
+    for d in HORIZ:
+        ahead = max(((g[0] - p[0]) * d[0] + (g[2] - p[2]) * d[2]) for g in goals)
+        n_max = min(max_seg, (ahead - 4) // 14)
+        for V in (left(d), right(d)):
+            for n in range(1, n_max + 1):
+                c1, a0 = add(p, d), add(p, d, 2)
+                try:
+                    cells, b_end = trunk(a0, d, V, n)
+                except ValueError:
+                    continue
+                c2 = add(b_end, d); q = add(c2, d)
+                cells[c1] = comparator(d); cells[c2] = comparator(d); cells[q] = st['pad']
+                _sup(w, cells, c1, st); _sup(w, cells, c2, st)
+                out.append(Move('H03', cells, Node('S', q, None, d), n + 2, [(p, c1), (c1, a0), (b_end, c2), (c2, q)]))
     return out

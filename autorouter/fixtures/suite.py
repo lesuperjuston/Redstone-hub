@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 from rsroute.blocks import DUST, E, N, S, W, add  # noqa: E402
 from rsroute.fixture import Fixture  # noqa: E402
-from rsroute.router import Net, Router  # noqa: E402
+from rsroute.router import DIG_PROFILE, HEX_PROFILE_H03, Net, Router  # noqa: E402
 
 OUT = os.path.join(HERE, 'out')
 FIX = {}
@@ -117,10 +117,30 @@ def c01_channel():
     return f
 
 
+@fixture
+def t03_long_h03():
+    """Long hex link, 90 blocks with a 6-block side offset, H03 enabled: trunks should carry the run
+    (H02 alone would need ~23 rt)."""
+    f = Fixture('t03_long_h03', (-3, 0, -6, 96, 4, 12))
+    f.profile = HEX_PROFILE_H03 + DIG_PROFILE
+    f.nets.append(Net('A', 'hex', f.hex_source('A', (0, 1, 0), E), [f.hex_sink('A', (90, 1, 6), E, 0)]))
+    return f
+
+
+@fixture
+def t04_h03_pair():
+    """Two parallel long hex links 6 apart, H03 enabled (trunks are 3 wide and drift 2 per segment)."""
+    f = Fixture('t04_h03_pair', (-3, 0, -6, 70, 4, 16))
+    f.profile = HEX_PROFILE_H03 + DIG_PROFILE
+    for i, z in enumerate((0, 8)):
+        f.nets.append(Net(f'P{i}', 'hex', f.hex_source(f'P{i}', (0, 1, z), E), [f.hex_sink(f'P{i}', (64, 1, z + 4), E, 0)]))
+    return f
+
+
 def build(name, save=True):
     f = FIX[name]()
     t = time.time()
-    r = Router(f.w, f.nets, log=lambda *a: print(*a, flush=True))
+    r = Router(f.w, f.nets, profile=getattr(f, 'profile', None), log=lambda *a: print(*a, flush=True))
     failed = r.run()
     secs = time.time() - t
     nets = {n.name: ([n.source], n.sinks) for n in f.nets if n.routed}

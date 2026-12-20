@@ -19,10 +19,11 @@ import itertools
 import time
 from collections import Counter, defaultdict
 
-from .macros import Node, dig_moves, dig_starts, hex_moves, terminal_moves
+from .macros import MACROS, Node, dig_moves, dig_starts, h03_moves, hex_moves, terminal_moves
 from .world import INERT, is_cell
 
 HEX_PROFILE = ('H01', 'H01c', 'H02a', 'H02b', 'H02c')
+HEX_PROFILE_H03 = HEX_PROFILE + ('H03',)
 DIG_PROFILE = ('D01', 'D01r', 'D03')
 
 
@@ -74,7 +75,7 @@ class Router:
         if node.kind == 'src':
             return dig_starts(self.w, node.pos, self.profile)
         t = terminal_moves(self.w, node, net.kind, goals)
-        if net.kind == 'hex': return hex_moves(self.w, node, self.profile) + t
+        if net.kind == 'hex': return hex_moves(self.w, node, self.profile) + h03_moves(self.w, node, self.profile, goals) + t
         return dig_moves(self.w, node, self.profile) + t
 
     def _key(self, node):
@@ -83,7 +84,9 @@ class Router:
 
     def _h(self, net, pos, goals):
         d = min(abs(pos[0] - g[0]) + abs(pos[1] - g[1]) + abs(pos[2] - g[2]) for g in goals)
-        if net.kind == 'hex': return self.W_DELAY * max(0, d - 2) / 4.0 + self.W_BLOCK * d
+        if net.kind == 'hex':
+            if 'H03' in self.profile: return self.W_DELAY * max(0, d - 2) / 14.0 + self.W_BLOCK * d
+            return self.W_DELAY * max(0, d - 2) / 4.0 + self.W_BLOCK * d
         return d * (2 * self.W_BLOCK + self.W_DELAY / 15.0)   # dust + support per step, a repeater every ~15
 
     def _search(self, net, tree, goals, pres=None):
@@ -140,7 +143,7 @@ class Router:
                     if not all(e in intended and e in w.last_true for e in mv.required): continue
                     nd = delay + mv.delay
                     if net.kind == 'dig' and mv.node.s is not None and mv.node.s < 1: continue
-                    ng = g + self.W_DELAY * mv.delay * net.criticality + self.W_BLOCK * len(mv.cells) \
+                    ng = g + self.W_DELAY * mv.delay * net.criticality + self.W_BLOCK * MACROS.get(mv.macro, {}).get('block_w', 1.0) * len(mv.cells) \
                         + self.HIST * sum(self.hist.get(p, 0) for p in mv.cells) + (pres or 0) * penalty
                     hit = hits & goals
                     if mv.node.kind == 'T' and not hit: continue

@@ -1361,6 +1361,107 @@
      "unknown_blocks": []
     }
    }
+  },
+  "t03_long_h03": {
+   "status": "PASS",
+   "predicted_rt": {
+    "A@108,1,8": 13
+   },
+   "engines": {
+    "mchprs-redstone": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 256,
+     "latency_rt": {
+      "A@108,1,8:fall": 13,
+      "A@108,1,8:rise": 13
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 256,
+     "latency_rt": {
+      "A@108,1,8:fall": 13,
+      "A@108,1,8:rise": 13
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler-optimized": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 256,
+     "latency_rt": {
+      "A@108,1,8:fall": 13,
+      "A@108,1,8:rise": 13
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    }
+   }
+  },
+  "t04_h03_pair": {
+   "status": "PASS",
+   "predicted_rt": {
+    "P0@82,1,6": 9,
+    "P1@82,1,14": 9
+   },
+   "engines": {
+    "mchprs-redstone": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 512,
+     "latency_rt": {
+      "P0@82,1,6:fall": 9,
+      "P0@82,1,6:rise": 9,
+      "P1@82,1,14:fall": 9,
+      "P1@82,1,14:rise": 9
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 512,
+     "latency_rt": {
+      "P0@82,1,6:fall": 9,
+      "P0@82,1,6:rise": 9,
+      "P1@82,1,14:fall": 9,
+      "P1@82,1,14:rise": 9
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    },
+    "mchprs-redpiler-optimized": {
+     "pass": true,
+     "errors": 0,
+     "first_errors": [],
+     "transitions": 512,
+     "latency_rt": {
+      "P0@82,1,6:fall": 9,
+      "P0@82,1,6:rise": 9,
+      "P1@82,1,14:fall": 9,
+      "P1@82,1,14:rise": 9
+     },
+     "latency_mismatch": {},
+     "pulse": {},
+     "unknown_blocks": []
+    }
+   }
   }
  }
 }
