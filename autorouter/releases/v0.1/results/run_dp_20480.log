@@ -1,0 +1,5 @@
+datapath OK 20480 cases worst settle after Q/N change 2 gt; op-select ->D 6 gt
+
+real	42m19.558s
+user	42m15.897s
+sys	0m6.691s
