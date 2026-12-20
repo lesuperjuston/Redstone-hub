@@ -27,7 +27,8 @@
    "sinks": 1,
    "arrival": [
     5
-   ]
+   ],
+   "variant": "A"
   }
  }
 }

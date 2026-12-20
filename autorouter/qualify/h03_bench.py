@@ -32,8 +32,9 @@ def right(U): return (-U[2], 0, U[0])
 def bench(name, nets):
     s = Schematic(); s.name, s.author = name, 'rsroute'
     probes, meta = {}, {}
-    for net, (a0, U, V, nseg) in nets.items():
-        B, cin, cout = with_adapters(a0, U, V, nseg)
+    for net, spec in nets.items():
+        a0, U, V, nseg = spec[:4]; var = spec[4] if len(spec) > 4 else 'A'
+        B, cin, cout = with_adapters(a0, U, V, nseg, var)
         wool = add(cin, (-U[0], 0, -U[2]))
         B[wool] = 'minecraft:white_wool'
         for p, st in B.items():
@@ -41,7 +42,9 @@ def bench(name, nets):
             s.set(*p, st)
         probes[f'src:{net}'] = wool
         probes[f'snk:{net}:0'] = cout
-        meta[net] = {'kind': 'hex', 'sinks': 1, 'arrival': [nseg]}
+        from rsroute.h03 import VARIANTS
+        meta[net] = {'kind': 'hex', 'sinks': 1, 'arrival': [VARIANTS[var][2] * nseg - (1 if var == 'C' else 0)],
+                     'variant': var}
     lo, hi = s.bounds()
     out = os.path.join(HERE, 'out', name + '.schem')
     s.save(out)
@@ -51,12 +54,12 @@ def bench(name, nets):
     print(out, len(s.blocks), 'blocks')
 
 
-def rot(side):
+def rot(side, var='A', nseg=2):
     # nets spaced 80 apart on a ring so trunks and the test levers behind each source stay clear
     nets = {}
     for k, U in enumerate(DIRS):
-        a0 = (80 * k, 1, 0)
-        nets[f'r{k}'] = (a0, U, side(U), 2)
+        a0 = (100 * k, 1, 0)
+        nets[f'r{k}'] = (a0, U, side(U), nseg, var)
     return nets
 
 
@@ -65,3 +68,15 @@ if __name__ == '__main__':
     bench('q_h03_rotR', rot(right))
     bench('q_h03_long', {'L': ((0, 1, 0), (1, 0, 0), (0, 0, 1), 5)})
     bench('q_h03_one', {'o': ((0, 1, 0), (1, 0, 0), (0, 0, 1), 1)})
+    import sys as _s
+    if 'C' in _s.argv[1:] or len(_s.argv) == 1:
+        bench('q_h03c_rotL', rot(left, 'C', 3))
+        bench('q_h03c_rotR', rot(right, 'C', 3))
+        bench('q_h03c_long', {'L': ((0, 1, 0), (1, 0, 0), (0, 0, 1), 5, 'C')})
+    if 'par' in _s.argv[1:] or len(_s.argv) == 1:
+        # clearance: two parallel trunks, g empty blocks between their outer lanes (sources staggered so
+        # the test levers fit). A drifts, so its pair runs the same drift side by side.
+        for var, n, gaps in (('A', 2, (2, 3)), ('C', 3, (0, 1))):
+            for g in gaps:
+                bench(f'q_h03{var.lower()}_par{g}', {'p': ((0, 1, 0), (1, 0, 0), (0, 0, 1), n, var),
+                                                      'q': ((0, 1, 3 + g), (1, 0, 0), (0, 0, 1), n, var)})

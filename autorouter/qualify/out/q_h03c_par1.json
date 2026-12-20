@@ -1,0 +1,52 @@
+{
+ "probes": {
+  "src:p": [
+   0,
+   1,
+   0
+  ],
+  "snk:p:0": [
+   49,
+   1,
+   2
+  ],
+  "src:q": [
+   0,
+   1,
+   4
+  ],
+  "snk:q:0": [
+   49,
+   1,
+   6
+  ]
+ },
+ "size": [
+  50,
+  2,
+  7
+ ],
+ "origin": [
+  -2,
+  0,
+  0
+ ],
+ "nets": {
+  "p": {
+   "kind": "hex",
+   "sinks": 1,
+   "arrival": [
+    5
+   ],
+   "variant": "C"
+  },
+  "q": {
+   "kind": "hex",
+   "sinks": 1,
+   "arrival": [
+    5
+   ],
+   "variant": "C"
+  }
+ }
+}

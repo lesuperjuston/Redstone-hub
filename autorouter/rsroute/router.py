@@ -23,7 +23,7 @@ from .macros import MACROS, Node, dig_moves, dig_starts, h03_moves, hex_moves, t
 from .world import INERT, is_cell
 
 HEX_PROFILE = ('H01', 'H01c', 'H02a', 'H02b', 'H02c')
-HEX_PROFILE_H03 = HEX_PROFILE + ('H03',)
+HEX_PROFILE_H03 = HEX_PROFILE + ('H03', 'H03C')
 DIG_PROFILE = ('D01', 'D01r', 'D03')
 
 
@@ -89,7 +89,7 @@ class Router:
     def _h(self, net, pos, goals):
         d = min(abs(pos[0] - g[0]) + abs(pos[1] - g[1]) + abs(pos[2] - g[2]) for g in goals)
         if net.kind == 'hex':
-            if 'H03' in self.profile: return self.W_DELAY * max(0, d - 2) / 14.0 + self.W_BLOCK * d
+            if 'H03' in self.profile or 'H03C' in self.profile: return self.W_DELAY * max(0, d - 2) / 14.0 + self.W_BLOCK * d
             return self.W_DELAY * max(0, d - 2) / 4.0 + self.W_BLOCK * d
         return d * (2 * self.W_BLOCK + self.W_DELAY / 15.0)   # dust + support per step, a repeater every ~15
 

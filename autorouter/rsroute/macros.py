@@ -40,6 +40,7 @@ MACROS = {
     'H02b': dict(kind='hex', pitch=2, delay=0, doc='dust on top of S pad, pad one level up'),
     'H02c': dict(kind='hex', pitch=2, delay=0, doc='dust beside S pad, its support pad one level down'),
     'H03': dict(kind='hex', pitch=14, delay=1, block_w=0.3, doc='analog repeater wire: comparator, n x 15-repeater segments, comparator, pad (n+2 rt, 14n+4 along, 2n sideways)'),
+    'H03C': dict(kind='hex', pitch=16, delay=2, block_w=0.3, doc='analog repeater wire, alternating segments joined by comparators: no drift, 2 rt per 16 blocks'),
     'D01': dict(kind='dig', pitch=1, delay=0, doc='dust step'),
     'D01r': dict(kind='dig', pitch=2, delay=1, doc='delay-1 repeater + dust'),
     'D03': dict(kind='dig', pitch=2, delay=1, doc='repeater + strong block + dust under it (drop one level)'),
@@ -182,23 +183,31 @@ def dig_starts(w, src, profile):
 
 
 def h03_moves(w, node, profile, goals, max_seg=8):
-    """H03 trunks from a hex pad: comparator -> n ARW segments -> comparator -> S pad. Only offered in a
-    direction where some goal lies at least one full trunk ahead (long straight runs)."""
-    from .h03 import trunk
-    if 'H03' not in profile or node.kind not in ('S', 'W'): return []
+    """H03 trunks from a hex pad: comparator -> n ARW segments -> comparator -> S pad. Variants:
+    H03 (A, drifts 2 sideways per segment, 1 rt per 14 blocks) and H03C (alternating segments with a
+    comparator junction, no net drift, 2 rt per 16 blocks). Only offered in a direction where some goal
+    lies at least one full trunk ahead (long straight runs)."""
+    from .h03 import VARIANTS, trunk
+    if node.kind not in ('S', 'W'): return []
+    vs = [(m, v) for m, v in (('H03', 'A'), ('H03C', 'C')) if m in profile]
+    if not vs: return []
     st = STYLE['hex']; p = node.pos; out = []
     for d in HORIZ:
         ahead = max(((g[0] - p[0]) * d[0] + (g[2] - p[2]) * d[2]) for g in goals)
-        n_max = min(max_seg, (ahead - 4) // 14)
-        for V in (left(d), right(d)):
-            for n in range(1, n_max + 1):
-                c1, a0 = add(p, d), add(p, d, 2)
-                try:
-                    cells, b_end = trunk(a0, d, V, n)
-                except ValueError:
-                    continue
-                c2 = add(b_end, d); q = add(c2, d)
-                cells[c1] = comparator(d); cells[c2] = comparator(d); cells[q] = st['pad']
-                _sup(w, cells, c1, st); _sup(w, cells, c2, st)
-                out.append(Move('H03', cells, Node('S', q, None, d), n + 2, [(p, c1), (c1, a0), (b_end, c2), (c2, q)]))
+        for macro, var in vs:
+            along, _, rt, _ = VARIANTS[var]
+            n_max = min(max_seg, (ahead - 4) // along)
+            for V in (left(d), right(d)):
+                for n in range(1, n_max + 1):
+                    if var == 'C' and n == 1 and 'H03' in profile and V == right(d): continue   # same as A n=1
+                    c1, a0 = add(p, d), add(p, d, 2)
+                    try:
+                        cells, b_end = trunk(a0, d, V, n, variant=var)
+                    except ValueError:
+                        continue
+                    c2 = add(b_end, d); q = add(c2, d)
+                    cells[c1] = comparator(d); cells[c2] = comparator(d); cells[q] = st['pad']
+                    _sup(w, cells, c1, st); _sup(w, cells, c2, st)
+                    delay = rt * n - (1 if var == 'C' else 0) + 2
+                    out.append(Move(macro, cells, Node('S', q, None, d), delay, [(p, c1), (c1, a0), (b_end, c2), (c2, q)]))
     return out

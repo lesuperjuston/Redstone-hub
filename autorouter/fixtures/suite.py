@@ -138,6 +138,27 @@ def t04_h03_pair():
 
 
 @fixture
+def t05_h03_corridor():
+    """Long hex link through a straight corridor 5 wide (walls both sides): A's sideways drift cannot fit,
+    so the router has to pick the alternating H03-C trunk (or slow H02)."""
+    f = Fixture('t05_h03_corridor', (-3, 0, -5, 80, 4, 5))
+    f.profile = HEX_PROFILE_H03 + DIG_PROFILE
+    f.wall(4, 0, -5, 72, 3, -3); f.wall(4, 0, 3, 72, 3, 5)
+    f.nets.append(Net('A', 'hex', f.hex_source('A', (0, 1, 0), E), [f.hex_sink('A', (76, 1, 0), E, 0)]))
+    return f
+
+
+@fixture
+def t06_h03_narrow():
+    """Same as t05 but the corridor is exactly 3 wide: only an in-line trunk (H03-C) or slow pieces fit."""
+    f = Fixture('t06_h03_narrow', (-3, 0, -4, 80, 4, 4))
+    f.profile = HEX_PROFILE_H03 + DIG_PROFILE
+    f.wall(4, 0, -4, 72, 3, -2); f.wall(4, 0, 2, 72, 3, 4)
+    f.nets.append(Net('A', 'hex', f.hex_source('A', (0, 1, 0), E), [f.hex_sink('A', (76, 1, 0), E, 0)]))
+    return f
+
+
+@fixture
 def a01_align_bus():
     """Timing alignment: 3 hex lanes with different lengths into one receiver column, plus a short
     digital strobe; all four must arrive together (the strobe's 2 rt pulse rule limits its repeaters)."""

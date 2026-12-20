@@ -1,0 +1,47 @@
+{
+ "fixture": "t06_h03_narrow",
+ "routed": 1,
+ "nets": 1,
+ "failed": [],
+ "lint": 0,
+ "lint_first": [],
+ "seconds": 14.39,
+ "stats": {
+  "iterations": 1,
+  "ripups": 0,
+  "searches": 1,
+  "expansions": 3012,
+  "seconds": 14.39,
+  "attempts": 1,
+  "order": [
+   "A"
+  ],
+  "first_pass_failed": []
+ },
+ "report": [
+  {
+   "net": "A",
+   "kind": "hex",
+   "routed": true,
+   "sinks": 1,
+   "blocks": 198,
+   "macros": {
+    "H02a": 4,
+    "H03": 2,
+    "H03C": 1
+   },
+   "max_rt": 11,
+   "min_rt": 11,
+   "skew_rt": 0,
+   "blockers": {}
+  }
+ ],
+ "manual_interventions": 0,
+ "align": null,
+ "size": [
+  80,
+  4,
+  9
+ ],
+ "blocks": 2052
+}

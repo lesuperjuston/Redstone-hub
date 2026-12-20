@@ -1,0 +1,46 @@
+{
+ "fixture": "t05_h03_corridor",
+ "routed": 1,
+ "nets": 1,
+ "failed": [],
+ "lint": 0,
+ "lint_first": [],
+ "seconds": 22.2,
+ "stats": {
+  "iterations": 1,
+  "ripups": 0,
+  "searches": 1,
+  "expansions": 3791,
+  "seconds": 22.2,
+  "attempts": 1,
+  "order": [
+   "A"
+  ],
+  "first_pass_failed": []
+ },
+ "report": [
+  {
+   "net": "A",
+   "kind": "hex",
+   "routed": true,
+   "sinks": 1,
+   "blocks": 196,
+   "macros": {
+    "H02a": 4,
+    "H03": 3
+   },
+   "max_rt": 10,
+   "min_rt": 10,
+   "skew_rt": 0,
+   "blockers": {}
+  }
+ ],
+ "manual_interventions": 0,
+ "align": null,
+ "size": [
+  80,
+  4,
+  11
+ ],
+ "blocks": 2048
+}
