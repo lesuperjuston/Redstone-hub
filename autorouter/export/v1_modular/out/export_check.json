@@ -1,0 +1,107 @@
+{
+ "cells": {
+  "hL.": {
+   "blocks": 64,
+   "mismatch": 0,
+   "examples": []
+  },
+  "hH.": {
+   "blocks": 64,
+   "mismatch": 0,
+   "examples": []
+  },
+  "a.": {
+   "blocks": 45,
+   "mismatch": 0,
+   "examples": []
+  },
+  "s.": {
+   "blocks": 36,
+   "mismatch": 0,
+   "examples": []
+  },
+  "d.": {
+   "blocks": 60,
+   "mismatch": 0,
+   "examples": []
+  },
+  "g.": {
+   "blocks": 67,
+   "mismatch": 0,
+   "examples": []
+  },
+  "f.": {
+   "blocks": 223,
+   "mismatch": 0,
+   "examples": []
+  },
+  "c.": {
+   "blocks": 31,
+   "mismatch": 0,
+   "examples": []
+  },
+  "k.": {
+   "blocks": 39,
+   "mismatch": 0,
+   "examples": []
+  },
+  "ctl.": {
+   "blocks": 592,
+   "mismatch": 0,
+   "examples": []
+  },
+  "st.": {
+   "blocks": 263,
+   "mismatch": 0,
+   "examples": []
+  },
+  "n.": {
+   "blocks": 12,
+   "mismatch": 0,
+   "examples": []
+  }
+ },
+ "instance_overlap": [
+  [
+   "ctl.",
+   "st.",
+   [
+    35,
+    1,
+    -25
+   ],
+   "minecraft:gray_concrete"
+  ]
+ ],
+ "cell_blocks": 1495,
+ "v1_blocks": 7498,
+ "interconnect_blocks": 6003,
+ "assembly_box": [
+  -57,
+  -1,
+  -44,
+  120,
+  3,
+  69
+ ],
+ "netlist_unrouted": [],
+ "netlist_name_hidden": [
+  [
+   "g.sub",
+   "hH.s"
+  ],
+  [
+   "H",
+   "g.Ha"
+  ],
+  [
+   "H",
+   "g.Hc"
+  ],
+  [
+   "n",
+   "c.n2"
+  ]
+ ],
+ "scratch": "/tmp/v1frozen_pwid74xh"
+}

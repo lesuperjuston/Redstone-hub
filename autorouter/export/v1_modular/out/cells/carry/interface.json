@@ -1,0 +1,163 @@
+{
+ "cell": "carry",
+ "title": "Carry/borrow flags cA, NcA, bS, NB",
+ "size": [
+  9,
+  3,
+  8
+ ],
+ "ports": [
+  {
+   "name": "L1",
+   "dir": "in",
+   "type": "hex",
+   "pos": [
+    1,
+    1,
+    0
+   ],
+   "open_faces": [
+    "n",
+    "e",
+    "w"
+   ],
+   "role": "empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it"
+  },
+  {
+   "name": "L2",
+   "dir": "in",
+   "type": "hex",
+   "pos": [
+    6,
+    1,
+    2
+   ],
+   "open_faces": [
+    "n",
+    "s",
+    "w"
+   ],
+   "role": "empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it"
+  },
+  {
+   "name": "n1",
+   "dir": "in",
+   "type": "hex",
+   "pos": [
+    2,
+    1,
+    0
+   ],
+   "open_faces": [
+    "n",
+    "e",
+    "w"
+   ],
+   "role": "empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it"
+  },
+  {
+   "name": "n2",
+   "dir": "in",
+   "type": "hex",
+   "pos": [
+    8,
+    1,
+    0
+   ],
+   "open_faces": [
+    "n",
+    "e",
+    "w"
+   ],
+   "role": "empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it"
+  },
+  {
+   "name": "cA",
+   "dir": "out",
+   "type": "digital",
+   "pos": [
+    2,
+    1,
+    4
+   ],
+   "role": "strongly powered output block"
+  },
+  {
+   "name": "NcA",
+   "dir": "out",
+   "type": "digital",
+   "pos": [
+    2,
+    1,
+    7
+   ],
+   "role": "strongly powered output block"
+  },
+  {
+   "name": "bS",
+   "dir": "out",
+   "type": "digital",
+   "pos": [
+    8,
+    1,
+    4
+   ],
+   "role": "strongly powered output block"
+  },
+  {
+   "name": "NB",
+   "dir": "out",
+   "type": "digital",
+   "pos": [
+    8,
+    1,
+    7
+   ],
+   "role": "strongly powered output block"
+  }
+ ],
+ "probes": {
+  "cA": [
+   2,
+   1,
+   4
+  ],
+  "NcA": [
+   2,
+   1,
+   7
+  ],
+  "bS": [
+   8,
+   1,
+   4
+  ],
+  "NB": [
+   8,
+   1,
+   7
+  ]
+ },
+ "special_states": {},
+ "instances": [
+  {
+   "tag": "c.",
+   "v1_origin": [
+    94,
+    0,
+    31
+   ],
+   "title": "Carry/borrow flags cA, NcA, bS, NB"
+  }
+ ],
+ "timing": {
+  "worst_input_to_output_rt": {
+   "cA": 4.0,
+   "NcA": 6.0,
+   "bS": 3.0,
+   "NB": 5.0
+  },
+  "method": "sim, 400 random simultaneous input changes on the bench schematic"
+ },
+ "blocks": 31
+}

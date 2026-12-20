@@ -1,0 +1,1021 @@
+{
+ "source": "frozen V1 hex counter, commit b2e9015 (asm/dp.py LAYOUT=1 + asm/final.py)",
+ "coords": "absolute V1 world coordinates (x, y, z); y=1 is the cell layer",
+ "instances": {
+  "hL.": {
+   "cell": "hub",
+   "v1_origin": [
+    3,
+    0,
+    2
+   ],
+   "title": "Low-digit hub (clamp, op gates, max merge, hex latch)"
+  },
+  "hH.": {
+   "cell": "hub",
+   "v1_origin": [
+    63,
+    0,
+    2
+   ],
+   "title": "High-digit hub (same cell as hL)"
+  },
+  "a.": {
+   "cell": "addl",
+   "v1_origin": [
+    -33,
+    0,
+    31
+   ],
+   "title": "Low ADD candidate + carry"
+  },
+  "s.": {
+   "cell": "subl",
+   "v1_origin": [
+    -5,
+    0,
+    30
+   ],
+   "title": "Low SUB candidate + borrow"
+  },
+  "d.": {
+   "cell": "dbll",
+   "v1_origin": [
+    32,
+    0,
+    31
+   ],
+   "title": "Low DOUBLE candidate + cD"
+  },
+  "g.": {
+   "cell": "highc",
+   "v1_origin": [
+    60,
+    0,
+    33
+   ],
+   "title": "High-digit ADD/SUB/DOUBLE candidates"
+  },
+  "f.": {
+   "cell": "halfc",
+   "v1_origin": [
+    -7,
+    0,
+    63
+   ],
+   "title": "HALF candidates (both digits)"
+  },
+  "c.": {
+   "cell": "carry",
+   "v1_origin": [
+    94,
+    0,
+    31
+   ],
+   "title": "Carry/borrow flags cA, NcA, bS, NB"
+  },
+  "k.": {
+   "cell": "flags2",
+   "v1_origin": [
+    113,
+    0,
+    31
+   ],
+   "title": "Static clamp flags FA, FD, ZC"
+  },
+  "ctl.": {
+   "cell": "ctrl",
+   "v1_origin": [
+    24,
+    0,
+    -44
+   ],
+   "title": "Controller: edge detect, op latches, reject, write pulse, BUSY"
+  },
+  "st.": {
+   "cell": "settle",
+   "v1_origin": [
+    35,
+    0,
+    -27
+   ],
+   "title": "Settle hold (BUSY extender)"
+  },
+  "n.": {
+   "cell": "nroot",
+   "v1_origin": [
+    -57,
+    0,
+    46
+   ],
+   "title": "N input stage (hex wire in, y1 + y3 roots)"
+  }
+ },
+ "nets": [
+  {
+   "net": "a.out",
+   "type": "hex",
+   "driver": "a.out",
+   "loads": [
+    "hL.a"
+   ],
+   "critical": "press->D (candidate->hub)",
+   "driver_pos": [
+    [
+     -28,
+     1,
+     36
+    ]
+   ],
+   "load_pos": [
+    [
+     3,
+     1,
+     6
+    ]
+   ]
+  },
+  {
+   "net": "s.out",
+   "type": "hex",
+   "driver": "s.out",
+   "loads": [
+    "hL.s"
+   ],
+   "critical": "press->D (candidate->hub)",
+   "driver_pos": [
+    [
+     0,
+     1,
+     36
+    ]
+   ],
+   "load_pos": [
+    [
+     13,
+     1,
+     6
+    ]
+   ]
+  },
+  {
+   "net": "d.out",
+   "type": "hex",
+   "driver": "d.out",
+   "loads": [
+    "hL.d"
+   ],
+   "critical": "press->D (candidate->hub)",
+   "driver_pos": [
+    [
+     40,
+     1,
+     36
+    ]
+   ],
+   "load_pos": [
+    [
+     7,
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "net": "f.outL",
+   "type": "hex",
+   "driver": "f.outL",
+   "loads": [
+    "hL.h"
+   ],
+   "critical": "press->D (candidate->hub)",
+   "driver_pos": [
+    [
+     9,
+     1,
+     68
+    ]
+   ],
+   "load_pos": [
+    [
+     4,
+     1,
+     8
+    ]
+   ]
+  },
+  {
+   "net": "g.add",
+   "type": "hex",
+   "driver": "g.add",
+   "loads": [
+    "hH.a"
+   ],
+   "critical": "press->D (candidate->hub)",
+   "driver_pos": [
+    [
+     62,
+     1,
+     36
+    ]
+   ],
+   "load_pos": [
+    [
+     63,
+     1,
+     6
+    ]
+   ]
+  },
+  {
+   "net": "g.sub",
+   "type": "hex",
+   "driver": "g.sub",
+   "loads": [
+    "hH.s"
+   ],
+   "critical": "press->D (candidate->hub)",
+   "driver_pos": [
+    [
+     72,
+     1,
+     36
+    ]
+   ],
+   "load_pos": [
+    [
+     73,
+     1,
+     6
+    ]
+   ]
+  },
+  {
+   "net": "g.dbl",
+   "type": "hex",
+   "driver": "g.dbl",
+   "loads": [
+    "hH.d"
+   ],
+   "critical": "press->D (candidate->hub)",
+   "driver_pos": [
+    [
+     81,
+     1,
+     36
+    ]
+   ],
+   "load_pos": [
+    [
+     67,
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "net": "f.outH",
+   "type": "hex",
+   "driver": "f.outH",
+   "loads": [
+    "hH.h"
+   ],
+   "critical": "press->D (candidate->hub)",
+   "driver_pos": [
+    [
+     19,
+     1,
+     68
+    ]
+   ],
+   "load_pos": [
+    [
+     64,
+     1,
+     8
+    ]
+   ]
+  },
+  {
+   "net": "H",
+   "type": "hex",
+   "driver": "hH.Q",
+   "loads": [
+    "f.H1",
+    "f.H2",
+    "g.Ha",
+    "g.Hb",
+    "g.Hc",
+    "g.Hd",
+    "g.He",
+    "g.Hf",
+    "g.Hg",
+    "g.Hh",
+    "k.H1",
+    "k.H2",
+    "k.H3"
+   ],
+   "critical": "feedback Q->candidates (settle path)",
+   "driver_pos": [
+    [
+     68,
+     1,
+     13
+    ]
+   ],
+   "load_pos": [
+    [
+     36,
+     1,
+     65
+    ],
+    [
+     18,
+     1,
+     63
+    ],
+    [
+     60,
+     1,
+     36
+    ],
+    [
+     65,
+     1,
+     39
+    ],
+    [
+     70,
+     1,
+     36
+    ],
+    [
+     72,
+     1,
+     41
+    ],
+    [
+     78,
+     1,
+     34
+    ],
+    [
+     78,
+     1,
+     35
+    ],
+    [
+     84,
+     1,
+     40
+    ],
+    [
+     84,
+     1,
+     39
+    ],
+    [
+     113,
+     1,
+     33
+    ],
+    [
+     113,
+     1,
+     37
+    ],
+    [
+     116,
+     1,
+     40
+    ]
+   ]
+  },
+  {
+   "net": "L",
+   "type": "hex",
+   "driver": "hL.Q",
+   "loads": [
+    "a.L1",
+    "a.L2",
+    "a.L3",
+    "c.L1",
+    "c.L2",
+    "d.L1",
+    "d.L2",
+    "d.L3",
+    "d.L4",
+    "f.L1",
+    "s.L1",
+    "s.L2",
+    "s.L3"
+   ],
+   "critical": "feedback Q->candidates (settle path)",
+   "driver_pos": [
+    [
+     8,
+     1,
+     13
+    ]
+   ],
+   "load_pos": [
+    [
+     -31,
+     1,
+     31
+    ],
+    [
+     -31,
+     1,
+     35
+    ],
+    [
+     -24,
+     1,
+     32
+    ],
+    [
+     95,
+     1,
+     31
+    ],
+    [
+     100,
+     1,
+     33
+    ],
+    [
+     33,
+     1,
+     31
+    ],
+    [
+     35,
+     1,
+     31
+    ],
+    [
+     33,
+     1,
+     38
+    ],
+    [
+     33,
+     1,
+     37
+    ],
+    [
+     -7,
+     1,
+     65
+    ],
+    [
+     -1,
+     1,
+     31
+    ],
+    [
+     3,
+     1,
+     31
+    ],
+    [
+     -2,
+     1,
+     34
+    ]
+   ]
+  },
+  {
+   "net": "n",
+   "type": "hex",
+   "driver": "n.n1|n.n3",
+   "loads": [
+    "a.n1",
+    "a.n2",
+    "a.n3",
+    "c.n1",
+    "c.n2",
+    "s.n1",
+    "s.n2",
+    "s.n3"
+   ],
+   "critical": "N input (setup)",
+   "driver_pos": [
+    [
+     -55,
+     1,
+     46
+    ],
+    [
+     -51,
+     3,
+     46
+    ]
+   ],
+   "load_pos": [
+    [
+     -29,
+     1,
+     31
+    ],
+    [
+     -33,
+     1,
+     34
+    ],
+    [
+     -25,
+     1,
+     33
+    ],
+    [
+     96,
+     1,
+     31
+    ],
+    [
+     102,
+     1,
+     31
+    ],
+    [
+     -5,
+     1,
+     33
+    ],
+    [
+     1,
+     1,
+     30
+    ],
+    [
+     -1,
+     1,
+     36
+    ]
+   ]
+  },
+  {
+   "net": "FA",
+   "type": "digital",
+   "driver": "k.FA",
+   "loads": [
+    "hH.FA",
+    "hL.FA"
+   ],
+   "critical": "static (ready before press)",
+   "driver_pos": [
+    [
+     120,
+     1,
+     33
+    ]
+   ],
+   "load_pos": [
+    [
+     63,
+     1,
+     4
+    ],
+    [
+     3,
+     1,
+     4
+    ]
+   ]
+  },
+  {
+   "net": "FD",
+   "type": "digital",
+   "driver": "k.FD",
+   "loads": [
+    "hH.FD",
+    "hL.FD"
+   ],
+   "critical": "static (ready before press)",
+   "driver_pos": [
+    [
+     118,
+     1,
+     37
+    ]
+   ],
+   "load_pos": [
+    [
+     69,
+     1,
+     2
+    ],
+    [
+     9,
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "net": "NB",
+   "type": "digital",
+   "driver": "c.NB",
+   "loads": [
+    "g.NB"
+   ],
+   "critical": "feedback flags",
+   "driver_pos": [
+    [
+     102,
+     1,
+     38
+    ]
+   ],
+   "load_pos": [
+    [
+     70,
+     1,
+     37
+    ]
+   ]
+  },
+  {
+   "net": "NcA",
+   "type": "digital",
+   "driver": "c.NcA",
+   "loads": [
+    "g.NcA",
+    "k.ncA"
+   ],
+   "critical": "feedback flags",
+   "driver_pos": [
+    [
+     96,
+     1,
+     38
+    ]
+   ],
+   "load_pos": [
+    [
+     60,
+     1,
+     37
+    ],
+    [
+     117,
+     1,
+     35
+    ]
+   ]
+  },
+  {
+   "net": "NcD",
+   "type": "digital",
+   "driver": "d.NcD",
+   "loads": [
+    "g.NcD"
+   ],
+   "critical": "feedback flags",
+   "driver_pos": [
+    [
+     36,
+     1,
+     43
+    ]
+   ],
+   "load_pos": [
+    [
+     82,
+     1,
+     34
+    ]
+   ]
+  },
+  {
+   "net": "ZC",
+   "type": "digital",
+   "driver": "k.ZC",
+   "loads": [
+    "hH.ZC",
+    "hL.ZC"
+   ],
+   "critical": "static (ready before press)",
+   "driver_pos": [
+    [
+     119,
+     1,
+     43
+    ]
+   ],
+   "load_pos": [
+    [
+     72,
+     1,
+     4
+    ],
+    [
+     12,
+     1,
+     4
+    ]
+   ]
+  },
+  {
+   "net": "bS",
+   "type": "digital",
+   "driver": "c.bS",
+   "loads": [
+    "g.bS",
+    "k.bS"
+   ],
+   "critical": "feedback flags",
+   "driver_pos": [
+    [
+     102,
+     1,
+     35
+    ]
+   ],
+   "load_pos": [
+    [
+     71,
+     1,
+     34
+    ],
+    [
+     114,
+     1,
+     43
+    ]
+   ]
+  },
+  {
+   "net": "cA",
+   "type": "digital",
+   "driver": "c.cA",
+   "loads": [
+    "g.cA"
+   ],
+   "critical": "feedback flags",
+   "driver_pos": [
+    [
+     96,
+     1,
+     35
+    ]
+   ],
+   "load_pos": [
+    [
+     61,
+     1,
+     34
+    ]
+   ]
+  },
+  {
+   "net": "cD",
+   "type": "digital",
+   "driver": "d.cD",
+   "loads": [
+    "d.cDin",
+    "g.cD"
+   ],
+   "critical": "feedback flags",
+   "driver_pos": [
+    [
+     35,
+     1,
+     40
+    ]
+   ],
+   "load_pos": [
+    [
+     34,
+     1,
+     35
+    ],
+    [
+     80,
+     1,
+     38
+    ]
+   ]
+  },
+  {
+   "net": "nadd",
+   "type": "digital",
+   "driver": "ctl.nadd",
+   "loads": [
+    "hH.nadd",
+    "hL.nadd"
+   ],
+   "critical": "press->gate open",
+   "driver_pos": [
+    [
+     26,
+     1,
+     -29
+    ]
+   ],
+   "load_pos": [
+    [
+     66,
+     1,
+     4
+    ],
+    [
+     6,
+     1,
+     4
+    ]
+   ]
+  },
+  {
+   "net": "ndbl",
+   "type": "digital",
+   "driver": "ctl.ndbl",
+   "loads": [
+    "hH.ndbl",
+    "hL.ndbl"
+   ],
+   "critical": "press->gate open",
+   "driver_pos": [
+    [
+     42,
+     1,
+     -29
+    ]
+   ],
+   "load_pos": [
+    [
+     69,
+     1,
+     5
+    ],
+    [
+     9,
+     1,
+     5
+    ]
+   ]
+  },
+  {
+   "net": "nhalf",
+   "type": "digital",
+   "driver": "ctl.nhalf",
+   "loads": [
+    "hH.nhalf",
+    "hL.nhalf"
+   ],
+   "critical": "press->gate open",
+   "driver_pos": [
+    [
+     46,
+     1,
+     -29
+    ]
+   ],
+   "load_pos": [
+    [
+     65,
+     1,
+     10
+    ],
+    [
+     5,
+     1,
+     10
+    ]
+   ]
+  },
+  {
+   "net": "nsub",
+   "type": "digital",
+   "driver": "ctl.nsub",
+   "loads": [
+    "hH.nsub",
+    "hL.nsub"
+   ],
+   "critical": "press->gate open",
+   "driver_pos": [
+    [
+     30,
+     1,
+     -29
+    ]
+   ],
+   "load_pos": [
+    [
+     68,
+     1,
+     8
+    ],
+    [
+     8,
+     1,
+     8
+    ]
+   ]
+  },
+  {
+   "net": "nw",
+   "type": "digital",
+   "driver": "ctl.nw",
+   "loads": [
+    "hH.nw",
+    "hL.nw"
+   ],
+   "critical": "write pulse, 2 rt active low; V1 adds 13 rt retiming",
+   "driver_pos": [
+    [
+     35,
+     1,
+     -25
+    ]
+   ],
+   "load_pos": [
+    [
+     71,
+     1,
+     9
+    ],
+    [
+     11,
+     1,
+     9
+    ]
+   ]
+  },
+  {
+   "net": "settle",
+   "type": "digital",
+   "driver": "st.OUT",
+   "loads": [
+    "ctl.blk_in"
+   ],
+   "critical": "BUSY hold",
+   "driver_pos": [
+    [
+     39,
+     1,
+     -25
+    ]
+   ],
+   "load_pos": [
+    [
+     34,
+     1,
+     -42
+    ]
+   ]
+  },
+  {
+   "net": "rx",
+   "type": "digital",
+   "driver": "ctl.rx",
+   "loads": [
+    "ctl.rx_in4",
+    "ctl.rx_in8"
+   ],
+   "critical": "RESET priority",
+   "driver_pos": [
+    [
+     48,
+     1,
+     -27
+    ]
+   ],
+   "load_pos": [
+    [
+     28,
+     1,
+     -29
+    ],
+    [
+     32,
+     1,
+     -29
+    ]
+   ]
+  }
+ ],
+ "check": {
+  "loads_with_no_v1_interconnect": [],
+  "loads_wired_but_net_name_overwritten_in_router_record": [
+   [
+    "g.sub",
+    "hH.s"
+   ],
+   [
+    "H",
+    "g.Ha"
+   ],
+   [
+    "H",
+    "g.Hc"
+   ],
+   [
+    "n",
+    "c.n2"
+   ]
+  ]
+ }
+}

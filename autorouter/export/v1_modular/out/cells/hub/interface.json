@@ -1,0 +1,254 @@
+{
+ "cell": "hub",
+ "title": "Low-digit hub (clamp, op gates, max merge, hex latch)",
+ "size": [
+  11,
+  3,
+  12
+ ],
+ "ports": [
+  {
+   "name": "a",
+   "dir": "in",
+   "type": "hex",
+   "pos": [
+    0,
+    1,
+    4
+   ],
+   "open_faces": [
+    "s",
+    "w"
+   ],
+   "role": "empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it"
+  },
+  {
+   "name": "d",
+   "dir": "in",
+   "type": "hex",
+   "pos": [
+    4,
+    1,
+    0
+   ],
+   "open_faces": [
+    "n",
+    "w"
+   ],
+   "role": "empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it"
+  },
+  {
+   "name": "h",
+   "dir": "in",
+   "type": "hex",
+   "pos": [
+    1,
+    1,
+    6
+   ],
+   "open_faces": [
+    "n",
+    "s",
+    "w"
+   ],
+   "role": "empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it"
+  },
+  {
+   "name": "s",
+   "dir": "in",
+   "type": "hex",
+   "pos": [
+    10,
+    1,
+    4
+   ],
+   "open_faces": [
+    "n",
+    "s",
+    "e"
+   ],
+   "role": "empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it"
+  },
+  {
+   "name": "FA",
+   "dir": "in",
+   "type": "digital",
+   "pos": [
+    0,
+    1,
+    2
+   ],
+   "open_faces": [
+    "n",
+    "e",
+    "w"
+   ],
+   "role": "empty spot behind an input repeater (or under a weak-power block): dust/powered block here = on"
+  },
+  {
+   "name": "FD",
+   "dir": "in",
+   "type": "digital",
+   "pos": [
+    6,
+    1,
+    0
+   ],
+   "open_faces": [
+    "n",
+    "s",
+    "e"
+   ],
+   "role": "empty spot behind an input repeater (or under a weak-power block): dust/powered block here = on"
+  },
+  {
+   "name": "ZC",
+   "dir": "in",
+   "type": "digital",
+   "pos": [
+    9,
+    1,
+    2
+   ],
+   "open_faces": [
+    "n",
+    "e",
+    "w"
+   ],
+   "role": "empty spot behind an input repeater (or under a weak-power block): dust/powered block here = on"
+  },
+  {
+   "name": "nadd",
+   "dir": "in",
+   "type": "digital",
+   "pos": [
+    3,
+    1,
+    2
+   ],
+   "open_faces": [
+    "n",
+    "w"
+   ],
+   "role": "empty spot behind an input repeater (or under a weak-power block): dust/powered block here = on"
+  },
+  {
+   "name": "ndbl",
+   "dir": "in",
+   "type": "digital",
+   "pos": [
+    6,
+    1,
+    3
+   ],
+   "open_faces": [
+    "n",
+    "e"
+   ],
+   "role": "empty spot behind an input repeater (or under a weak-power block): dust/powered block here = on"
+  },
+  {
+   "name": "nhalf",
+   "dir": "in",
+   "type": "digital",
+   "pos": [
+    2,
+    1,
+    8
+   ],
+   "open_faces": [
+    "s",
+    "w"
+   ],
+   "role": "empty spot behind an input repeater (or under a weak-power block): dust/powered block here = on"
+  },
+  {
+   "name": "nsub",
+   "dir": "in",
+   "type": "digital",
+   "pos": [
+    5,
+    1,
+    6
+   ],
+   "open_faces": [
+    "e"
+   ],
+   "role": "empty spot behind an input repeater (or under a weak-power block): dust/powered block here = on"
+  },
+  {
+   "name": "nw",
+   "dir": "in",
+   "type": "digital",
+   "pos": [
+    8,
+    1,
+    7
+   ],
+   "open_faces": [
+    "n",
+    "s",
+    "e"
+   ],
+   "role": "empty spot behind an input repeater (or under a weak-power block): dust/powered block here = on"
+  },
+  {
+   "name": "Q",
+   "dir": "out",
+   "type": "hex",
+   "pos": [
+    5,
+    1,
+    11
+   ],
+   "role": "strongly powered output block"
+  }
+ ],
+ "probes": {
+  "db": [
+   4,
+   1,
+   6
+  ],
+  "q": [
+   5,
+   1,
+   9
+  ],
+  "Q": [
+   5,
+   1,
+   11
+  ]
+ },
+ "special_states": {
+  "3, 1, 8": "minecraft:barrel[facing=up,open=false]"
+ },
+ "instances": [
+  {
+   "tag": "hL.",
+   "v1_origin": [
+    3,
+    0,
+    2
+   ],
+   "title": "Low-digit hub (clamp, op gates, max merge, hex latch)"
+  },
+  {
+   "tag": "hH.",
+   "v1_origin": [
+    63,
+    0,
+    2
+   ],
+   "title": "High-digit hub (same cell as hL)"
+  }
+ ],
+ "timing": {
+  "gate_open_to_db_rt": 3,
+  "write": "nw low for 2 rt; D must hold >= 1 rt after nw rises",
+  "latch_to_Q_rt": "about 2",
+  "source": "run_hub.mjs (gate->db worst 6 gt) + V1 report"
+ },
+ "blocks": 64
+}

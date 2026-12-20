@@ -1,0 +1,179 @@
+{
+ "cell": "dbll",
+ "title": "Low DOUBLE candidate + cD",
+ "size": [
+  9,
+  3,
+  13
+ ],
+ "ports": [
+  {
+   "name": "L1",
+   "dir": "in",
+   "type": "hex",
+   "pos": [
+    1,
+    1,
+    0
+   ],
+   "open_faces": [
+    "n",
+    "e",
+    "w"
+   ],
+   "role": "empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it"
+  },
+  {
+   "name": "L2",
+   "dir": "in",
+   "type": "hex",
+   "pos": [
+    3,
+    1,
+    0
+   ],
+   "open_faces": [
+    "n",
+    "e",
+    "w"
+   ],
+   "role": "empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it"
+  },
+  {
+   "name": "L3",
+   "dir": "in",
+   "type": "hex",
+   "pos": [
+    1,
+    1,
+    7
+   ],
+   "open_faces": [
+    "n",
+    "s",
+    "w"
+   ],
+   "role": "empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it"
+  },
+  {
+   "name": "L4",
+   "dir": "in",
+   "type": "hex",
+   "pos": [
+    1,
+    1,
+    6
+   ],
+   "open_faces": [
+    "n",
+    "s",
+    "w"
+   ],
+   "role": "empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it"
+  },
+  {
+   "name": "cDin",
+   "dir": "in",
+   "type": "digital",
+   "pos": [
+    2,
+    1,
+    4
+   ],
+   "open_faces": [
+    "n",
+    "s",
+    "w"
+   ],
+   "role": "empty spot behind an input repeater (or under a weak-power block): dust/powered block here = on"
+  },
+  {
+   "name": "ndbl",
+   "dir": "in",
+   "type": "digital",
+   "pos": [
+    7,
+    1,
+    3
+   ],
+   "open_faces": [
+    "n",
+    "e",
+    "w"
+   ],
+   "role": "empty spot behind an input repeater (or under a weak-power block): dust/powered block here = on",
+   "v1": "unused in V1 (gate held open, gating happens in the hubs)"
+  },
+  {
+   "name": "out",
+   "dir": "out",
+   "type": "hex",
+   "pos": [
+    8,
+    1,
+    5
+   ],
+   "role": "strongly powered output block"
+  },
+  {
+   "name": "cD",
+   "dir": "out",
+   "type": "digital",
+   "pos": [
+    3,
+    1,
+    9
+   ],
+   "role": "strongly powered output block"
+  },
+  {
+   "name": "NcD",
+   "dir": "out",
+   "type": "digital",
+   "pos": [
+    4,
+    1,
+    12
+   ],
+   "role": "strongly powered output block"
+  }
+ ],
+ "probes": {
+  "out": [
+   8,
+   1,
+   5
+  ],
+  "NcD": [
+   4,
+   1,
+   12
+  ],
+  "cD": [
+   3,
+   1,
+   9
+  ]
+ },
+ "special_states": {
+  "5, 1, 9": "minecraft:barrel[facing=up,open=false]"
+ },
+ "instances": [
+  {
+   "tag": "d.",
+   "v1_origin": [
+    32,
+    0,
+    31
+   ],
+   "title": "Low DOUBLE candidate + cD"
+  }
+ ],
+ "timing": {
+  "worst_input_to_output_rt": {
+   "out": 7.0
+  },
+  "method": "sim, 400 random simultaneous input changes on the bench schematic"
+ },
+ "blocks": 60
+}

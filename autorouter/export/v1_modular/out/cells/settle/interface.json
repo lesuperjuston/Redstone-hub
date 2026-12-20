@@ -1,0 +1,80 @@
+{
+ "cell": "settle",
+ "title": "Settle hold (BUSY extender)",
+ "size": [
+  25,
+  2,
+  13
+ ],
+ "ports": [
+  {
+   "name": "S",
+   "dir": "in",
+   "type": "digital",
+   "pos": [
+    0,
+    1,
+    2
+   ],
+   "role": "the controller nw source block itself (shared block: settle sits on the controller)"
+  },
+  {
+   "name": "OUT",
+   "dir": "out",
+   "type": "digital",
+   "pos": [
+    4,
+    1,
+    2
+   ],
+   "role": "OUTB: high while holding (routed to the controller BLK row in V1)"
+  }
+ ],
+ "probes": {
+  "S": [
+   0,
+   1,
+   2
+  ],
+  "wp": [
+   1,
+   1,
+   2
+  ],
+  "TB": [
+   16,
+   1,
+   5
+  ],
+  "TA": [
+   16,
+   1,
+   2
+  ],
+  "OUT": [
+   4,
+   1,
+   2
+  ]
+ },
+ "special_states": {
+  "16, 1, 5": "minecraft:redstone_wall_torch[facing=south,lit=true]",
+  "16, 1, 2": "minecraft:redstone_wall_torch[facing=west,lit=false]"
+ },
+ "instances": [
+  {
+   "tag": "st.",
+   "v1_origin": [
+    35,
+    0,
+    -27
+   ],
+   "title": "Settle hold (BUSY extender)"
+  }
+ ],
+ "timing": {
+  "hold_rt": "4 x SETTLE_N (V1: SETTLE_N=62, BLK held 25-262 rt after press)",
+  "source": "V1 benchmark; bench schematic uses the bench defaults (OUT 11-241 rt)"
+ },
+ "blocks": 263
+}

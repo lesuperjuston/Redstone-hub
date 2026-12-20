@@ -1,0 +1,403 @@
+{
+ "cell": "ctrl",
+ "title": "Controller: edge detect, op latches, reject, write pulse, BUSY",
+ "size": [
+  28,
+  5,
+  21
+ ],
+ "ports": [
+  {
+   "name": "nadd",
+   "dir": "out",
+   "type": "digital",
+   "pos": [
+    2,
+    1,
+    15
+   ],
+   "role": "15 = gate closed / write idle (active low)"
+  },
+  {
+   "name": "nsub",
+   "dir": "out",
+   "type": "digital",
+   "pos": [
+    6,
+    1,
+    15
+   ],
+   "role": "15 = gate closed / write idle (active low)"
+  },
+  {
+   "name": "ndbl",
+   "dir": "out",
+   "type": "digital",
+   "pos": [
+    18,
+    1,
+    15
+   ],
+   "role": "15 = gate closed / write idle (active low)"
+  },
+  {
+   "name": "nhalf",
+   "dir": "out",
+   "type": "digital",
+   "pos": [
+    22,
+    1,
+    15
+   ],
+   "role": "15 = gate closed / write idle (active low)"
+  },
+  {
+   "name": "nw",
+   "dir": "out",
+   "type": "digital",
+   "pos": [
+    11,
+    1,
+    19
+   ],
+   "role": "15 = gate closed / write idle (active low)"
+  },
+  {
+   "name": "in_add",
+   "dir": "in",
+   "type": "user",
+   "pos": [
+    1,
+    1,
+    3
+   ],
+   "role": "press input (wall lever / button), rising edge"
+  },
+  {
+   "name": "in_sub",
+   "dir": "in",
+   "type": "user",
+   "pos": [
+    5,
+    1,
+    3
+   ],
+   "role": "press input (wall lever / button), rising edge"
+  },
+  {
+   "name": "in_dbl",
+   "dir": "in",
+   "type": "user",
+   "pos": [
+    17,
+    1,
+    3
+   ],
+   "role": "press input (wall lever / button), rising edge"
+  },
+  {
+   "name": "in_half",
+   "dir": "in",
+   "type": "user",
+   "pos": [
+    21,
+    1,
+    3
+   ],
+   "role": "press input (wall lever / button), rising edge"
+  },
+  {
+   "name": "in_rst",
+   "dir": "in",
+   "type": "user",
+   "pos": [
+    25,
+    1,
+    3
+   ],
+   "role": "press input (wall lever / button), rising edge"
+  },
+  {
+   "name": "BUSY",
+   "dir": "out",
+   "type": "lamp",
+   "pos": [
+    10,
+    1,
+    5
+   ],
+   "role": "status lamp"
+  },
+  {
+   "name": "SETTLING",
+   "dir": "out",
+   "type": "lamp",
+   "pos": [
+    15,
+    1,
+    20
+   ],
+   "role": "status lamp"
+  },
+  {
+   "name": "blk_in",
+   "dir": "in",
+   "type": "digital",
+   "pos": [
+    10,
+    1,
+    2
+   ],
+   "role": "BLK-row feed point (settle net sink)"
+  },
+  {
+   "name": "rx",
+   "dir": "out",
+   "type": "digital",
+   "pos": [
+    24,
+    1,
+    17
+   ],
+   "role": "RESET-priority source S2 (routed to the add/sub NA lanes)"
+  },
+  {
+   "name": "rx_in4",
+   "dir": "in",
+   "type": "digital",
+   "pos": [
+    4,
+    1,
+    15
+   ],
+   "role": "RESET-priority sink next to an NA lane source"
+  },
+  {
+   "name": "rx_in8",
+   "dir": "in",
+   "type": "digital",
+   "pos": [
+    8,
+    1,
+    15
+   ],
+   "role": "RESET-priority sink next to an NA lane source"
+  }
+ ],
+ "probes": {
+  "in_add": [
+   1,
+   1,
+   3
+  ],
+  "lc_add": [
+   2,
+   1,
+   7
+  ],
+  "a_add": [
+   1,
+   1,
+   8
+  ],
+  "na_add": [
+   2,
+   1,
+   9
+  ],
+  "in_sub": [
+   5,
+   1,
+   3
+  ],
+  "lc_sub": [
+   6,
+   1,
+   7
+  ],
+  "a_sub": [
+   5,
+   1,
+   8
+  ],
+  "na_sub": [
+   6,
+   1,
+   9
+  ],
+  "in_dbl": [
+   17,
+   1,
+   3
+  ],
+  "lc_dbl": [
+   18,
+   1,
+   7
+  ],
+  "a_dbl": [
+   17,
+   1,
+   8
+  ],
+  "na_dbl": [
+   18,
+   1,
+   9
+  ],
+  "in_half": [
+   21,
+   1,
+   3
+  ],
+  "lc_half": [
+   22,
+   1,
+   7
+  ],
+  "a_half": [
+   21,
+   1,
+   8
+  ],
+  "na_half": [
+   22,
+   1,
+   9
+  ],
+  "in_rst": [
+   25,
+   1,
+   3
+  ],
+  "lc_rst": [
+   26,
+   1,
+   7
+  ],
+  "a_rst": [
+   25,
+   1,
+   8
+  ],
+  "na_rst": [
+   26,
+   1,
+   9
+  ],
+  "ap_rst": [
+   25,
+   1,
+   9
+  ],
+  "lock": [
+   9,
+   2,
+   7
+  ],
+  "blk": [
+   9,
+   2,
+   4
+  ],
+  "w01": [
+   8,
+   2,
+   9
+  ],
+  "w23": [
+   15,
+   2,
+   9
+  ],
+  "any": [
+   9,
+   2,
+   7
+  ],
+  "s": [
+   11,
+   1,
+   8
+  ],
+  "j1": [
+   11,
+   1,
+   13
+  ],
+  "j2": [
+   11,
+   1,
+   15
+  ],
+  "nwl": [
+   11,
+   1,
+   16
+  ],
+  "end": [
+   14,
+   1,
+   5
+  ],
+  "x0": [
+   4,
+   1,
+   10
+  ],
+  "x16": [
+   20,
+   1,
+   10
+  ],
+  "nw01": [
+   8,
+   1,
+   10
+  ],
+  "cross": [
+   10,
+   1,
+   15
+  ],
+  "nw23": [
+   15,
+   1,
+   10
+  ],
+  "ar": [
+   16,
+   1,
+   13
+  ],
+  "SETTLING": [
+   15,
+   1,
+   20
+  ],
+  "BUSY": [
+   10,
+   1,
+   5
+  ]
+ },
+ "special_states": {},
+ "instances": [
+  {
+   "tag": "ctl.",
+   "v1_origin": [
+    24,
+    0,
+    -44
+   ],
+   "title": "Controller: edge detect, op latches, reject, write pulse, BUSY"
+  }
+ ],
+ "timing": {
+  "press_to_NA_rt": 7,
+  "press_to_NWL_low_rt": 11,
+  "write_pulse_rt": 2,
+  "source": "V1 benchmark timings (asm/t5.mjs); the controller adds no clocked delay"
+ },
+ "blocks": 592
+}

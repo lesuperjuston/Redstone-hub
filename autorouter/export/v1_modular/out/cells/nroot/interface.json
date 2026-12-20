@@ -1,0 +1,68 @@
+{
+ "cell": "nroot",
+ "title": "N input stage (hex wire in, y1 + y3 roots)",
+ "size": [
+  7,
+  4,
+  1
+ ],
+ "ports": [
+  {
+   "name": "n_in",
+   "dir": "in",
+   "type": "hex",
+   "pos": [
+    0,
+    1,
+    0
+   ],
+   "role": "external N input (test wool in V1)"
+  },
+  {
+   "name": "n1",
+   "dir": "out",
+   "type": "hex",
+   "pos": [
+    2,
+    1,
+    0
+   ],
+   "role": "y1 root"
+  },
+  {
+   "name": "n3",
+   "dir": "out",
+   "type": "hex",
+   "pos": [
+    6,
+    3,
+    0
+   ],
+   "role": "y3 root"
+  }
+ ],
+ "probes": {
+  "n": [
+   0,
+   1,
+   0
+  ]
+ },
+ "special_states": {},
+ "instances": [
+  {
+   "tag": "n.",
+   "v1_origin": [
+    -57,
+    0,
+    46
+   ],
+   "title": "N input stage (hex wire in, y1 + y3 roots)"
+  }
+ ],
+ "timing": {
+  "n1_rt": 1,
+  "n3_rt": 3
+ },
+ "blocks": 12
+}

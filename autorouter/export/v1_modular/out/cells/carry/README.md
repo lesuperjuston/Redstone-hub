@@ -1,0 +1,36 @@
+# V1 cell `carry`: Carry/borrow flags cA, NcA, bS, NB
+
+Size 9 x 3 x 8 (x, y, z), 31 blocks. Local x/z origin = min corner (including input spots); y is V1's (cell layer y=1, supports at y=0, under-floor torches lower).
+
+Instances in V1: `c.` at (94, 0, 31)
+
+## Files
+
+- `carry.schem`: the cell exactly as V1 runs it (test sources removed, inputs left open for wiring).
+- `interface.json`: the same table, machine-readable.
+- `bench_carry.*`: the tested bench (schematic with test sources, probes, the script that built it, and its sim test `bench_run_carry.mjs`).
+
+## Ports
+
+| Port | Dir | Type | Local pos (x,y,z) | Open faces | Notes |
+|---|---|---|---|---|---|
+| L1 | in | hex | (1, 1, 0) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| L2 | in | hex | (6, 1, 2) | nsw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| n1 | in | hex | (2, 1, 0) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| n2 | in | hex | (8, 1, 0) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| cA | out | digital | (2, 1, 4) | - | strongly powered output block |
+| NcA | out | digital | (2, 1, 7) | - | strongly powered output block |
+| bS | out | digital | (8, 1, 4) | - | strongly powered output block |
+| NB | out | digital | (8, 1, 7) | - | strongly powered output block |
+
+## Timing
+
+- worst_input_to_output_rt: {'cA': 4.0, 'NcA': 6.0, 'bS': 3.0, 'NB': 5.0}
+- method: sim, 400 random simultaneous input changes on the bench schematic
+
+## Electrical rules
+
+- Hex inputs are empty spots: the wiring puts a block there and powers it to the exact value (comparator output or dust ending on it); a cell comparator reads it. Foreign dust beside a cell comparator is a side input.
+- Digital inputs are the empty spot behind an input repeater: dust or a powered block there turns it on.
+- Outputs are blocks strongly powered by a comparator (hex) or a repeater/torch (digital). Read hex outputs with a comparator; never put dust next to a hex output block unless it is the intended wire.
+- Keep 1 block of air (or glass) between foreign wiring and any cell dust/diode.
