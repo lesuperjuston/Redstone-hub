@@ -39,23 +39,79 @@ def load_type(cell):
 
 
 def add_escape_stairs(B, ports):
-    """V1's own up-stairs from each controller output (asm/final.py): dust on the source block, a dust
-    staircase south up to y7, a repeater, then (V2) a strongly powered block at y7 that becomes the port.
-    The outputs sit deep inside the controller; without these the router cannot climb out over it."""
-    def put(p, st):
-        if p in B and B[p] != st: raise ValueError(('stair clash', p, B[p], st))
-        B[p] = st
-    def sup(p):
-        q = (p[0], p[1] - 1, p[2])
-        if q not in B: B[q] = PIN
+    """The first steps of V1's up-stairs from each controller output (asm/final.py): dust on the source
+    block, one dust step south up to y3, then (V2) a repeater into a block at y3 that becomes the port.
+    The outputs sit deep inside the controller (nothing of it is above y3 there); without these the
+    router cannot climb out over it. V1 climbed to y7 for its top routing layers; V2 does not need that.
+    The last two pieces turn west or east when going straight would touch other controller wiring."""
+    from rsroute.world import World
+    FACE = {(0, 1): 'north', (-1, 0): 'east', (1, 0): 'west'}     # repeater facing = input side
     for g in ('nadd', 'nsub', 'ndbl', 'nhalf', 'nw'):
         x, y, z = ports[g].pos
-        put((x, 2, z), 'minecraft:redstone_wire')
-        for k in range(1, 6):
-            put((x, k + 2, z + k), 'minecraft:redstone_wire'); sup((x, k + 2, z + k))
-        put((x, 7, z + 6), 'minecraft:repeater[delay=1,facing=north]'); sup((x, 7, z + 6))
-        put((x, 7, z + 7), PIN)
-        ports[g] = Port(g, (x, 7, z + 7), 'out', 'dig')
+        W_ = 'minecraft:redstone_wire'
+        a = (x, 3, z + 1)
+        cands = []
+        for d in ((0, 1), (-1, 0), (1, 0)):
+            r, b = (a[0] + d[0], 3, a[2] + d[1]), (a[0] + 2 * d[0], 3, a[2] + 2 * d[1])
+            cands.append(({(x, 2, z): W_, a: W_, r: 'minecraft:repeater[delay=1,facing=%s]' % FACE[d], b: PIN}, b, (a, r)))
+        a2 = (x, 4, z + 2)       # one more V1 stair step (y4), then the repeater and port
+        cands.append(({(x, 2, z): W_, a: W_, a2: W_, (x, 4, z + 3): 'minecraft:repeater[delay=1,facing=north]',
+                       (x, 4, z + 4): PIN}, (x, 4, z + 4), (a, a2, (x, 4, z + 3))))
+        a3, a4 = (x, 4, z + 2), (x, 5, z + 3)    # climb to y5 (over V1's y3 RESET-priority wire), then south
+        cands.append(({(x, 2, z): W_, a: W_, a3: W_, a4: W_, (x, 5, z + 4): 'minecraft:repeater[delay=1,facing=north]',
+                       (x, 5, z + 5): PIN}, (x, 5, z + 5), (a, a3, a4, (x, 5, z + 4))))
+        for st, b, needs in cands:
+            st = dict(st)
+            for p in needs:
+                q = (p[0], p[1] - 1, p[2])
+                if q not in B and q not in st: st[q] = PIN
+            if any(p in B for p in st): continue
+            W = World(); W.blocks = dict(B); W.blocks.update(st)
+            src = (x, 1, z)
+            dead = lambda q, h: h in ('weak', 'weak?') and W.blocks.get(q) == PIN and \
+                not any(hh in ('rear', 'torch', 'lamp') for _, hh in W.edges_from(q))   # unread plain block
+            bad = [(p, q, h) for p in st for q, h in W.edges_from(p)
+                   if q not in st and q != src and not h.endswith('?') and not dead(q, h)]
+            bad += [(p, q, h) for p in B for q, h in W.edges_from(p)
+                    if q in st and p != src and not h.endswith('?') and not dead(q, h)]
+            if os.environ.get('STAIR_DEBUG'): print(g, d, bad)
+            if bad: continue
+            B.update(st)
+            ports[g] = Port(g, b, 'out', 'dig')
+            break
+        else:
+            raise ValueError('no clean escape stair for ' + g)
+
+
+LOCAL = ('settle', 'rx')     # controller-internal nets kept as V1 routed them (data/ctrl_local_wires.json)
+
+
+def add_v1_local_wires(B, dy):
+    w = json.load(open(os.path.join(HERE, 'data', 'ctrl_local_wires.json')))
+    for name in LOCAL:
+        for x, y, z, st in w[name]['blocks']:
+            p = (x, y + dy, z)
+            if p in B and B[p] != st: raise ValueError(('local wire clash', name, p, B[p], st))
+            B[p] = st
+
+
+RISER_CELLS = ('hub', 'highc', 'flags2', 'dbll')
+
+
+def add_risers(B, ports):
+    """Lift each digital input to y3 with V1's tested riser (asm/dp.py test mode fed every hub control
+    input this way, 20,480 cases): dust on the pin block (y2) and a block above it (y3). The y3 block is
+    the new port; it must be strongly powered (a repeater into it), which world.strong_sinks enforces.
+    Digital wires then stay on their own layers (y3+) instead of diving into the crowded cell layer."""
+    for nm, p in list(ports.items()):
+        if p.kind != 'dig' or p.role != 'in': continue
+        x, y, z = p.pos
+        if (x, y, z) not in B: continue                       # unused pin (no pin block)
+        if (x, 2, z) in B or (x, 3, z) in B: continue
+        nb2 = [B.get((x + dx, 2, z + dz)) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+        if any(q and q != PIN for q in nb2): continue         # only plain blocks beside the riser dust
+        B[(x, 2, z)] = 'minecraft:redstone_wire'; B[(x, 3, z)] = PIN
+        ports[nm] = Port(nm, (x, 3, z), 'in', 'dig'); ports[nm].strong = True
 
 
 def netlist():
@@ -101,7 +157,10 @@ def build_cells():
                     ports['settle_out'] = Port('settle_out', pos, 'out', 'dig'); where['st.OUT'] = (name, 'settle_out')
             for k, v in sm['probes'].items(): probes['st.' + k] = (v[0] + off[0], v[1], v[2] + off[2])
         if cell == 'ctrl':
+            add_v1_local_wires(B, 1 - m['cell_layer_y'])
             add_escape_stairs(B, ports)
+        if cell in RISER_CELLS:
+            add_risers(B, ports)
         cells[name] = CellSpec(name, B, ports, probes)
         entities[name] = ents
     return cells, where, entities
@@ -111,6 +170,7 @@ def build_nets(where):
     nl = netlist()
     out = []
     for n in nl['nets']:
+        if n['net'] in LOCAL: continue
         c = n['critical']
         cls = ('ctrl' if n['net'] in ('nadd', 'nsub', 'ndbl', 'nhalf', 'nw') else
                'cand' if n['net'] in ('a.out', 's.out', 'd.out', 'f.outL', 'g.add', 'g.sub', 'g.dbl', 'f.outH') else

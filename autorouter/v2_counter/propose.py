@@ -20,6 +20,7 @@ from rsroute.router import DIG_PROFILE, HEX_PROFILE_H03, Router  # noqa: E402
 from schem import Schematic  # noqa: E402
 
 OUT = os.path.join(HERE, 'out')
+NAME = os.environ.get('NAME', 'v2_proposal')
 SEEDS = [int(s) for s in os.environ.get('SEEDS', '1,2,3,4,5,6').split(',')]
 ITERS = int(os.environ.get('ITERS', 40000))
 HALO = int(os.environ.get('HALO', 3))
@@ -81,10 +82,15 @@ def main(mode):
     if mode == 'place':
         json.dump(meta, open(os.path.join(OUT, 'place.json'), 'w'), indent=1); return
     wld, rnets, probes = pl.build(bounds_margin=6, y_range=(0, 10))
+    for n in nets:
+        for c, p in n.loads:
+            if getattr(cells[c].ports[p], 'strong', False): wld.strong_sinks.add(pl.port_pos(c, p))
+    print('riser sinks', len(wld.strong_sinks), flush=True)
     crit = {n.name: n.criticality for n in nets}
     order = [n.name for n in sorted(nets, key=lambda n: -crit[n.name])]
     R = Router(wld, rnets, profile=HEX_PROFILE_H03 + DIG_PROFILE, max_expand=int(os.environ.get('RS_EXPAND', 80000)),
-               max_iters=int(os.environ.get('RS_ITERS', 8)), log=lambda *a: print(*a, flush=True))
+               max_iters=int(os.environ.get('RS_ITERS', 8)), log=lambda *a: print(*a, flush=True),
+               layers={'hex': (0, 2), 'dig': (3, 10)} if os.environ.get('LAYERS', '1') == '1' else None)
     t = time.time()
     failed = R.run(order=order, restarts=int(os.environ.get('RS_RESTARTS', 3)))
     meta['route_s'] = round(time.time() - t, 1)
@@ -115,11 +121,11 @@ def main(mode):
     for nm, e in ents.items():
         x, z, k = pl.pos[nm]
         for q, v in e.items(): s.entities[cells[nm].world_pos(q, x, z, k)] = v
-    s.save(os.path.join(OUT, 'v2_proposal.schem'))
-    json.dump({'probes': {k: list(v) for k, v in probes.items()}}, open(os.path.join(OUT, 'v2_proposal.json'), 'w'))
-    json.dump(meta, open(os.path.join(OUT, 'v2_proposal.report.json'), 'w'), indent=1, default=str)
+    s.save(os.path.join(OUT, NAME + '.schem'))
+    json.dump({'probes': {k: list(v) for k, v in probes.items()}}, open(os.path.join(OUT, NAME + '.json'), 'w'))
+    json.dump(meta, open(os.path.join(OUT, NAME + '.report.json'), 'w'), indent=1, default=str)
     R.log = None
-    pickle.dump((pl.pos, wld, rnets), open(os.path.join(OUT, 'v2_proposal.pkl'), 'wb'))
+    pickle.dump((pl.pos, wld, rnets), open(os.path.join(OUT, NAME + '.pkl'), 'wb'))
 
 
 if __name__ == '__main__':

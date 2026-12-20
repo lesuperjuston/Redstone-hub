@@ -54,8 +54,14 @@ class Router:
     W_BLOCK = 0.06
     HIST = 0.5
 
-    def __init__(self, world, nets, profile=None, max_expand=60000, max_iters=6, log=print):
+    def __init__(self, world, nets, profile=None, max_expand=60000, max_iters=6, log=print, layers=None,
+                 layer_slack=3):
         self.w, self.log = world, log
+        # optional layer assignment (V2 integration): {'hex': (y0, y1), 'dig': (y0, y1)}. A move may only
+        # place its signal blocks (not supports) inside its kind's band, except within layer_slack blocks
+        # (x/z) of the net's source or sinks, where it has to reach the cell pins. V1 did this by hand
+        # (hex on y1-y3, digital on y3/y5/y7); without it the two kinds fight for the same space.
+        self.layers, self.layer_slack = layers, layer_slack
         self.nets = {n.name: n for n in nets}
         self.profile = set(profile or (HEX_PROFILE + DIG_PROFILE))
         self.max_expand, self.max_iters = max_expand, max_iters
@@ -72,6 +78,19 @@ class Router:
 
     # ------------------------------------------------------------------ one net
     def _moves(self, net, node, goals):
+        mv = self._moves_all(net, node, goals)
+        if not self.layers or net.kind not in self.layers: return mv
+        y0, y1 = self.layers[net.kind]; sl = self.layer_slack
+        ends = [net.source] + list(net.sinks)
+        def ok(m):
+            for p, st in m.cells.items():
+                if y0 <= p[1] <= y1 or 'glass' in st or 'concrete' in st: continue
+                if any(abs(p[0] - e[0]) <= sl and abs(p[2] - e[2]) <= sl for e in ends): continue
+                return False
+            return True
+        return [m for m in mv if ok(m)]
+
+    def _moves_all(self, net, node, goals):
         if node.kind == 'T': return []
         if node.kind == 'src':
             return dig_starts(self.w, node.pos, self.profile)
@@ -88,10 +107,11 @@ class Router:
 
     def _h(self, net, pos, goals):
         d = min(abs(pos[0] - g[0]) + abs(pos[1] - g[1]) + abs(pos[2] - g[2]) for g in goals)
-        if net.kind == 'hex':
-            if 'H03' in self.profile or 'H03C' in self.profile: return self.W_DELAY * max(0, d - 2) / 14.0 + self.W_BLOCK * d
-            return self.W_DELAY * max(0, d - 2) / 4.0 + self.W_BLOCK * d
-        return d * (2 * self.W_BLOCK + self.W_DELAY / 15.0)   # dust + support per step, a repeater every ~15
+        wd = self.W_DELAY * net.criticality      # same delay weight as the path cost g (V2: critical nets were
+        if net.kind == 'hex':                     # under-estimated 2-3x, so A* flooded the whole region)
+            if 'H03' in self.profile or 'H03C' in self.profile: return wd * max(0, d - 2) / 14.0 + self.W_BLOCK * d
+            return wd * max(0, d - 2) / 4.0 + self.W_BLOCK * d
+        return d * (2 * self.W_BLOCK + wd / 15.0)   # dust + support per step, a repeater every ~15
 
     def _search(self, net, tree, goals, pres=None):
         """A* from every tree node to any sink in goals.

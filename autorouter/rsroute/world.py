@@ -49,6 +49,7 @@ class World:
         self.reserved = {}     # pos -> net (escape corridors, pending ports): other nets may not build here
         self.users = {}        # inert support pos -> set of nets standing on it (refcount; removed at zero)
         self.bounds = bounds   # (x0, y0, z0, x1, y1, z1) inclusive, or None
+        self.strong_sinks = set()  # sink pins that only count as reached when strongly powered (riser blocks)
         self._ov = None        # overlay used while checking a candidate
         self._anchor = None
 
@@ -265,7 +266,8 @@ class World:
             hits = set()
             self.last_true = {(a, b) for a, b, h in after if not h.endswith('?')}
             for a, b, h in after - before:
-                if a in cells and net in self.sinks.get(b, ()) and h != 'side' and not h.endswith('?'): hits.add(b)   # a side input is not a delivery
+                if a in cells and net in self.sinks.get(b, ()) and h != 'side' and not h.endswith('?') \
+                        and (h == 'strong' or b not in self.strong_sinks): hits.add(b)   # a side input is not a delivery
                 why = self.edge_ok(a, b, h, intended)
                 if why: conf.append(Conflict(why, b, self.own(a) if self.own(b) == net else self.own(b), f'{a}->{b} {h}'))
             lost = {(a, b) for a, b, h in before if not h.endswith('?')} - self.last_true
