@@ -1,8 +1,8 @@
 # V1 cell `ctrl`: Controller: edge detect, op latches, reject, write pulse, BUSY
 
-Size 28 x 5 x 21 (x, y, z), 592 blocks. Local x/z origin = min corner (including input spots); y is V1's (cell layer y=1, supports at y=0, under-floor torches lower).
+Size 28 x 5 x 21 (x, y, z) including input spots, 592 blocks. Local coordinates are the .schem frame (min corner of the cell blocks = 0,0,0); the cell layer is y=2. Input spots can lie just outside the schematic box.
 
-Instances in V1: `ctl.` at (24, 0, -44)
+Instances in V1: `ctl.` at (24, -1, -44)
 
 ## Files
 
@@ -14,22 +14,22 @@ Instances in V1: `ctl.` at (24, 0, -44)
 
 | Port | Dir | Type | Local pos (x,y,z) | Open faces | Notes |
 |---|---|---|---|---|---|
-| nadd | out | digital | (2, 1, 15) | - | 15 = gate closed / write idle (active low) |
-| nsub | out | digital | (6, 1, 15) | - | 15 = gate closed / write idle (active low) |
-| ndbl | out | digital | (18, 1, 15) | - | 15 = gate closed / write idle (active low) |
-| nhalf | out | digital | (22, 1, 15) | - | 15 = gate closed / write idle (active low) |
-| nw | out | digital | (11, 1, 19) | - | 15 = gate closed / write idle (active low) |
-| in_add | in | user | (1, 1, 3) | - | press input (wall lever / button), rising edge |
-| in_sub | in | user | (5, 1, 3) | - | press input (wall lever / button), rising edge |
-| in_dbl | in | user | (17, 1, 3) | - | press input (wall lever / button), rising edge |
-| in_half | in | user | (21, 1, 3) | - | press input (wall lever / button), rising edge |
-| in_rst | in | user | (25, 1, 3) | - | press input (wall lever / button), rising edge |
-| BUSY | out | lamp | (10, 1, 5) | - | status lamp |
-| SETTLING | out | lamp | (15, 1, 20) | - | status lamp |
-| blk_in | in | digital | (10, 1, 2) | - | BLK-row feed point (settle net sink) |
-| rx | out | digital | (24, 1, 17) | - | RESET-priority source S2 (routed to the add/sub NA lanes) |
-| rx_in4 | in | digital | (4, 1, 15) | - | RESET-priority sink next to an NA lane source |
-| rx_in8 | in | digital | (8, 1, 15) | - | RESET-priority sink next to an NA lane source |
+| nadd | out | digital | (2, 2, 15) | - | 15 = gate closed / write idle (active low) |
+| nsub | out | digital | (6, 2, 15) | - | 15 = gate closed / write idle (active low) |
+| ndbl | out | digital | (18, 2, 15) | - | 15 = gate closed / write idle (active low) |
+| nhalf | out | digital | (22, 2, 15) | - | 15 = gate closed / write idle (active low) |
+| nw | out | digital | (11, 2, 19) | - | 15 = gate closed / write idle (active low) |
+| in_add | in | user | (1, 2, 3) | - | press input (wall lever / button), rising edge |
+| in_sub | in | user | (5, 2, 3) | - | press input (wall lever / button), rising edge |
+| in_dbl | in | user | (17, 2, 3) | - | press input (wall lever / button), rising edge |
+| in_half | in | user | (21, 2, 3) | - | press input (wall lever / button), rising edge |
+| in_rst | in | user | (25, 2, 3) | - | press input (wall lever / button), rising edge |
+| BUSY | out | lamp | (10, 2, 5) | - | status lamp |
+| SETTLING | out | lamp | (15, 2, 20) | - | status lamp |
+| blk_in | in | digital | (10, 2, 2) | - | BLK-row feed point (settle net sink) |
+| rx | out | digital | (24, 2, 17) | - | RESET-priority source S2 (routed to the add/sub NA lanes) |
+| rx_in4 | in | digital | (4, 2, 15) | - | RESET-priority sink next to an NA lane source |
+| rx_in8 | in | digital | (8, 2, 15) | - | RESET-priority sink next to an NA lane source |
 
 ## Timing
 

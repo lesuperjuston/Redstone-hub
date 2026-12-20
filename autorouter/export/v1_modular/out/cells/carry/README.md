@@ -1,8 +1,8 @@
 # V1 cell `carry`: Carry/borrow flags cA, NcA, bS, NB
 
-Size 9 x 3 x 8 (x, y, z), 31 blocks. Local x/z origin = min corner (including input spots); y is V1's (cell layer y=1, supports at y=0, under-floor torches lower).
+Size 9 x 3 x 8 (x, y, z) including input spots, 31 blocks. Local coordinates are the .schem frame (min corner of the cell blocks = 0,0,0); the cell layer is y=2. Input spots can lie just outside the schematic box.
 
-Instances in V1: `c.` at (94, 0, 31)
+Instances in V1: `c.` at (94, -1, 32)
 
 ## Files
 
@@ -14,14 +14,14 @@ Instances in V1: `c.` at (94, 0, 31)
 
 | Port | Dir | Type | Local pos (x,y,z) | Open faces | Notes |
 |---|---|---|---|---|---|
-| L1 | in | hex | (1, 1, 0) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| L2 | in | hex | (6, 1, 2) | nsw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| n1 | in | hex | (2, 1, 0) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| n2 | in | hex | (8, 1, 0) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| cA | out | digital | (2, 1, 4) | - | strongly powered output block |
-| NcA | out | digital | (2, 1, 7) | - | strongly powered output block |
-| bS | out | digital | (8, 1, 4) | - | strongly powered output block |
-| NB | out | digital | (8, 1, 7) | - | strongly powered output block |
+| L1 | in | hex | (1, 2, -1) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| L2 | in | hex | (6, 2, 1) | nsw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| n1 | in | hex | (2, 2, -1) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| n2 | in | hex | (8, 2, -1) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| cA | out | digital | (2, 2, 3) | - | strongly powered output block |
+| NcA | out | digital | (2, 2, 6) | - | strongly powered output block |
+| bS | out | digital | (8, 2, 3) | - | strongly powered output block |
+| NB | out | digital | (8, 2, 6) | - | strongly powered output block |
 
 ## Timing
 

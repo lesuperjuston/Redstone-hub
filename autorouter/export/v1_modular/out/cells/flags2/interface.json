@@ -6,13 +6,15 @@
   2,
   13
  ],
+ "frame": "local = V1 position - v1_origin (the .schem frame: min corner of the cell blocks). Input spots can lie just outside the schematic box (negative or larger coordinates).",
+ "cell_layer_y": 1,
  "ports": [
   {
    "name": "H1",
    "dir": "in",
    "type": "hex",
    "pos": [
-    0,
+    -1,
     1,
     2
    ],
@@ -28,7 +30,7 @@
    "dir": "in",
    "type": "hex",
    "pos": [
-    0,
+    -1,
     1,
     6
    ],
@@ -44,7 +46,7 @@
    "dir": "in",
    "type": "hex",
    "pos": [
-    3,
+    2,
     1,
     9
    ],
@@ -60,7 +62,7 @@
    "dir": "in",
    "type": "digital",
    "pos": [
-    1,
+    0,
     1,
     12
    ],
@@ -76,7 +78,7 @@
    "dir": "in",
    "type": "digital",
    "pos": [
-    4,
+    3,
     1,
     4
    ],
@@ -92,7 +94,7 @@
    "dir": "out",
    "type": "digital",
    "pos": [
-    7,
+    6,
     1,
     2
    ],
@@ -103,7 +105,7 @@
    "dir": "out",
    "type": "digital",
    "pos": [
-    5,
+    4,
     1,
     6
    ],
@@ -114,7 +116,7 @@
    "dir": "out",
    "type": "digital",
    "pos": [
-    6,
+    5,
     1,
     12
    ],
@@ -123,30 +125,30 @@
  ],
  "probes": {
   "FA": [
-   7,
+   6,
    1,
    2
   ],
   "FD": [
-   5,
+   4,
    1,
    6
   ],
   "ZC": [
-   6,
+   5,
    1,
    12
   ]
  },
  "special_states": {
-  "2, 1, 0": "minecraft:barrel[facing=up,open=false]",
-  "2, 1, 4": "minecraft:barrel[facing=up,open=false]"
+  "1, 1, 0": "minecraft:barrel[facing=up,open=false]",
+  "1, 1, 4": "minecraft:barrel[facing=up,open=false]"
  },
  "instances": [
   {
    "tag": "k.",
    "v1_origin": [
-    113,
+    114,
     0,
     31
    ],

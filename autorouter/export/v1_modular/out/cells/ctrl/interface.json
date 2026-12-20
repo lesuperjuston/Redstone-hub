@@ -6,6 +6,8 @@
   5,
   21
  ],
+ "frame": "local = V1 position - v1_origin (the .schem frame: min corner of the cell blocks). Input spots can lie just outside the schematic box (negative or larger coordinates).",
+ "cell_layer_y": 2,
  "ports": [
   {
    "name": "nadd",
@@ -13,7 +15,7 @@
    "type": "digital",
    "pos": [
     2,
-    1,
+    2,
     15
    ],
    "role": "15 = gate closed / write idle (active low)"
@@ -24,7 +26,7 @@
    "type": "digital",
    "pos": [
     6,
-    1,
+    2,
     15
    ],
    "role": "15 = gate closed / write idle (active low)"
@@ -35,7 +37,7 @@
    "type": "digital",
    "pos": [
     18,
-    1,
+    2,
     15
    ],
    "role": "15 = gate closed / write idle (active low)"
@@ -46,7 +48,7 @@
    "type": "digital",
    "pos": [
     22,
-    1,
+    2,
     15
    ],
    "role": "15 = gate closed / write idle (active low)"
@@ -57,7 +59,7 @@
    "type": "digital",
    "pos": [
     11,
-    1,
+    2,
     19
    ],
    "role": "15 = gate closed / write idle (active low)"
@@ -68,7 +70,7 @@
    "type": "user",
    "pos": [
     1,
-    1,
+    2,
     3
    ],
    "role": "press input (wall lever / button), rising edge"
@@ -79,7 +81,7 @@
    "type": "user",
    "pos": [
     5,
-    1,
+    2,
     3
    ],
    "role": "press input (wall lever / button), rising edge"
@@ -90,7 +92,7 @@
    "type": "user",
    "pos": [
     17,
-    1,
+    2,
     3
    ],
    "role": "press input (wall lever / button), rising edge"
@@ -101,7 +103,7 @@
    "type": "user",
    "pos": [
     21,
-    1,
+    2,
     3
    ],
    "role": "press input (wall lever / button), rising edge"
@@ -112,7 +114,7 @@
    "type": "user",
    "pos": [
     25,
-    1,
+    2,
     3
    ],
    "role": "press input (wall lever / button), rising edge"
@@ -123,7 +125,7 @@
    "type": "lamp",
    "pos": [
     10,
-    1,
+    2,
     5
    ],
    "role": "status lamp"
@@ -134,7 +136,7 @@
    "type": "lamp",
    "pos": [
     15,
-    1,
+    2,
     20
    ],
    "role": "status lamp"
@@ -145,7 +147,7 @@
    "type": "digital",
    "pos": [
     10,
-    1,
+    2,
     2
    ],
    "role": "BLK-row feed point (settle net sink)"
@@ -156,7 +158,7 @@
    "type": "digital",
    "pos": [
     24,
-    1,
+    2,
     17
    ],
    "role": "RESET-priority source S2 (routed to the add/sub NA lanes)"
@@ -167,7 +169,7 @@
    "type": "digital",
    "pos": [
     4,
-    1,
+    2,
     15
    ],
    "role": "RESET-priority sink next to an NA lane source"
@@ -178,7 +180,7 @@
    "type": "digital",
    "pos": [
     8,
-    1,
+    2,
     15
    ],
    "role": "RESET-priority sink next to an NA lane source"
@@ -187,197 +189,197 @@
  "probes": {
   "in_add": [
    1,
-   1,
+   2,
    3
   ],
   "lc_add": [
    2,
-   1,
+   2,
    7
   ],
   "a_add": [
    1,
-   1,
+   2,
    8
   ],
   "na_add": [
    2,
-   1,
+   2,
    9
   ],
   "in_sub": [
    5,
-   1,
+   2,
    3
   ],
   "lc_sub": [
    6,
-   1,
+   2,
    7
   ],
   "a_sub": [
    5,
-   1,
+   2,
    8
   ],
   "na_sub": [
    6,
-   1,
+   2,
    9
   ],
   "in_dbl": [
    17,
-   1,
+   2,
    3
   ],
   "lc_dbl": [
    18,
-   1,
+   2,
    7
   ],
   "a_dbl": [
    17,
-   1,
+   2,
    8
   ],
   "na_dbl": [
    18,
-   1,
+   2,
    9
   ],
   "in_half": [
    21,
-   1,
+   2,
    3
   ],
   "lc_half": [
    22,
-   1,
+   2,
    7
   ],
   "a_half": [
    21,
-   1,
+   2,
    8
   ],
   "na_half": [
    22,
-   1,
+   2,
    9
   ],
   "in_rst": [
    25,
-   1,
+   2,
    3
   ],
   "lc_rst": [
    26,
-   1,
+   2,
    7
   ],
   "a_rst": [
    25,
-   1,
+   2,
    8
   ],
   "na_rst": [
    26,
-   1,
+   2,
    9
   ],
   "ap_rst": [
    25,
-   1,
+   2,
    9
   ],
   "lock": [
    9,
-   2,
+   3,
    7
   ],
   "blk": [
    9,
-   2,
+   3,
    4
   ],
   "w01": [
    8,
-   2,
+   3,
    9
   ],
   "w23": [
    15,
-   2,
+   3,
    9
   ],
   "any": [
    9,
-   2,
+   3,
    7
   ],
   "s": [
    11,
-   1,
+   2,
    8
   ],
   "j1": [
    11,
-   1,
+   2,
    13
   ],
   "j2": [
    11,
-   1,
+   2,
    15
   ],
   "nwl": [
    11,
-   1,
+   2,
    16
   ],
   "end": [
    14,
-   1,
+   2,
    5
   ],
   "x0": [
    4,
-   1,
+   2,
    10
   ],
   "x16": [
    20,
-   1,
+   2,
    10
   ],
   "nw01": [
    8,
-   1,
+   2,
    10
   ],
   "cross": [
    10,
-   1,
+   2,
    15
   ],
   "nw23": [
    15,
-   1,
+   2,
    10
   ],
   "ar": [
    16,
-   1,
+   2,
    13
   ],
   "SETTLING": [
    15,
-   1,
+   2,
    20
   ],
   "BUSY": [
    10,
-   1,
+   2,
    5
   ]
  },
@@ -387,7 +389,7 @@
    "tag": "ctl.",
    "v1_origin": [
     24,
-    0,
+    -1,
     -44
    ],
    "title": "Controller: edge detect, op latches, reject, write pulse, BUSY"

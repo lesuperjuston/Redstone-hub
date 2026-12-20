@@ -1,8 +1,8 @@
 # V1 cell `dbll`: Low DOUBLE candidate + cD
 
-Size 9 x 3 x 13 (x, y, z), 60 blocks. Local x/z origin = min corner (including input spots); y is V1's (cell layer y=1, supports at y=0, under-floor torches lower).
+Size 9 x 3 x 13 (x, y, z) including input spots, 60 blocks. Local coordinates are the .schem frame (min corner of the cell blocks = 0,0,0); the cell layer is y=2. Input spots can lie just outside the schematic box.
 
-Instances in V1: `d.` at (32, 0, 31)
+Instances in V1: `d.` at (32, -1, 32)
 
 ## Files
 
@@ -14,15 +14,15 @@ Instances in V1: `d.` at (32, 0, 31)
 
 | Port | Dir | Type | Local pos (x,y,z) | Open faces | Notes |
 |---|---|---|---|---|---|
-| L1 | in | hex | (1, 1, 0) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| L2 | in | hex | (3, 1, 0) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| L3 | in | hex | (1, 1, 7) | nsw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| L4 | in | hex | (1, 1, 6) | nsw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| cDin | in | digital | (2, 1, 4) | nsw | empty spot behind an input repeater (or under a weak-power block): dust/powered block here = on |
-| ndbl | in | digital | (7, 1, 3) | new | unused in V1 (gate held open, gating happens in the hubs) |
-| out | out | hex | (8, 1, 5) | - | strongly powered output block |
-| cD | out | digital | (3, 1, 9) | - | strongly powered output block |
-| NcD | out | digital | (4, 1, 12) | - | strongly powered output block |
+| L1 | in | hex | (1, 2, -1) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| L2 | in | hex | (3, 2, -1) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| L3 | in | hex | (1, 2, 6) | nsw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| L4 | in | hex | (1, 2, 5) | nsw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| cDin | in | digital | (2, 2, 3) | nsw | empty spot behind an input repeater (or under a weak-power block): dust/powered block here = on |
+| ndbl | in | digital | (7, 2, 2) | new | unused in V1 (gate held open, gating happens in the hubs) |
+| out | out | hex | (8, 2, 4) | - | strongly powered output block |
+| cD | out | digital | (3, 2, 8) | - | strongly powered output block |
+| NcD | out | digital | (4, 2, 11) | - | strongly powered output block |
 
 ## Timing
 
@@ -38,4 +38,4 @@ Instances in V1: `d.` at (32, 0, 31)
 
 ## Initial states to keep
 
-- (5, 1, 9): `barrel[facing=up,open=false]`
+- (5, 2, 8): `barrel[facing=up,open=false]`

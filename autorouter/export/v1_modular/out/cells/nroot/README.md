@@ -1,6 +1,6 @@
 # V1 cell `nroot`: N input stage (hex wire in, y1 + y3 roots)
 
-Size 7 x 4 x 1 (x, y, z), 12 blocks. Local x/z origin = min corner (including input spots); y is V1's (cell layer y=1, supports at y=0, under-floor torches lower).
+Size 7 x 4 x 1 (x, y, z) including input spots, 12 blocks. Local coordinates are the .schem frame (min corner of the cell blocks = 0,0,0); the cell layer is y=1. Input spots can lie just outside the schematic box.
 
 Instances in V1: `n.` at (-57, 0, 46)
 

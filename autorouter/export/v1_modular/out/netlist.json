@@ -23,8 +23,8 @@
   "a.": {
    "cell": "addl",
    "v1_origin": [
-    -33,
-    0,
+    -32,
+    -1,
     31
    ],
    "title": "Low ADD candidate + carry"
@@ -32,9 +32,9 @@
   "s.": {
    "cell": "subl",
    "v1_origin": [
-    -5,
-    0,
-    30
+    -4,
+    -1,
+    31
    ],
    "title": "Low SUB candidate + borrow"
   },
@@ -42,15 +42,15 @@
    "cell": "dbll",
    "v1_origin": [
     32,
-    0,
-    31
+    -1,
+    32
    ],
    "title": "Low DOUBLE candidate + cD"
   },
   "g.": {
    "cell": "highc",
    "v1_origin": [
-    60,
+    61,
     0,
     33
    ],
@@ -60,7 +60,7 @@
    "cell": "halfc",
    "v1_origin": [
     -7,
-    0,
+    -1,
     63
    ],
    "title": "HALF candidates (both digits)"
@@ -69,15 +69,15 @@
    "cell": "carry",
    "v1_origin": [
     94,
-    0,
-    31
+    -1,
+    32
    ],
    "title": "Carry/borrow flags cA, NcA, bS, NB"
   },
   "k.": {
    "cell": "flags2",
    "v1_origin": [
-    113,
+    114,
     0,
     31
    ],
@@ -87,7 +87,7 @@
    "cell": "ctrl",
    "v1_origin": [
     24,
-    0,
+    -1,
     -44
    ],
    "title": "Controller: edge detect, op latches, reject, write pulse, BUSY"

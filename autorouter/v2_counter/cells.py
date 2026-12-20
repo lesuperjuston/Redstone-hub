@@ -1,0 +1,131 @@
+"""V2 counter: the exported V1 cells as placer/router cells, and the V1 netlist as placer nets.
+
+Cells come from autorouter/export/v1_modular/out (block-identical to frozen V1). Changes for routing:
+* every used input spot gets a pin block (gray concrete), as V1's own router did: the wiring powers
+  the pin, the cell's comparator or repeater reads it (place_suite convention: port = pin block);
+* the controller and the settle hold are one rigid cell 'ctrl' (they share the nw source block);
+* the hub's nsub pin must only be weakly powered (latch dust touches it); the world model already
+  rejects any new power edge from a pin into cell dust, so a strongly powered pin cannot be routed.
+"""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+EXP = os.path.join(ROOT, 'autorouter', 'export', 'v1_modular', 'out')
+sys.path.insert(0, os.path.join(ROOT, 'autorouter'))
+sys.path.insert(0, os.path.join(ROOT, 'baseline', 'rs_v1'))
+from rsroute.place import CellSpec, PNet, Port  # noqa: E402
+from schem import Schematic  # noqa: E402
+
+PIN = 'minecraft:gray_concrete'
+
+# netlist criticality (placement weight; also the order the router sees them)
+CRIT = {'cand': 2.0, 'fb': 2.0, 'flag': 1.5, 'static': 1.0, 'ctrl': 3.0, 'n': 0.5, 'local': 1.0}
+
+
+def load_type(cell):
+    """Interface + blocks, shifted so that every cell's cell layer is y = 1 (the export frame is per cell)."""
+    d = os.path.join(EXP, 'cells', cell)
+    m = json.load(open(os.path.join(d, 'interface.json')))
+    s = Schematic.load(os.path.join(d, cell + '.schem'))
+    dy = 1 - m['cell_layer_y']
+    sh = lambda p: (p[0], p[1] + dy, p[2])
+    for p in m['ports']: p['pos'] = list(sh(p['pos']))
+    m['probes'] = {k: list(sh(v)) for k, v in m['probes'].items()}
+    m['v1_origin'] = [m['instances'][0]['v1_origin'][0], m['instances'][0]['v1_origin'][1] - dy, m['instances'][0]['v1_origin'][2]]
+    return m, {sh(k): v for k, v in s.blocks.items()}, {sh(k): v for k, v in s.entities.items()}
+
+
+def add_escape_stairs(B, ports):
+    """V1's own up-stairs from each controller output (asm/final.py): dust on the source block, a dust
+    staircase south up to y7, a repeater, then (V2) a strongly powered block at y7 that becomes the port.
+    The outputs sit deep inside the controller; without these the router cannot climb out over it."""
+    def put(p, st):
+        if p in B and B[p] != st: raise ValueError(('stair clash', p, B[p], st))
+        B[p] = st
+    def sup(p):
+        q = (p[0], p[1] - 1, p[2])
+        if q not in B: B[q] = PIN
+    for g in ('nadd', 'nsub', 'ndbl', 'nhalf', 'nw'):
+        x, y, z = ports[g].pos
+        put((x, 2, z), 'minecraft:redstone_wire')
+        for k in range(1, 6):
+            put((x, k + 2, z + k), 'minecraft:redstone_wire'); sup((x, k + 2, z + k))
+        put((x, 7, z + 6), 'minecraft:repeater[delay=1,facing=north]'); sup((x, 7, z + 6))
+        put((x, 7, z + 7), PIN)
+        ports[g] = Port(g, (x, 7, z + 7), 'out', 'dig')
+
+
+def netlist():
+    return json.load(open(os.path.join(EXP, 'netlist.json')))
+
+
+def build_cells():
+    """-> {instance name: CellSpec}, port map {netlist endpoint 'tag.port': (instance, port)}"""
+    nl = netlist()
+    used_in = {l for n in nl['nets'] for l in n['loads']}
+    cells, where, entities = {}, {}, {}
+    # instance origins in V1 coordinates (for merging ctrl + settle)
+    inst = nl['instances']
+    for tag, info in inst.items():
+        if tag == 'st.': continue
+        cell = info['cell']
+        m, blocks, ents = load_type(cell)
+        name = tag.rstrip('.') if tag != 'ctl.' else 'ctrl'
+        ports, probes = {}, {}
+        B = dict(blocks)
+        for p in m['ports']:
+            pos = tuple(p['pos'])
+            key = ('ctl.' if cell == 'ctrl' else tag) + p['name']
+            if p['dir'] == 'in' and p['type'] in ('hex', 'digital'):
+                if key not in used_in: continue
+                B[pos] = PIN
+            if p['type'] in ('hex', 'digital'):
+                ports[p['name']] = Port(p['name'], pos, p['dir'], 'hex' if p['type'] == 'hex' else 'dig')
+                where[key] = (name, p['name'])
+        for k, v in m['probes'].items(): probes[name + '.' + k] = tuple(v)
+        if cell == 'ctrl':
+            sm, sb, se = load_type('settle')
+            off = [sm['v1_origin'][i] - m['v1_origin'][i] for i in (0, 1, 2)]
+            assert off[1] == 0
+            for q, st in sb.items():
+                qq = (q[0] + off[0], q[1], q[2] + off[2])
+                if qq in B and B[qq] != st: raise ValueError(('settle clash', qq))
+                B[qq] = st
+            for q, e in se.items(): ents[(q[0] + off[0], q[1], q[2] + off[2])] = e
+            for p in sm['ports']:
+                if p['name'] == 'OUT':
+                    pos = (p['pos'][0] + off[0], p['pos'][1], p['pos'][2] + off[2])
+                    ports['settle_out'] = Port('settle_out', pos, 'out', 'dig'); where['st.OUT'] = (name, 'settle_out')
+            for k, v in sm['probes'].items(): probes['st.' + k] = (v[0] + off[0], v[1], v[2] + off[2])
+        if cell == 'ctrl':
+            add_escape_stairs(B, ports)
+        cells[name] = CellSpec(name, B, ports, probes)
+        entities[name] = ents
+    return cells, where, entities
+
+
+def build_nets(where):
+    nl = netlist()
+    out = []
+    for n in nl['nets']:
+        c = n['critical']
+        cls = ('ctrl' if n['net'] in ('nadd', 'nsub', 'ndbl', 'nhalf', 'nw') else
+               'cand' if n['net'] in ('a.out', 's.out', 'd.out', 'f.outL', 'g.add', 'g.sub', 'g.dbl', 'f.outH') else
+               'fb' if n['net'] in ('L', 'H') else 'n' if n['net'] == 'n' else
+               'static' if n['net'] in ('FA', 'FD', 'ZC') else 'local' if n['net'] in ('settle', 'rx') else 'flag')
+        drv = n['driver'].split('|')[0]
+        if drv == 'n.n1': drv_ep = ('n', 'n1')
+        else: drv_ep = where[drv]
+        loads = [where[l] for l in n['loads']]
+        kind = 'hex' if n['type'] == 'hex' else 'dig'
+        # digital fan-out: one net per load from the same source block (a digital source has free faces,
+        # and rsroute V0.2 grows digital trees poorly over long spans; separate nets also align per hub)
+        groups = [(n['net'], loads)] if kind == 'hex' or len(loads) == 1 else \
+            [(n['net'] + '@' + l, [ld]) for l, ld in zip(n['loads'], loads)]
+        for nm, ls in groups:
+            out.append(PNet(nm, kind, drv_ep, ls, criticality=CRIT[cls], min_pulse_rt=2 if n['net'] == 'nw' else None))
+            out[-1].cls = cls; out[-1].logical = n['net']
+    return out

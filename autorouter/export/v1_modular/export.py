@@ -83,8 +83,9 @@ def nroot(a, x, z):
 
 def cell_doc(m):
     L = ['# V1 cell `%s`: %s' % (m['cell'], m['title']), '',
-         'Size %d x %d x %d (x, y, z), %d blocks. Local x/z origin = min corner (including input spots); y is V1\'s (cell layer y=1, supports at y=0, '
-         'under-floor torches lower).' % (*m['size'], m['blocks']), '',
+         'Size %d x %d x %d (x, y, z) including input spots, %d blocks. Local coordinates are the .schem frame (min corner of '
+         'the cell blocks = 0,0,0); the cell layer is y=%d. Input spots can lie just outside the schematic box.'
+         % (*m['size'], m['blocks'], m['cell_layer_y']), '',
          'Instances in V1: ' + ', '.join('`%s` at %s' % (i['tag'], tuple(i['v1_origin'])) for i in m['instances']), '',
          '## Files', '',
          '- `%s.schem`: the cell exactly as V1 runs it (test sources removed, inputs left open for wiring).' % m['cell'],
@@ -167,7 +168,8 @@ def main():
         pts = list(a.s.blocks) + [(x, 1, z) for x, z in list(a.hex.values()) + list(a.dig.values())]
         xs = [k[0] for k in pts]; ys = [k[1] for k in pts]; zs = [k[2] for k in pts]
         box = (min(xs), min(ys), min(zs), max(xs), max(ys), max(zs))
-        org = (box[0], 0, box[2])       # x/z from the min corner (incl. input spots); y stays V1's (cell layer y=1)
+        bx = [k for k in a.s.blocks]
+        org = (min(k[0] for k in bx), min(k[1] for k in bx), min(k[2] for k in bx))   # = the .schem frame
         loc = lambda p, org=org: [p[0] - org[0], p[1] - org[1], p[2] - org[2]]
         ports = []
         occupied = {(k[0], k[2]) for k in a.s.blocks if k[1] == 1}
@@ -230,6 +232,9 @@ def main():
             assert shifted == ref['_blocks'], 'instances of %s differ' % cell
             ref['instances'].append(inst); continue
         types[cell] = {'cell': cell, 'title': title, 'size': [box[3] - box[0] + 1, box[4] - box[1] + 1, box[5] - box[2] + 1],
+                       'frame': 'local = V1 position - v1_origin (the .schem frame: min corner of the cell blocks). '
+                                'Input spots can lie just outside the schematic box (negative or larger coordinates).',
+                       'cell_layer_y': 1 - org[1],
                        'ports': ports, 'probes': probes, 'special_states': init, 'instances': [inst],
                        '_blocks': {tuple(loc(k)): st for k, st in a.s.blocks.items()}, '_ents': {}}
         for k, e in a.s.entities.items(): types[cell]['_ents'][tuple(loc(k))] = e

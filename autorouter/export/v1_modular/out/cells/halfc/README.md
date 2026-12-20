@@ -1,8 +1,8 @@
 # V1 cell `halfc`: HALF candidates (both digits)
 
-Size 44 x 4 x 8 (x, y, z), 223 blocks. Local x/z origin = min corner (including input spots); y is V1's (cell layer y=1, supports at y=0, under-floor torches lower).
+Size 44 x 4 x 8 (x, y, z) including input spots, 223 blocks. Local coordinates are the .schem frame (min corner of the cell blocks = 0,0,0); the cell layer is y=2. Input spots can lie just outside the schematic box.
 
-Instances in V1: `f.` at (-7, 0, 63)
+Instances in V1: `f.` at (-7, -1, 63)
 
 ## Files
 
@@ -14,13 +14,13 @@ Instances in V1: `f.` at (-7, 0, 63)
 
 | Port | Dir | Type | Local pos (x,y,z) | Open faces | Notes |
 |---|---|---|---|---|---|
-| H1 | in | hex | (43, 1, 2) | nse | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| H2 | in | hex | (25, 1, 0) | nw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| L1 | in | hex | (0, 1, 2) | nsw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| nhalf | in | digital | (28, 1, 4) | se | unused in V1 (gate held open, gating happens in the hubs) |
-| nhalf2 | in | digital | (17, 1, 7) | sew | unused in V1 (gate held open, gating happens in the hubs) |
-| outL | out | hex | (16, 1, 5) | - | strongly powered output block |
-| outH | out | hex | (26, 1, 5) | - | strongly powered output block |
+| H1 | in | hex | (43, 2, 2) | nse | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| H2 | in | hex | (25, 2, 0) | nw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| L1 | in | hex | (0, 2, 2) | nsw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| nhalf | in | digital | (28, 2, 4) | se | unused in V1 (gate held open, gating happens in the hubs) |
+| nhalf2 | in | digital | (17, 2, 7) | sew | unused in V1 (gate held open, gating happens in the hubs) |
+| outL | out | hex | (16, 2, 5) | - | strongly powered output block |
+| outH | out | hex | (26, 2, 5) | - | strongly powered output block |
 
 ## Timing
 
@@ -36,20 +36,20 @@ Instances in V1: `f.` at (-7, 0, 63)
 
 ## Initial states to keep
 
-- (26, 1, 0): `barrel[facing=up,open=false]`
-- (42, 1, 1): `barrel[facing=up,open=false]`
-- (28, 1, 2): `barrel[facing=up,open=false]`
-- (32, 1, 2): `barrel[facing=up,open=false]`
-- (34, 1, 2): `barrel[facing=up,open=false]`
-- (36, 1, 2): `barrel[facing=up,open=false]`
-- (38, 1, 2): `barrel[facing=up,open=false]`
-- (40, 1, 2): `barrel[facing=up,open=false]`
-- (17, 1, 0): `barrel[facing=up,open=false]`
-- (1, 1, 1): `barrel[facing=up,open=false]`
-- (15, 1, 2): `barrel[facing=up,open=false]`
-- (11, 1, 2): `barrel[facing=up,open=false]`
-- (9, 1, 2): `barrel[facing=up,open=false]`
-- (7, 1, 2): `barrel[facing=up,open=false]`
-- (5, 1, 2): `barrel[facing=up,open=false]`
-- (3, 1, 2): `barrel[facing=up,open=false]`
-- (19, 1, 2): `barrel[facing=up,open=false]`
+- (26, 2, 0): `barrel[facing=up,open=false]`
+- (42, 2, 1): `barrel[facing=up,open=false]`
+- (28, 2, 2): `barrel[facing=up,open=false]`
+- (32, 2, 2): `barrel[facing=up,open=false]`
+- (34, 2, 2): `barrel[facing=up,open=false]`
+- (36, 2, 2): `barrel[facing=up,open=false]`
+- (38, 2, 2): `barrel[facing=up,open=false]`
+- (40, 2, 2): `barrel[facing=up,open=false]`
+- (17, 2, 0): `barrel[facing=up,open=false]`
+- (1, 2, 1): `barrel[facing=up,open=false]`
+- (15, 2, 2): `barrel[facing=up,open=false]`
+- (11, 2, 2): `barrel[facing=up,open=false]`
+- (9, 2, 2): `barrel[facing=up,open=false]`
+- (7, 2, 2): `barrel[facing=up,open=false]`
+- (5, 2, 2): `barrel[facing=up,open=false]`
+- (3, 2, 2): `barrel[facing=up,open=false]`
+- (19, 2, 2): `barrel[facing=up,open=false]`

@@ -1,0 +1,126 @@
+"""V2 counter proposal: automatic placement + routing of the exported V1 cells with Autorouter V0.2.
+
+  python3 -I autorouter/v2_counter/propose.py place          # placement only (fast), prints the floorplan
+  python3 -I autorouter/v2_counter/propose.py route          # placement + full routing + timing estimate
+
+Writes out/<name>.schem/.json (probes in the V1 harness format) and out/<name>.report.json.
+Nothing here is the full V2 build: J reviews this proposal first.
+"""
+import json
+import os
+import pickle
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from cells import ROOT, build_cells, build_nets  # noqa: E402
+from rsroute.place import Placer, rot_state  # noqa: E402
+from rsroute.router import DIG_PROFILE, HEX_PROFILE_H03, Router  # noqa: E402
+from schem import Schematic  # noqa: E402
+
+OUT = os.path.join(HERE, 'out')
+SEEDS = [int(s) for s in os.environ.get('SEEDS', '1,2,3,4,5,6').split(',')]
+ITERS = int(os.environ.get('ITERS', 40000))
+HALO = int(os.environ.get('HALO', 3))
+REGION = (0, 0, int(os.environ.get('RW', 90)), int(os.environ.get('RD', 90)))
+
+
+def place(seed):
+    cells, where, ents = build_cells()
+    nets = build_nets(where)
+    pl = Placer(list(cells.values()), nets, REGION, halo=HALO, seed=seed, h03=True)
+    pl.W_AREA = float(os.environ.get('W_AREA', 0.004))
+    pl.initial()
+    pl.anneal(ITERS)
+    legal = pl.legalize()
+    return pl, cells, nets, ents, legal
+
+
+def floorplan(pl):
+    fps = {nm: pl.cells[nm].footprint(*pl.pos[nm]) for nm in pl.cells}
+    x0 = min(f[0] for f in fps.values()); z0 = min(f[1] for f in fps.values())
+    x1 = max(f[2] for f in fps.values()); z1 = max(f[3] for f in fps.values())
+    g = [['.'] * (x1 - x0 + 1) for _ in range(z1 - z0 + 1)]
+    for i, (nm, f) in enumerate(fps.items()):
+        ch = nm[0].upper() if nm not in ('hL', 'hH') else ('L' if nm == 'hL' else 'H')
+        if nm == 'ctrl': ch = '#'
+        if nm == 'c': ch = 'Y'
+        if nm == 'n': ch = 'N'
+        for z in range(f[1], f[3] + 1):
+            for x in range(f[0], f[2] + 1): g[z - z0][x - x0] = ch
+    return (x1 - x0 + 1, z1 - z0 + 1), '\n'.join(''.join(r) for r in g[::2])   # every 2nd row (aspect)
+
+
+def net_estimates(pl, nets):
+    rows = []
+    for n in nets:
+        pts = [pl.port_pos(c, p) for c, p in [n.driver] + n.loads]
+        d0 = pts[0]
+        worst = max(abs(q[0] - d0[0]) + abs(q[2] - d0[2]) for q in pts[1:])
+        rows.append((n.name, n.kind, worst, round(pl._span_rt(worst) if n.kind == 'hex' else worst / 15.0, 1)))
+    return rows
+
+
+def main(mode):
+    os.makedirs(OUT, exist_ok=True)
+    best = None
+    for seed in SEEDS:
+        t = time.time()
+        pl, cells, nets, ents, legal = place(seed)
+        c = pl.cost()[0]
+        (w, d), _ = floorplan(pl)
+        print(f'seed {seed}: legal {legal} cost {c:.1f} footprint {w}x{d} ({time.time() - t:.1f}s)', flush=True)
+        if legal and (best is None or c < best[0]): best = (c, seed, pl, cells, nets, ents)
+    c, seed, pl, cells, nets, ents = best
+    (w, d), art = floorplan(pl)
+    print(f'best seed {seed}: footprint {w} x {d}\n{art}')
+    for r in net_estimates(pl, nets): print('  net %-7s %-3s span %3d  est %4.1f rt' % r)
+    meta = dict(seed=seed, footprint=[w, d], pos={k: list(v) for k, v in pl.pos.items()},
+                est=net_estimates(pl, nets))
+    if mode == 'place':
+        json.dump(meta, open(os.path.join(OUT, 'place.json'), 'w'), indent=1); return
+    wld, rnets, probes = pl.build(bounds_margin=6, y_range=(0, 10))
+    crit = {n.name: n.criticality for n in nets}
+    order = [n.name for n in sorted(nets, key=lambda n: -crit[n.name])]
+    R = Router(wld, rnets, profile=HEX_PROFILE_H03 + DIG_PROFILE, max_expand=int(os.environ.get('RS_EXPAND', 80000)),
+               max_iters=int(os.environ.get('RS_ITERS', 8)), log=lambda *a: print(*a, flush=True))
+    t = time.time()
+    failed = R.run(order=order, restarts=int(os.environ.get('RS_RESTARTS', 3)))
+    meta['route_s'] = round(time.time() - t, 1)
+    meta['failed'] = [n.name for n in failed]
+    # write timing: the latch captures D at the end of the 2 rt nw pulse. The controller drops NWL 4 rt
+    # after NA (V1: NA 7 rt, NWL 11 rt) and the hub needs 3 rt from gate open to D, so at each hub the nw
+    # wire may be at most 2 rt faster than its slowest NA wire (V1 needed 13 rt of hand padding for this).
+    if not failed:
+        groups, need = [], {}
+        for h in ('hL', 'hH'):
+            na = [R.nets[f'{g}@{h}.{g}'] for g in ('nadd', 'nsub', 'ndbl', 'nhalf')]
+            slow = max(max(n.arrival.values()) for n in na)
+            nw = R.nets[f'nw@{h}.nw']; t_nw = max(nw.arrival.values())
+            need[h] = dict(slowest_na=slow, nw=t_nw, min_nw=slow - 2 + int(os.environ.get('W_MARGIN', 1)))
+            if t_nw < need[h]['min_nw']:
+                groups.append(([(nw.name, nw.sinks[0])], need[h]['min_nw']))
+        meta['write_timing_before'] = need
+        meta['align'] = [R.align([g], target=T) for g, T in groups]
+        for h in ('hL', 'hH'):
+            need[h]['nw_after'] = max(R.nets[f'nw@{h}.nw'].arrival.values())
+        print('write timing', json.dumps(need), flush=True)
+        meta['report'] = R.report()
+    meta['report'] = R.report()
+    meta['stats'] = R.stats
+    print(json.dumps({k: meta[k] for k in ('route_s', 'failed')}), flush=True)
+    s = Schematic(); s.name, s.author = 'counter_v2_proposal', 'Claude'
+    s.blocks = dict(wld.blocks)
+    for nm, e in ents.items():
+        x, z, k = pl.pos[nm]
+        for q, v in e.items(): s.entities[cells[nm].world_pos(q, x, z, k)] = v
+    s.save(os.path.join(OUT, 'v2_proposal.schem'))
+    json.dump({'probes': {k: list(v) for k, v in probes.items()}}, open(os.path.join(OUT, 'v2_proposal.json'), 'w'))
+    json.dump(meta, open(os.path.join(OUT, 'v2_proposal.report.json'), 'w'), indent=1, default=str)
+    R.log = None
+    pickle.dump((pl.pos, wld, rnets), open(os.path.join(OUT, 'v2_proposal.pkl'), 'wb'))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1] if len(sys.argv) > 1 else 'place')

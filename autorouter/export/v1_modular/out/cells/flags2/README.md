@@ -1,8 +1,8 @@
 # V1 cell `flags2`: Static clamp flags FA, FD, ZC
 
-Size 8 x 2 x 13 (x, y, z), 39 blocks. Local x/z origin = min corner (including input spots); y is V1's (cell layer y=1, supports at y=0, under-floor torches lower).
+Size 8 x 2 x 13 (x, y, z) including input spots, 39 blocks. Local coordinates are the .schem frame (min corner of the cell blocks = 0,0,0); the cell layer is y=1. Input spots can lie just outside the schematic box.
 
-Instances in V1: `k.` at (113, 0, 31)
+Instances in V1: `k.` at (114, 0, 31)
 
 ## Files
 
@@ -14,14 +14,14 @@ Instances in V1: `k.` at (113, 0, 31)
 
 | Port | Dir | Type | Local pos (x,y,z) | Open faces | Notes |
 |---|---|---|---|---|---|
-| H1 | in | hex | (0, 1, 2) | nsw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| H2 | in | hex | (0, 1, 6) | nsw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| H3 | in | hex | (3, 1, 9) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| bS | in | digital | (1, 1, 12) | nsw | empty spot behind an input repeater (or under a weak-power block): dust/powered block here = on |
-| ncA | in | digital | (4, 1, 4) | sew | empty spot behind an input repeater (or under a weak-power block): dust/powered block here = on |
-| FA | out | digital | (7, 1, 2) | - | strongly powered output block |
-| FD | out | digital | (5, 1, 6) | - | strongly powered output block |
-| ZC | out | digital | (6, 1, 12) | - | strongly powered output block |
+| H1 | in | hex | (-1, 1, 2) | nsw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| H2 | in | hex | (-1, 1, 6) | nsw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| H3 | in | hex | (2, 1, 9) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| bS | in | digital | (0, 1, 12) | nsw | empty spot behind an input repeater (or under a weak-power block): dust/powered block here = on |
+| ncA | in | digital | (3, 1, 4) | sew | empty spot behind an input repeater (or under a weak-power block): dust/powered block here = on |
+| FA | out | digital | (6, 1, 2) | - | strongly powered output block |
+| FD | out | digital | (4, 1, 6) | - | strongly powered output block |
+| ZC | out | digital | (5, 1, 12) | - | strongly powered output block |
 
 ## Timing
 
@@ -37,5 +37,5 @@ Instances in V1: `k.` at (113, 0, 31)
 
 ## Initial states to keep
 
-- (2, 1, 0): `barrel[facing=up,open=false]`
-- (2, 1, 4): `barrel[facing=up,open=false]`
+- (1, 1, 0): `barrel[facing=up,open=false]`
+- (1, 1, 4): `barrel[facing=up,open=false]`

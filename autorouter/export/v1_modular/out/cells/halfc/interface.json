@@ -6,6 +6,8 @@
   4,
   8
  ],
+ "frame": "local = V1 position - v1_origin (the .schem frame: min corner of the cell blocks). Input spots can lie just outside the schematic box (negative or larger coordinates).",
+ "cell_layer_y": 2,
  "ports": [
   {
    "name": "H1",
@@ -13,7 +15,7 @@
    "type": "hex",
    "pos": [
     43,
-    1,
+    2,
     2
    ],
    "open_faces": [
@@ -29,7 +31,7 @@
    "type": "hex",
    "pos": [
     25,
-    1,
+    2,
     0
    ],
    "open_faces": [
@@ -44,7 +46,7 @@
    "type": "hex",
    "pos": [
     0,
-    1,
+    2,
     2
    ],
    "open_faces": [
@@ -60,7 +62,7 @@
    "type": "digital",
    "pos": [
     28,
-    1,
+    2,
     4
    ],
    "open_faces": [
@@ -76,7 +78,7 @@
    "type": "digital",
    "pos": [
     17,
-    1,
+    2,
     7
    ],
    "open_faces": [
@@ -93,7 +95,7 @@
    "type": "hex",
    "pos": [
     16,
-    1,
+    2,
     5
    ],
    "role": "strongly powered output block"
@@ -104,7 +106,7 @@
    "type": "hex",
    "pos": [
     26,
-    1,
+    2,
     5
    ],
    "role": "strongly powered output block"
@@ -113,45 +115,45 @@
  "probes": {
   "outH": [
    26,
-   1,
+   2,
    5
   ],
   "odd": [
    23,
-   1,
+   2,
    4
   ],
   "outL": [
    16,
-   1,
+   2,
    5
   ]
  },
  "special_states": {
-  "26, 1, 0": "minecraft:barrel[facing=up,open=false]",
-  "42, 1, 1": "minecraft:barrel[facing=up,open=false]",
-  "28, 1, 2": "minecraft:barrel[facing=up,open=false]",
-  "32, 1, 2": "minecraft:barrel[facing=up,open=false]",
-  "34, 1, 2": "minecraft:barrel[facing=up,open=false]",
-  "36, 1, 2": "minecraft:barrel[facing=up,open=false]",
-  "38, 1, 2": "minecraft:barrel[facing=up,open=false]",
-  "40, 1, 2": "minecraft:barrel[facing=up,open=false]",
-  "17, 1, 0": "minecraft:barrel[facing=up,open=false]",
-  "1, 1, 1": "minecraft:barrel[facing=up,open=false]",
-  "15, 1, 2": "minecraft:barrel[facing=up,open=false]",
-  "11, 1, 2": "minecraft:barrel[facing=up,open=false]",
-  "9, 1, 2": "minecraft:barrel[facing=up,open=false]",
-  "7, 1, 2": "minecraft:barrel[facing=up,open=false]",
-  "5, 1, 2": "minecraft:barrel[facing=up,open=false]",
-  "3, 1, 2": "minecraft:barrel[facing=up,open=false]",
-  "19, 1, 2": "minecraft:barrel[facing=up,open=false]"
+  "26, 2, 0": "minecraft:barrel[facing=up,open=false]",
+  "42, 2, 1": "minecraft:barrel[facing=up,open=false]",
+  "28, 2, 2": "minecraft:barrel[facing=up,open=false]",
+  "32, 2, 2": "minecraft:barrel[facing=up,open=false]",
+  "34, 2, 2": "minecraft:barrel[facing=up,open=false]",
+  "36, 2, 2": "minecraft:barrel[facing=up,open=false]",
+  "38, 2, 2": "minecraft:barrel[facing=up,open=false]",
+  "40, 2, 2": "minecraft:barrel[facing=up,open=false]",
+  "17, 2, 0": "minecraft:barrel[facing=up,open=false]",
+  "1, 2, 1": "minecraft:barrel[facing=up,open=false]",
+  "15, 2, 2": "minecraft:barrel[facing=up,open=false]",
+  "11, 2, 2": "minecraft:barrel[facing=up,open=false]",
+  "9, 2, 2": "minecraft:barrel[facing=up,open=false]",
+  "7, 2, 2": "minecraft:barrel[facing=up,open=false]",
+  "5, 2, 2": "minecraft:barrel[facing=up,open=false]",
+  "3, 2, 2": "minecraft:barrel[facing=up,open=false]",
+  "19, 2, 2": "minecraft:barrel[facing=up,open=false]"
  },
  "instances": [
   {
    "tag": "f.",
    "v1_origin": [
     -7,
-    0,
+    -1,
     63
    ],
    "title": "HALF candidates (both digits)"

@@ -6,6 +6,8 @@
   3,
   12
  ],
+ "frame": "local = V1 position - v1_origin (the .schem frame: min corner of the cell blocks). Input spots can lie just outside the schematic box (negative or larger coordinates).",
+ "cell_layer_y": 1,
  "ports": [
   {
    "name": "a",

@@ -6,6 +6,8 @@
   3,
   13
  ],
+ "frame": "local = V1 position - v1_origin (the .schem frame: min corner of the cell blocks). Input spots can lie just outside the schematic box (negative or larger coordinates).",
+ "cell_layer_y": 2,
  "ports": [
   {
    "name": "L1",
@@ -13,8 +15,8 @@
    "type": "hex",
    "pos": [
     1,
-    1,
-    0
+    2,
+    -1
    ],
    "open_faces": [
     "n",
@@ -29,8 +31,8 @@
    "type": "hex",
    "pos": [
     3,
-    1,
-    0
+    2,
+    -1
    ],
    "open_faces": [
     "n",
@@ -45,8 +47,8 @@
    "type": "hex",
    "pos": [
     1,
-    1,
-    7
+    2,
+    6
    ],
    "open_faces": [
     "n",
@@ -61,8 +63,8 @@
    "type": "hex",
    "pos": [
     1,
-    1,
-    6
+    2,
+    5
    ],
    "open_faces": [
     "n",
@@ -77,8 +79,8 @@
    "type": "digital",
    "pos": [
     2,
-    1,
-    4
+    2,
+    3
    ],
    "open_faces": [
     "n",
@@ -93,8 +95,8 @@
    "type": "digital",
    "pos": [
     7,
-    1,
-    3
+    2,
+    2
    ],
    "open_faces": [
     "n",
@@ -110,8 +112,8 @@
    "type": "hex",
    "pos": [
     8,
-    1,
-    5
+    2,
+    4
    ],
    "role": "strongly powered output block"
   },
@@ -121,8 +123,8 @@
    "type": "digital",
    "pos": [
     3,
-    1,
-    9
+    2,
+    8
    ],
    "role": "strongly powered output block"
   },
@@ -132,8 +134,8 @@
    "type": "digital",
    "pos": [
     4,
-    1,
-    12
+    2,
+    11
    ],
    "role": "strongly powered output block"
   }
@@ -141,30 +143,30 @@
  "probes": {
   "out": [
    8,
-   1,
-   5
+   2,
+   4
   ],
   "NcD": [
    4,
-   1,
-   12
+   2,
+   11
   ],
   "cD": [
    3,
-   1,
-   9
+   2,
+   8
   ]
  },
  "special_states": {
-  "5, 1, 9": "minecraft:barrel[facing=up,open=false]"
+  "5, 2, 8": "minecraft:barrel[facing=up,open=false]"
  },
  "instances": [
   {
    "tag": "d.",
    "v1_origin": [
     32,
-    0,
-    31
+    -1,
+    32
    ],
    "title": "Low DOUBLE candidate + cD"
   }

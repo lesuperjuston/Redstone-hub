@@ -1,8 +1,8 @@
 # V1 cell `subl`: Low SUB candidate + borrow
 
-Size 9 x 4 x 7 (x, y, z), 36 blocks. Local x/z origin = min corner (including input spots); y is V1's (cell layer y=1, supports at y=0, under-floor torches lower).
+Size 9 x 4 x 7 (x, y, z) including input spots, 36 blocks. Local coordinates are the .schem frame (min corner of the cell blocks = 0,0,0); the cell layer is y=2. Input spots can lie just outside the schematic box.
 
-Instances in V1: `s.` at (-5, 0, 30)
+Instances in V1: `s.` at (-4, -1, 31)
 
 ## Files
 
@@ -14,14 +14,14 @@ Instances in V1: `s.` at (-5, 0, 30)
 
 | Port | Dir | Type | Local pos (x,y,z) | Open faces | Notes |
 |---|---|---|---|---|---|
-| L1 | in | hex | (4, 1, 1) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| L2 | in | hex | (8, 1, 1) | nse | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| L3 | in | hex | (3, 1, 4) | sw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| n1 | in | hex | (0, 1, 3) | nsw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| n2 | in | hex | (6, 1, 0) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| n3 | in | hex | (4, 1, 6) | sw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
-| nsub | in | digital | (7, 1, 5) | nse | unused in V1 (gate held open, gating happens in the hubs) |
-| out | out | hex | (5, 1, 6) | - | strongly powered output block |
+| L1 | in | hex | (3, 2, 0) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| L2 | in | hex | (7, 2, 0) | nse | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| L3 | in | hex | (2, 2, 3) | sw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| n1 | in | hex | (-1, 2, 2) | nsw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| n2 | in | hex | (5, 2, -1) | new | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| n3 | in | hex | (3, 2, 5) | sw | empty spot: the wiring places a block here powered to the exact value; a cell comparator reads it |
+| nsub | in | digital | (6, 2, 4) | nse | unused in V1 (gate held open, gating happens in the hubs) |
+| out | out | hex | (4, 2, 5) | - | strongly powered output block |
 
 ## Timing
 

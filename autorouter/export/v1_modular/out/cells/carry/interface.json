@@ -6,6 +6,8 @@
   3,
   8
  ],
+ "frame": "local = V1 position - v1_origin (the .schem frame: min corner of the cell blocks). Input spots can lie just outside the schematic box (negative or larger coordinates).",
+ "cell_layer_y": 2,
  "ports": [
   {
    "name": "L1",
@@ -13,8 +15,8 @@
    "type": "hex",
    "pos": [
     1,
-    1,
-    0
+    2,
+    -1
    ],
    "open_faces": [
     "n",
@@ -29,8 +31,8 @@
    "type": "hex",
    "pos": [
     6,
-    1,
-    2
+    2,
+    1
    ],
    "open_faces": [
     "n",
@@ -45,8 +47,8 @@
    "type": "hex",
    "pos": [
     2,
-    1,
-    0
+    2,
+    -1
    ],
    "open_faces": [
     "n",
@@ -61,8 +63,8 @@
    "type": "hex",
    "pos": [
     8,
-    1,
-    0
+    2,
+    -1
    ],
    "open_faces": [
     "n",
@@ -77,8 +79,8 @@
    "type": "digital",
    "pos": [
     2,
-    1,
-    4
+    2,
+    3
    ],
    "role": "strongly powered output block"
   },
@@ -88,8 +90,8 @@
    "type": "digital",
    "pos": [
     2,
-    1,
-    7
+    2,
+    6
    ],
    "role": "strongly powered output block"
   },
@@ -99,8 +101,8 @@
    "type": "digital",
    "pos": [
     8,
-    1,
-    4
+    2,
+    3
    ],
    "role": "strongly powered output block"
   },
@@ -110,8 +112,8 @@
    "type": "digital",
    "pos": [
     8,
-    1,
-    7
+    2,
+    6
    ],
    "role": "strongly powered output block"
   }
@@ -119,23 +121,23 @@
  "probes": {
   "cA": [
    2,
-   1,
-   4
+   2,
+   3
   ],
   "NcA": [
    2,
-   1,
-   7
+   2,
+   6
   ],
   "bS": [
    8,
-   1,
-   4
+   2,
+   3
   ],
   "NB": [
    8,
-   1,
-   7
+   2,
+   6
   ]
  },
  "special_states": {},
@@ -144,8 +146,8 @@
    "tag": "c.",
    "v1_origin": [
     94,
-    0,
-    31
+    -1,
+    32
    ],
    "title": "Carry/borrow flags cA, NcA, bS, NB"
   }

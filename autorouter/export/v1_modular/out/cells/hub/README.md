@@ -1,6 +1,6 @@
 # V1 cell `hub`: Low-digit hub (clamp, op gates, max merge, hex latch)
 
-Size 11 x 3 x 12 (x, y, z), 64 blocks. Local x/z origin = min corner (including input spots); y is V1's (cell layer y=1, supports at y=0, under-floor torches lower).
+Size 11 x 3 x 12 (x, y, z) including input spots, 64 blocks. Local coordinates are the .schem frame (min corner of the cell blocks = 0,0,0); the cell layer is y=1. Input spots can lie just outside the schematic box.
 
 Instances in V1: `hL.` at (3, 0, 2), `hH.` at (63, 0, 2)
 
