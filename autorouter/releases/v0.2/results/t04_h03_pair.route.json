@@ -1,0 +1,64 @@
+{
+ "fixture": "t04_h03_pair",
+ "routed": 2,
+ "nets": 2,
+ "failed": [],
+ "lint": 0,
+ "lint_first": [],
+ "seconds": 85.88,
+ "stats": {
+  "iterations": 1,
+  "ripups": 0,
+  "searches": 2,
+  "expansions": 9947,
+  "seconds": 85.88,
+  "attempts": 2,
+  "order": [
+   "P0",
+   "P1"
+  ],
+  "first_pass_failed": []
+ },
+ "report": [
+  {
+   "net": "P0",
+   "kind": "hex",
+   "routed": true,
+   "sinks": 1,
+   "blocks": 188,
+   "macros": {
+    "H02a": 3,
+    "H01": 1,
+    "H03": 1
+   },
+   "max_rt": 7,
+   "min_rt": 7,
+   "skew_rt": 0,
+   "blockers": {}
+  },
+  {
+   "net": "P1",
+   "kind": "hex",
+   "routed": true,
+   "sinks": 1,
+   "blocks": 188,
+   "macros": {
+    "H02a": 3,
+    "H01": 1,
+    "H03": 1
+   },
+   "max_rt": 7,
+   "min_rt": 7,
+   "skew_rt": 0,
+   "blockers": {}
+  }
+ ],
+ "manual_interventions": 0,
+ "align": null,
+ "size": [
+  68,
+  2,
+  17
+ ],
+ "blocks": 756
+}

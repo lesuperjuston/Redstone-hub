@@ -7,7 +7,7 @@
  "failed": [],
  "lint": 0,
  "lint_first": [],
- "seconds": 1572.9,
+ "seconds": 1693.1,
  "report": [
   {
    "net": "g.cA",
@@ -62,7 +62,7 @@
   "ripups": 7,
   "searches": 43,
   "expansions": 1269564,
-  "seconds": 1572.86,
+  "seconds": 1693.1,
   "rollbacks": 9,
   "stalls": 3,
   "attempts": 4,
@@ -77,5 +77,5 @@
    "g.cA"
   ]
  },
- "scratch": "/tmp/v1frozen_v7kf3u7l"
+ "scratch": "/tmp/v1frozen_j5md5ljt"
 }
