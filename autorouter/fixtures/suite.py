@@ -137,17 +137,30 @@ def t04_h03_pair():
     return f
 
 
+@fixture
+def a01_align_bus():
+    """Timing alignment: 3 hex lanes with different lengths into one receiver column, plus a short
+    digital strobe; all four must arrive together (the strobe's 2 rt pulse rule limits its repeaters)."""
+    f = Fixture('a01_align_bus', (-3, 0, -4, 40, 4, 20))
+    for i, (x0, z) in enumerate(((0, 0), (12, 6), (22, 12))):
+        f.nets.append(Net(f'B{i}', 'hex', f.hex_source(f'B{i}', (x0, 1, z), E), [f.hex_sink(f'B{i}', (34, 1, z), E, 0)]))
+    f.nets.append(Net('s', 'dig', f.dig_source('s', (26, 1, 17)), [f.dig_sink('s', (34, 1, 17), E, 0)], min_pulse_rt=2))
+    f.align = [[('B0', (34, 1, 0)), ('B1', (34, 1, 6)), ('B2', (34, 1, 12)), ('s', (34, 1, 17))]]
+    return f
+
+
 def build(name, save=True):
     f = FIX[name]()
     t = time.time()
     r = Router(f.w, f.nets, profile=getattr(f, 'profile', None), log=lambda *a: print(*a, flush=True))
     failed = r.run()
     secs = time.time() - t
+    align = r.align(f.align) if getattr(f, 'align', None) and not failed else None
     nets = {n.name: ([n.source], n.sinks) for n in f.nets if n.routed}
     lint = f.w.lint(nets)
     res = dict(fixture=name, routed=len(f.nets) - len(failed), nets=len(f.nets), failed=[n.name for n in failed],
                lint=len(lint), lint_first=[str(x) for x in lint[:5]], seconds=round(secs, 2), stats=r.stats,
-               report=r.report(), manual_interventions=0)
+               report=r.report(), manual_interventions=0, align=align)
     if save:
         os.makedirs(OUT, exist_ok=True)
         lo, hi = f.save(os.path.join(OUT, name + '.schem'))
@@ -163,4 +176,6 @@ if __name__ == '__main__':
         print(f"{nm:24s} routed {res['routed']}/{res['nets']}  lint {res['lint']}  {res['seconds']}s  "
               + '  '.join(f"{r['net']}:{r['max_rt']}rt" for r in res['report']))
         if res['lint']: print('   lint:', res['lint_first'])
+        for g in res.get('align') or []:
+            print(f"   align: target {g['target_rt']} rt, skew {g['skew_before']} -> {g['skew_after']} rt, rerouted {g['rerouted']} failed {g['failed']}")
         json.dump(res, open(os.path.join(OUT, nm + '.route.json'), 'w'), indent=1)

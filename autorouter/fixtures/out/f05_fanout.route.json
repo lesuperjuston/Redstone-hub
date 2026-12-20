@@ -5,13 +5,13 @@
  "failed": [],
  "lint": 0,
  "lint_first": [],
- "seconds": 1.9,
+ "seconds": 1.97,
  "stats": {
   "iterations": 1,
   "ripups": 0,
   "searches": 13,
   "expansions": 3768,
-  "seconds": 1.9,
+  "seconds": 1.97,
   "attempts": 1,
   "order": [
    "Q"
@@ -38,6 +38,7 @@
   }
  ],
  "manual_interventions": 0,
+ "align": null,
  "size": [
   45,
   2,

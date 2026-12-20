@@ -72,3 +72,15 @@ python3 -I autorouter/bench/v1/regress_dpA.py            # R01, then run_dp.mjs 
 * No automatic timing alignment yet: arrival times per sink are exact and reported, but write/gate
   padding (V1 log 14) is not inserted automatically.
 * Placement is still manual; the router only wires.
+
+## Since V0.1 (checkpoint: releases/v0.1)
+
+* **MCHPRS qualification** (`mchprs/`): every bench and fixture also runs on MCHPRS's base engine, redpiler
+  and redpiler optimized. See mchprs/README.md.
+* **H03 analog repeater wire** (`rsroute/h03.py`, benches `q_h03_*`): 15 repeaters per segment, 1 rt per
+  14 blocks, full 0..15. Router move `H03` (comparator, n segments, comparator, pad) is opt-in via
+  `HEX_PROFILE_H03`; its blocks are costed at 0.3x so speed wins on long straight runs (fixtures t03, t04).
+* **Timing alignment** (`Router.align(groups)`): sinks in a group are made to arrive at the same rt (the
+  latest, or a target). Early nets are rerouted with a minimum arrival per sink; the search must spend the
+  delay itself (slower hex pieces, digital repeaters up to the pulse rule's limit). Transactional: a net that
+  can't be aligned keeps its old route. Fixture a01_align_bus: skew 7 -> 0 rt.

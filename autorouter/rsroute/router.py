@@ -36,6 +36,7 @@ class Net:
         self.taps = list(taps)   # [(pos, strength)] existing dust of the same signal a digital net may branch from
         self.locked = False      # True: never displaced by negotiation (pre-routed / hand-approved)
         self.min_pulse_rt = min_pulse_rt
+        self.min_arrival = {}    # sink -> rt: timing alignment, the sink may not be reached earlier
         # results
         self.moves = []          # [(macro, cells, anchor)]
         self.cells = []          # positions this net placed (in order)
@@ -76,7 +77,10 @@ class Router:
             return dig_starts(self.w, node.pos, self.profile)
         t = terminal_moves(self.w, node, net.kind, goals)
         if net.kind == 'hex': return hex_moves(self.w, node, self.profile) + h03_moves(self.w, node, self.profile, goals) + t
-        return dig_moves(self.w, node, self.profile) + t
+        md = 1
+        if net.min_arrival:       # F07: a repeater of delay d swallows pulses shorter than d
+            md = max(1, min(4, net.min_pulse_rt or 1))
+        return dig_moves(self.w, node, self.profile, md) + t
 
     def _key(self, node):
         if node.kind in ('S', 'W'): return (node.kind, node.pos)
@@ -97,6 +101,9 @@ class Router:
         cost of pres * (1 + history) per contested block; those nets are ripped up if the path wins.
         Collisions with cells, bounds or the net itself are always illegal."""
         w = self.w; tie = itertools.count(); pq = []; best = {}
+        ma = {t: v for t, v in net.min_arrival.items() if t in goals}
+        cap = max(ma.values()) if ma else None
+        key = (lambda n, dl: self._key(n)) if cap is None else (lambda n, dl: self._key(n) + (min(dl, cap),))
         displaceable = lambda o: o is not None and o != INERT and not is_cell(o) and o != net.name and o in self.nets \
             and not self.nets[o].locked and o not in self._txlock
         for node, delay in tree:
@@ -105,7 +112,7 @@ class Router:
         expanded = 0
         while pq and expanded < self.max_expand:
             f, _, g, delay, node, move, parent, origin, disp = heapq.heappop(pq)
-            k = self._key(node)
+            k = key(node, delay)
             if k in best and best[k] <= g: continue
             best[k] = g; expanded += 1
             chain = []
@@ -146,13 +153,14 @@ class Router:
                     ng = g + self.W_DELAY * mv.delay * net.criticality + self.W_BLOCK * MACROS.get(mv.macro, {}).get('block_w', 1.0) * len(mv.cells) \
                         + self.HIST * sum(self.hist.get(p, 0) for p in mv.cells) + (pres or 0) * penalty
                     hit = hits & goals
+                    if any(nd < ma.get(t, 0) for t in hit): continue      # too early for an aligned sink
                     if mv.node.kind == 'T' and not hit: continue
                     if hit:
                         path = [mv] + seq
                         self.stats['expansions'] += expanded; net.expanded += expanded
                         return list(reversed(path)), next(iter(hit)), nd, origin, disp | nd_
                     if mv.node.kind == 'T': continue
-                    k2 = self._key(mv.node)
+                    k2 = key(mv.node, nd)
                     if k2 in best and best[k2] <= ng: continue
                     heapq.heappush(pq, (ng + self._h(net, mv.node.pos, goals), next(tie), ng, nd, mv.node, mv, here, origin, disp | nd_))
             finally:
@@ -371,6 +379,43 @@ class Router:
         self.stats['attempts'] = sum(tries.values())
         self.stats['seconds'] = round(time.time() - t0, 2)
         return [n for n in self.nets.values() if not n.routed]
+
+    # ------------------------------------------------------------------ timing alignment
+    def align(self, groups, target=None):
+        """Automatic timing alignment. groups = [[(net_name, sink), ...], ...]; every sink in a group should
+        arrive at the same rt (the group's latest arrival, or `target`). Early sinks get their net rerouted
+        with a minimum arrival: the search then has to spend the extra delay itself (slower hex macros,
+        comparator steps, digital repeaters with a longer delay where the pulse rule allows). Each reroute
+        is transactional: if the net cannot be rerouted cleanly, the previous layout is kept.
+        Returns a report per group: arrivals before/after and skew."""
+        t0 = time.time(); out = []
+        for grp in groups:
+            before = {f'{n}:{t}': self.nets[n].arrival.get(t) for n, t in grp}
+            T = target if target is not None else max(v for v in before.values() if v is not None)
+            fixed, failed = [], []
+            for name in sorted({n for n, _ in grp}):
+                net = self.nets[name]
+                early = {t: T for n, t in grp if n == name and net.arrival.get(t, T) < T}
+                if not early: continue
+                snap = self._snapshot()
+                old = dict(net.min_arrival)
+                net.min_arrival.update(early)
+                self.rip(net)
+                self._contested = Counter(); self._displaced = set()
+                self._txlock = {o for o in self.nets if o != name}    # alignment never displaces other nets
+                ok = self.route_net(net, None)
+                self._txlock = set()
+                ok = ok and all(net.arrival.get(t, -1) >= T for t in early) and not self._lint_nets()
+                if ok: fixed.append(name)
+                else:
+                    self._restore(snap); net.min_arrival = old; failed.append(name)
+                    self.log(f'  align: {name} could not reach {T} rt, kept previous route')
+            after = {f'{n}:{t}': self.nets[n].arrival.get(t) for n, t in grp}
+            vals = [v for v in after.values() if v is not None]
+            out.append(dict(target_rt=T, before=before, after=after, rerouted=fixed, failed=failed,
+                            skew_before=max(before.values()) - min(before.values()), skew_after=max(vals) - min(vals)))
+        self.stats['align_seconds'] = round(time.time() - t0, 2)
+        return out
 
     # ------------------------------------------------------------------ reporting
     def report(self):

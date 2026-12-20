@@ -160,8 +160,9 @@ def dig_moves(w, node, profile, max_delay=1):
     if 'D01r' in profile and node.head is not None:
         d = node.head
         r, q = add(p, d), add(p, d, 2)
-        cells = {r: repeater(d, 1), q: DUST}; _sup(w, cells, r, st); _sup(w, cells, q, st)
-        out.append(Move('D01r', cells, Node('d', q, 15, d), 1, [(p, r), (r, q)]))
+        for dl in range(1, max_delay + 1):     # longer delays only for timing alignment, within the pulse rule
+            cells = {r: repeater(d, dl), q: DUST}; _sup(w, cells, r, st); _sup(w, cells, q, st)
+            out.append(Move('D01r', cells, Node('d', q, 15, d), dl, [(p, r), (r, q)]))
     return out
 
 
