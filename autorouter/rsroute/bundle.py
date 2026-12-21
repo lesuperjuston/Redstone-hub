@@ -144,6 +144,7 @@ def route_bundle(w, names, sources, clusters, y0=5, goal_r=1, entry_r=8, turn_co
         if len(set(path)) != len(path):
             log('  bundle: ribbon crosses itself, retrying'); banned |= {p for p in path if path.count(p) > 1}; continue
         b = _build(path, names, y0, stagger)
+        if b is None and DEBUG: print('    strength runs out')
         if b is not None and exits:
             b = _exits(w, b, leg_ends, clusters, y0 - 1)
         if b is None:
@@ -220,14 +221,14 @@ def _exits(w, b, leg_ends, clusters, yt):
                 if dirs[i - 1] != dirs[i] or 'redstone_wire' not in (b.blocks.get((path[i][0], y, path[i][1])) or ''): continue
                 x, z = path[i]; d = dirs[i]
                 for v in ((-d[1], d[0]), (d[1], -d[0])):
-                    if (pin[0] - x) * v[0] + (pin[2] - z) * v[1] < 0: continue      # side facing the load
-                    L = y - yt
-                    bx, bz = x + (2 + L) * v[0], z + (2 + L) * v[1]
-                    cand.append((abs(bx - pin[0]) + abs(bz - pin[2]), i, v))
-            for _, i, v in sorted(cand):
+                    back = (pin[0] - x) * v[0] + (pin[2] - z) * v[1] < 0
+                    for L in range(y - yt, -1, -1):     # full drop first; shorter stairs leave the rest to the branch
+                        bx, bz = x + (2 + L) * v[0], z + (2 + L) * v[1]
+                        cost = abs(bx - pin[0]) + abs(bz - pin[2]) + 2 * (y - yt - L) + (6 if back else 0)
+                        cand.append((cost, i, v, L))
+            for _, i, v, L in sorted(cand):
                 x, z = path[i]
                 s0 = [t for t in b.taps[n] if t[0] == (x, y, z)][0]
-                L = y - yt
                 cells = {(x + v[0], y, z + v[1]): repeater((v[0], 0, v[1]), 1), (x + v[0], y - 1, z + v[1]): SUP,
                          (x + 2 * v[0], y, z + 2 * v[1]): DUST, (x + 2 * v[0], y - 1, z + 2 * v[1]): SUP}
                 taps = [((x + 2 * v[0], y, z + 2 * v[1]), 15, s0[2] + 1)]
@@ -244,6 +245,7 @@ def _exits(w, b, leg_ends, clusters, yt):
                 b.exits.append((n, ci, (x, z), v))
                 break
             else:
+                if DEBUG: print('    no exit for', n, 'cluster', ci, 'pin', pin, 'candidates', len(cand))
                 return None
         start = end
     return b

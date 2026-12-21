@@ -30,6 +30,7 @@ REGION = (0, 0, int(os.environ.get('RW', 90)), int(os.environ.get('RD', 90)))
 BUS = tuple(os.environ.get('BUS', 'L,H').split(',')) if os.environ.get('BUS', 'L,H') else ()
 BUS_W = float(os.environ.get('BUS_W', 4))
 # controller gate wires leave a crowded output cluster for both hubs: pull the controller in next to them
+BUNDLE = tuple(x for x in os.environ.get('BUNDLE', '').split(',') if x)
 STAGE2 = tuple(x for x in os.environ.get('STAGE2', '').split(',') if x)
 CTRL_W = float(os.environ.get('CTRL_W', 1))
 
@@ -93,7 +94,7 @@ def main(mode):
                 est=net_estimates(pl, nets))
     if mode == 'place':
         json.dump(meta, open(os.path.join(OUT, 'place.json'), 'w'), indent=1); return
-    wld, rnets, probes = pl.build(bounds_margin=6, y_range=(0, 10))
+    wld, rnets, probes = pl.build(bounds_margin=6, y_range=(0, int(os.environ.get('YMAX', 10))))
     for n in nets:
         for c, p in n.loads:
             if getattr(cells[c].ports[p], 'strong', False): wld.strong_sinks.add(pl.port_pos(c, p))
@@ -116,19 +117,43 @@ def main(mode):
         if bus_failed:
             meta['failed'] = [n.name for n in bus_failed]; meta['report'] = bus_report
             json.dump(meta, open(os.path.join(OUT, NAME + '.report.json'), 'w'), indent=1, default=str); return
+    # bundle (J chose 12-21): the controller gate wires as one stacked ribbon, entries near the controller,
+    # exit stairs at each hub; their nets then only route driver -> entry and exit stair -> pin
+    if BUNDLE:
+        from rsroute.bundle import route_bundle
+        t3 = time.time()
+        pn = {n.name: n for n in nets}
+        bn = [next(n for n in rnets if n.name == nm) for nm in BUNDLE]
+        srcs = [n.source for n in bn]
+        cl = {}
+        for n in bn:
+            for (c, p), sk in zip(pn[n.name].loads, n.sinks): cl.setdefault(c, {})[n.name] = sk
+        sx = sum(q[0] for q in srcs) / len(srcs); sz = sum(q[2] for q in srcs) / len(srcs)
+        clusters = sorted(cl.values(), key=lambda d: min(abs(q[0] - sx) + abs(q[2] - sz) for q in d.values()))
+        bb = route_bundle(wld, list(BUNDLE), srcs, clusters, y0=int(os.environ.get('BUNDLE_Y0', 5)), log=lg)
+        if bb is None:
+            meta['failed'] = list(BUNDLE)
+            json.dump(meta, open(os.path.join(OUT, NAME + '.report.json'), 'w'), indent=1, default=str); return
+        top = bb.y0 + 2 * len(BUNDLE)
+        for n in bn:
+            n.sinks = [bb.entry[n.name]] + n.sinks
+            n.taps, n.tap_entry, n.band = bb.exit_taps[n.name], bb.entry[n.name], (3, top)
+        meta['bundle'] = dict(columns=len(bb.path), rt=bb.delay, s=round(time.time() - t3, 1))
+        print('bundle', meta['bundle'], flush=True)
     # optional second locked stage (V2: the controller -> hub gate wires and flag wires, which leave and
     # enter crowded pin clusters and thrash when negotiated against everything else)
     if STAGE2:
         t2 = time.time()
         R2 = Router(wld, [n for n in rnets if n.name in STAGE2], profile=HEX_PROFILE_H03 + DIG_PROFILE,
                     max_expand=int(os.environ.get('S2_EXPAND', 60000)), max_iters=6, log=lg, layers=layers)
-        s2_failed = R2.run(order=[o for o in order if o in STAGE2], restarts=int(os.environ.get('S2_RESTARTS', 3)))
+        s2_failed = R2.run(order=[o for o in STAGE2], restarts=int(os.environ.get('S2_RESTARTS', 3)))
         for n in R2.nets.values(): n.locked = True
         meta['stage2_route_s'] = round(time.time() - t2, 1)
         print('stage2', [(r['net'], r['routed'], r['min_rt'], r['max_rt']) for r in R2.report()],
               round(time.time() - t2), 's', flush=True)
-        if s2_failed:
+        if s2_failed or os.environ.get('STOP_AFTER_S2'):
             meta['failed'] = [n.name for n in s2_failed]
+            meta['stage2'] = R2.report()
             json.dump(meta, open(os.path.join(OUT, NAME + '.report.json'), 'w'), indent=1, default=str); return
     R = Router(wld, [n for n in rnets if n.name not in BUS and n.name not in STAGE2], profile=HEX_PROFILE_H03 + DIG_PROFILE,
                max_expand=int(os.environ.get('RS_EXPAND', 80000)),
