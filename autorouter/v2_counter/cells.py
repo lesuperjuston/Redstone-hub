@@ -98,7 +98,7 @@ def add_v1_local_wires(B, dy):
 RISER_CELLS = ('hub', 'highc', 'flags2', 'dbll')
 
 
-RISER = os.environ.get('RISER', 'dust')
+RISER = os.environ.get('RISER', 'block')
 
 
 def add_risers(B, ports):
@@ -114,11 +114,60 @@ def add_risers(B, ports):
         nb2 = [B.get((x + dx, 2, z + dz)) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
         if any(q and q != PIN for q in nb2): continue         # only plain blocks beside the riser dust
         B[(x, 2, z)] = 'minecraft:redstone_wire'
-        if RISER == 'block':                                  # V1 form: strong-only block above the dust
+        if RISER in ('block', 'stub'):                                # V1 form: strong-only block above the dust
             B[(x, 3, z)] = PIN
             ports[nm] = Port(nm, (x, 3, z), 'in', 'dig'); ports[nm].strong = True
         else:                                                 # the riser dust itself is the sink: a route
             ports[nm] = Port(nm, (x, 2, z), 'in', 'dig')      # steps down onto it from any side, or powers a block above it
+
+
+FACING = {(0, -1): 'north', (0, 1): 'south', (1, 0): 'east', (-1, 0): 'west'}
+
+
+def add_access_stubs(B, ports):
+    """Pin access (V2 integration): the riser blocks of a cell sit 1-3 blocks apart, and a wire that
+    reaches one of them walls off its neighbours. Each riser gets a short fixed stub instead, the mirror
+    of the controller's escape stairs: riser block <- repeater <- dust, then 0-2 dust stair steps up and
+    outward, then a new port block beside the top dust. The route powers that block strongly (a repeater
+    into it), so the stub always carries 15 to its repeater. Stubs are tried outward-first, short-first,
+    and kept only when, like the escape stairs, they touch no other wiring of the cell."""
+    from rsroute.world import World
+    W_ = 'minecraft:redstone_wire'
+    xs = [p[0] for p in B]; zs = [p[2] for p in B]
+    cx, cz = (min(xs) + max(xs)) / 2, (min(zs) + max(zs)) / 2
+    pins = [(nm, p) for nm, p in ports.items() if getattr(p, 'strong', False) and p.role == 'in']
+    # pins nearest the edge first: they have the fewest ways out
+    pins.sort(key=lambda t: min(t[1].pos[0] - min(xs), max(xs) - t[1].pos[0], t[1].pos[2] - min(zs), max(zs) - t[1].pos[2]))
+    for nm, port in pins:
+        x, y, z = port.pos
+        dirs = sorted(FACING, key=lambda o: -((x - cx) * o[0] + (z - cz) * o[1]))
+        done = False
+        for K in (0, 1, 2):
+            for o in dirs:
+                at = lambda k, yy: (x + k * o[0], yy, z + k * o[1])
+                st = {at(1, 3): 'minecraft:repeater[delay=1,facing=%s]' % FACING[o], at(2, 3): W_}
+                for k in range(1, K + 1): st[at(2 + k, 3 + k)] = W_
+                top = at(2 + K, 3 + K); P = at(3 + K, 3 + K)
+                st[P] = PIN
+                need = [q for q in st if q != P]
+                for q in need:
+                    u = (q[0], q[1] - 1, q[2])
+                    if u not in st and u not in B: st[u] = PIN
+                    elif u in B and B[u] != PIN and 'concrete' not in B[u]: st = None; break
+                if st is None or any(q in B for q in st): continue
+                Wd = World(); Wd.blocks = dict(B); Wd.blocks.update(st)
+                dead = lambda q, h: h in ('weak', 'weak?') and Wd.blocks.get(q) == PIN and \
+                    not any(hh in ('rear', 'torch', 'lamp') for _, hh in Wd.edges_from(q))
+                bad = [(a, q, h) for a in st for q, h in Wd.edges_from(a)
+                       if q not in st and q != port.pos and not h.endswith('?') and not dead(q, h)]
+                bad += [(a, q, h) for a in B for q, h in Wd.edges_from(a)
+                        if q in st and not h.endswith('?') and not dead(q, h)]
+                if bad: continue
+                B.update(st)
+                ports[nm] = Port(nm, P, 'in', 'dig'); ports[nm].strong = True
+                done = True; break
+            if done: break
+        if not done: raise ValueError('no clean access stub for ' + nm)
 
 
 def netlist():
@@ -168,6 +217,7 @@ def build_cells():
             add_escape_stairs(B, ports)
         if cell in RISER_CELLS:
             add_risers(B, ports)
+            if RISER == 'stub': add_access_stubs(B, ports)
         cells[name] = CellSpec(name, B, ports, probes)
         entities[name] = ents
     return cells, where, entities

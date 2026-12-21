@@ -79,8 +79,11 @@ class Router:
     # ------------------------------------------------------------------ one net
     def _moves(self, net, node, goals):
         mv = self._moves_all(net, node, goals)
-        if not self.layers or net.kind not in self.layers: return mv
-        y0, y1 = self.layers[net.kind]; sl = self.layer_slack
+        band = getattr(net, 'band', None)          # optional per-net band (overrides its kind's band)
+        if band is None:
+            if not self.layers or net.kind not in self.layers: return mv
+            band = self.layers[net.kind]
+        y0, y1 = band; sl = getattr(net, 'band_slack', None) or self.layer_slack
         ends = [net.source] + list(net.sinks)
         def ok(m):
             for p, st in m.cells.items():

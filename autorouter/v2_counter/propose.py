@@ -29,6 +29,9 @@ REGION = (0, 0, int(os.environ.get('RW', 90)), int(os.environ.get('RD', 90)))
 # routed first on an empty layout and locked; every other net then routes around them.
 BUS = tuple(os.environ.get('BUS', 'L,H').split(',')) if os.environ.get('BUS', 'L,H') else ()
 BUS_W = float(os.environ.get('BUS_W', 4))
+# controller gate wires leave a crowded output cluster for both hubs: pull the controller in next to them
+STAGE2 = tuple(x for x in os.environ.get('STAGE2', '').split(',') if x)
+CTRL_W = float(os.environ.get('CTRL_W', 1))
 
 
 def place(seed):
@@ -39,6 +42,7 @@ def place(seed):
     keep = {n.name: n.criticality for n in nets}
     for n in nets:
         if n.name in BUS: n.criticality *= BUS_W
+        elif n.driver[0] == 'ctrl': n.criticality *= CTRL_W
     pl.initial()
     pl.anneal(ITERS)
     legal = pl.legalize()
@@ -112,10 +116,24 @@ def main(mode):
         if bus_failed:
             meta['failed'] = [n.name for n in bus_failed]; meta['report'] = bus_report
             json.dump(meta, open(os.path.join(OUT, NAME + '.report.json'), 'w'), indent=1, default=str); return
-    R = Router(wld, [n for n in rnets if n.name not in BUS], profile=HEX_PROFILE_H03 + DIG_PROFILE,
+    # optional second locked stage (V2: the controller -> hub gate wires and flag wires, which leave and
+    # enter crowded pin clusters and thrash when negotiated against everything else)
+    if STAGE2:
+        t2 = time.time()
+        R2 = Router(wld, [n for n in rnets if n.name in STAGE2], profile=HEX_PROFILE_H03 + DIG_PROFILE,
+                    max_expand=int(os.environ.get('S2_EXPAND', 60000)), max_iters=6, log=lg, layers=layers)
+        s2_failed = R2.run(order=[o for o in order if o in STAGE2], restarts=int(os.environ.get('S2_RESTARTS', 3)))
+        for n in R2.nets.values(): n.locked = True
+        meta['stage2_route_s'] = round(time.time() - t2, 1)
+        print('stage2', [(r['net'], r['routed'], r['min_rt'], r['max_rt']) for r in R2.report()],
+              round(time.time() - t2), 's', flush=True)
+        if s2_failed:
+            meta['failed'] = [n.name for n in s2_failed]
+            json.dump(meta, open(os.path.join(OUT, NAME + '.report.json'), 'w'), indent=1, default=str); return
+    R = Router(wld, [n for n in rnets if n.name not in BUS and n.name not in STAGE2], profile=HEX_PROFILE_H03 + DIG_PROFILE,
                max_expand=int(os.environ.get('RS_EXPAND', 80000)),
                max_iters=int(os.environ.get('RS_ITERS', 8)), log=lg, layers=layers)
-    failed = R.run(order=[o for o in order if o not in BUS], restarts=int(os.environ.get('RS_RESTARTS', 3)))
+    failed = R.run(order=[o for o in order if o not in BUS and o not in STAGE2], restarts=int(os.environ.get('RS_RESTARTS', 3)))
     meta['route_s'] = round(time.time() - t, 1)
     meta['failed'] = [n.name for n in failed]
     # write timing: the latch captures D at the end of the 2 rt nw pulse. The controller drops NWL 4 rt

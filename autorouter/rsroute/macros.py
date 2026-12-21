@@ -21,6 +21,7 @@ Digital (0/15) nodes: d = dust with known strength s and heading.
 
 Pulse rule (F07): routes only ever use delay-1 repeaters unless the net allows longer pulses.
 """
+import os
 from collections import namedtuple
 
 from .blocks import DOWN, DUST, HORIZ, UP, add, comparator, left, neg, repeater, right
@@ -104,6 +105,9 @@ def hex_moves(w, node, profile):
     return out
 
 
+TURN_T = os.environ.get('RS_TURN_T', '0') == '1'
+
+
 def terminal_moves(w, node, kind, goals):
     """End pieces that power a sink pin directly (the pin already exists, so no new pad after them):
     a comparator (hex/dig) or a lone dust (from an S pad) or a repeater (digital). Only generated when
@@ -120,7 +124,7 @@ def terminal_moves(w, node, kind, goals):
             if node.kind == 'S':
                 cells = {c: DUST}; _sup(w, cells, c, st)
                 out.append(Move('H02t', cells, Node('T', c, None, d), 0, [(p, c)]))
-        if kind == 'dig' and node.kind == 'd' and node.head == d:
+        if kind == 'dig' and node.kind == 'd' and (node.head == d or TURN_T):   # TURN_T: dust bends into the repeater's rear
             cells = {c: repeater(d, 1)}; _sup(w, cells, c, st)
             out.append(Move('D01t', cells, Node('T', c, None, d), 1, [(p, c)]))
     if kind == 'hex' and node.kind == 'S':
