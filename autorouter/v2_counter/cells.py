@@ -98,6 +98,9 @@ def add_v1_local_wires(B, dy):
 RISER_CELLS = ('hub', 'highc', 'flags2', 'dbll')
 
 
+RISER = os.environ.get('RISER', 'dust')
+
+
 def add_risers(B, ports):
     """Lift each digital input to y3 with V1's tested riser (asm/dp.py test mode fed every hub control
     input this way, 20,480 cases): dust on the pin block (y2) and a block above it (y3). The y3 block is
@@ -110,8 +113,12 @@ def add_risers(B, ports):
         if (x, 2, z) in B or (x, 3, z) in B: continue
         nb2 = [B.get((x + dx, 2, z + dz)) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
         if any(q and q != PIN for q in nb2): continue         # only plain blocks beside the riser dust
-        B[(x, 2, z)] = 'minecraft:redstone_wire'; B[(x, 3, z)] = PIN
-        ports[nm] = Port(nm, (x, 3, z), 'in', 'dig'); ports[nm].strong = True
+        B[(x, 2, z)] = 'minecraft:redstone_wire'
+        if RISER == 'block':                                  # V1 form: strong-only block above the dust
+            B[(x, 3, z)] = PIN
+            ports[nm] = Port(nm, (x, 3, z), 'in', 'dig'); ports[nm].strong = True
+        else:                                                 # the riser dust itself is the sink: a route
+            ports[nm] = Port(nm, (x, 2, z), 'in', 'dig')      # steps down onto it from any side, or powers a block above it
 
 
 def netlist():
@@ -183,7 +190,8 @@ def build_nets(where):
         kind = 'hex' if n['type'] == 'hex' else 'dig'
         # digital fan-out: one net per load from the same source block (a digital source has free faces,
         # and rsroute V0.2 grows digital trees poorly over long spans; separate nets also align per hub)
-        groups = [(n['net'], loads)] if kind == 'hex' or len(loads) == 1 else \
+        split = os.environ.get('SPLIT', '1') == '1'
+        groups = [(n['net'], loads)] if kind == 'hex' or len(loads) == 1 or not split else \
             [(n['net'] + '@' + l, [ld]) for l, ld in zip(n['loads'], loads)]
         for nm, ls in groups:
             out.append(PNet(nm, kind, drv_ep, ls, criticality=CRIT[cls], min_pulse_rt=2 if n['net'] == 'nw' else None))

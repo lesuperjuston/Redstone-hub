@@ -25,6 +25,10 @@ SEEDS = [int(s) for s in os.environ.get('SEEDS', '1,2,3,4,5,6').split(',')]
 ITERS = int(os.environ.get('ITERS', 40000))
 HALO = int(os.environ.get('HALO', 3))
 REGION = (0, 0, int(os.environ.get('RW', 90)), int(os.environ.get('RD', 90)))
+# bus-aware mode (J chose 12-21): the digit buses L and H (13 loads each) weigh more in placement, are
+# routed first on an empty layout and locked; every other net then routes around them.
+BUS = tuple(os.environ.get('BUS', 'L,H').split(',')) if os.environ.get('BUS', 'L,H') else ()
+BUS_W = float(os.environ.get('BUS_W', 4))
 
 
 def place(seed):
@@ -32,9 +36,13 @@ def place(seed):
     nets = build_nets(where)
     pl = Placer(list(cells.values()), nets, REGION, halo=HALO, seed=seed, h03=True)
     pl.W_AREA = float(os.environ.get('W_AREA', 0.004))
+    keep = {n.name: n.criticality for n in nets}
+    for n in nets:
+        if n.name in BUS: n.criticality *= BUS_W
     pl.initial()
     pl.anneal(ITERS)
     legal = pl.legalize()
+    for n in nets: n.criticality = keep[n.name]
     return pl, cells, nets, ents, legal
 
 
@@ -88,11 +96,26 @@ def main(mode):
     print('riser sinks', len(wld.strong_sinks), flush=True)
     crit = {n.name: n.criticality for n in nets}
     order = [n.name for n in sorted(nets, key=lambda n: -crit[n.name])]
-    R = Router(wld, rnets, profile=HEX_PROFILE_H03 + DIG_PROFILE, max_expand=int(os.environ.get('RS_EXPAND', 80000)),
-               max_iters=int(os.environ.get('RS_ITERS', 8)), log=lambda *a: print(*a, flush=True),
-               layers={'hex': (0, 2), 'dig': (3, 10)} if os.environ.get('LAYERS', '1') == '1' else None)
+    layers = {'hex': (0, 2), 'dig': (3, 10)} if os.environ.get('LAYERS', '1') == '1' else None
+    lg = lambda *a: print(*a, flush=True)
     t = time.time()
-    failed = R.run(order=order, restarts=int(os.environ.get('RS_RESTARTS', 3)))
+    bus_failed, bus_report = [], []
+    if BUS:
+        RB = Router(wld, [n for n in rnets if n.name in BUS], profile=HEX_PROFILE_H03 + DIG_PROFILE,
+                    max_expand=int(os.environ.get('BUS_EXPAND', 150000)), max_iters=4, log=lg, layers=layers)
+        bus_failed = RB.run(order=[b for b in BUS], restarts=1)
+        for n in RB.nets.values(): n.locked = True
+        bus_report = RB.report()
+        meta['bus_route_s'] = round(time.time() - t, 1)
+        print('buses', [(r['net'], r['routed'], r['min_rt'], r['max_rt'], r['macros']) for r in bus_report],
+              round(time.time() - t), 's', flush=True)
+        if bus_failed:
+            meta['failed'] = [n.name for n in bus_failed]; meta['report'] = bus_report
+            json.dump(meta, open(os.path.join(OUT, NAME + '.report.json'), 'w'), indent=1, default=str); return
+    R = Router(wld, [n for n in rnets if n.name not in BUS], profile=HEX_PROFILE_H03 + DIG_PROFILE,
+               max_expand=int(os.environ.get('RS_EXPAND', 80000)),
+               max_iters=int(os.environ.get('RS_ITERS', 8)), log=lg, layers=layers)
+    failed = R.run(order=[o for o in order if o not in BUS], restarts=int(os.environ.get('RS_RESTARTS', 3)))
     meta['route_s'] = round(time.time() - t, 1)
     meta['failed'] = [n.name for n in failed]
     # write timing: the latch captures D at the end of the 2 rt nw pulse. The controller drops NWL 4 rt
@@ -101,19 +124,22 @@ def main(mode):
     if not failed:
         groups, need = [], {}
         for h in ('hL', 'hH'):
-            na = [R.nets[f'{g}@{h}.{g}'] for g in ('nadd', 'nsub', 'ndbl', 'nhalf')]
-            slow = max(max(n.arrival.values()) for n in na)
-            nw = R.nets[f'nw@{h}.nw']; t_nw = max(nw.arrival.values())
+            def arr(g):
+                n = R.nets.get(f'{g}@{h}.{g}') or R.nets[g]
+                t = [pl.port_pos(h, g)]
+                return n, n.arrival[t[0]]
+            slow = max(arr(g)[1] for g in ('nadd', 'nsub', 'ndbl', 'nhalf'))
+            nw, t_nw = arr('nw')
             need[h] = dict(slowest_na=slow, nw=t_nw, min_nw=slow - 2 + int(os.environ.get('W_MARGIN', 1)))
             if t_nw < need[h]['min_nw']:
-                groups.append(([(nw.name, nw.sinks[0])], need[h]['min_nw']))
+                groups.append(([(nw.name, pl.port_pos(h, 'nw'))], need[h]['min_nw']))
         meta['write_timing_before'] = need
         meta['align'] = [R.align([g], target=T) for g, T in groups]
         for h in ('hL', 'hH'):
-            need[h]['nw_after'] = max(R.nets[f'nw@{h}.nw'].arrival.values())
+            need[h]['nw_after'] = arr('nw')[1]
         print('write timing', json.dumps(need), flush=True)
-        meta['report'] = R.report()
-    meta['report'] = R.report()
+        meta['report'] = bus_report + R.report()
+    meta['report'] = bus_report + R.report()
     meta['stats'] = R.stats
     print(json.dumps({k: meta[k] for k in ('route_s', 'failed')}), flush=True)
     s = Schematic(); s.name, s.author = 'counter_v2_proposal', 'Claude'
