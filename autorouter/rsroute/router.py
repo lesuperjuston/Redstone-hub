@@ -73,7 +73,7 @@ class Router:
         self.stats = dict(iterations=0, ripups=0, searches=0, expansions=0, seconds=0.0)
         for n in nets:
             self.w.sources.setdefault(n.source, set()).add(n.name)
-            for tp, _ in n.taps: self.w.sources.setdefault(tp, set()).add(n.name)
+            for tp, *_ in n.taps: self.w.sources.setdefault(tp, set()).add(n.name)
             for t in n.sinks: self.w.sinks.setdefault(t, set()).add(n.name)
 
     # ------------------------------------------------------------------ one net
@@ -206,7 +206,9 @@ class Router:
 
     def route_net(self, net, pres=None):
         w = self.w
-        if net.kind == 'dig': tree = [(Node('src', net.source, 15, None), 0)] + [(Node('d', tp, s, None), 0) for tp, s in net.taps]
+        entry = getattr(net, 'tap_entry', None)   # bundle wire: taps are live only once its entry is powered
+        taps = lambda base: [(Node('d', t[0], t[1], None), base + (t[2] if len(t) > 2 else 0)) for t in net.taps]
+        if net.kind == 'dig': tree = [(Node('src', net.source, 15, None), 0)] + ([] if entry else taps(0))
         else: tree = [(Node(net.source_kind, net.source, None, None), 0)]
         left = set(net.sinks)
         net.moves, net.cells, net.arrival = [], [], {}
@@ -214,7 +216,7 @@ class Router:
         self._banned = set(); retries = 0
         while left:
             self.stats['searches'] += 1
-            r = self._search(net, tree, left, pres)
+            r = self._search(net, tree, {entry} if entry in left else left, pres)
             if r is None:
                 self.rip(net); return False
             path, sink, arrival, start, disp = r
@@ -243,12 +245,15 @@ class Router:
                 net.moves.append((mv.macro, mv.cells, prev.pos))
                 net.cells.extend(p for p in mv.cells)
                 d += mv.delay
-                if mv.node.kind not in ('src', 'T'): tree.append((mv.node, d))
+                if mv.node.kind not in ('src', 'T') and not (entry is not None and entry not in left):
+                    tree.append((mv.node, d))      # bundle wire past its entry: loads branch from exit stairs only
                 for t in hits & left: net.arrival[t] = d
                 left -= hits
                 prev = mv.node
             else:
                 left.discard(sink); net.arrival.setdefault(sink, arrival)
+                if entry is not None and sink == entry:   # the loads hang off the bundle only (no bypass
+                    tree[:] = taps(net.arrival[entry])     # around it from the driver: that is the point)
         net.routed = True
         return True
 
@@ -301,7 +306,7 @@ class Router:
         return True, affected
 
     def _lint_nets(self):
-        nets = {n.name: ([n.source] + [tp for tp, _ in getattr(n, "taps", [])], n.sinks) for n in self.nets.values() if n.routed}
+        nets = {n.name: ([n.source] + [t[0] for t in getattr(n, "taps", [])], n.sinks) for n in self.nets.values() if n.routed}
         bad = set()
         for pr in self.w.lint(nets):
             if pr[0] == 'unreached-sink': bad.add(pr[1])
