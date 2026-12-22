@@ -64,11 +64,28 @@ def dedupe(nets):
     return out
 
 
+CORE = os.environ.get('CORE') == '1'   # full hand-laid template (template2.py): crossbar + ctrl + flags as one cell
+
+
+def use_core(cells, where, ents):
+    d = pickle.load(open(os.path.join(OUT, 'template2.pkl'), 'rb'))
+    for m in ('xb', 'ctrl', 'k'):
+        cells.pop(m); ents.pop(m, None)
+    cells['core'] = d['cell']; ents['core'] = d['ents']
+    for key, (c, p) in list(where.items()):
+        if c in ('xb', 'ctrl', 'k'): where[key] = ('core', f'{c}.{p}')
+
+
 def place(seed):
     cells, where, ents = build_cells()
-    if XB: use_crossbar(cells, where, ents)
+    if XB or CORE: use_crossbar(cells, where, ents)
+    if CORE: use_core(cells, where, ents)
     nets = build_nets(where)
-    if XB: nets = dedupe(nets)
+    if XB or CORE: nets = dedupe(nets)
+    if CORE:     # the 8 controller/flag -> hub wires are part of the template
+        nets = [n for n in nets if getattr(n, 'logical', n.name) not in XB_CTRL]
+        bad = [(n.name, l) for n in nets for l in [n.driver] + n.loads if l[0] == 'core' and l[1] not in cells['core'].ports]
+        assert not bad, bad
     pl = Placer(list(cells.values()), nets, REGION, halo=HALO, seed=seed, h03=True)
     pl.W_AREA = float(os.environ.get('W_AREA', 0.004))
     keep = {n.name: n.criticality for n in nets}
@@ -223,7 +240,7 @@ def main(mode):
     # write timing: the latch captures D at the end of the 2 rt nw pulse. The controller drops NWL 4 rt
     # after NA (V1: NA 7 rt, NWL 11 rt) and the hub needs 3 rt from gate open to D, so at each hub the nw
     # wire may be at most 2 rt faster than its slowest NA wire (V1 needed 13 rt of hand padding for this).
-    if not failed:
+    if not failed and not CORE:
         groups, need = [], {}
         for h in (('xb',) if XB else ('hL', 'hH')):
             def arr(g):
