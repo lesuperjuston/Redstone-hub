@@ -43,6 +43,11 @@ def external_ports(nets):
 
 def build(seed, log=print):
     cells, where, ents = build_cells()
+    if os.environ.get('HUB2'):              # redesigned hub input face (hubface.py), same hub logic
+        import copy
+        h2 = pickle.load(open(os.path.join(OUT, os.environ['HUB2']), 'rb'))['cell']
+        for h in ('hL', 'hH'):
+            c = copy.deepcopy(h2); c.name = h; cells[h] = c
     nets = build_nets(where)
     inets = [n for n in nets if getattr(n, 'logical', n.name) in INTERNAL]
     split = os.environ.get('SPLIT') == '1'
@@ -53,10 +58,28 @@ def build(seed, log=print):
     pl.W_AREA = 0.01
     pl.initial(); pl.anneal(int(os.environ.get('CORE_ITERS', 20000)))
     if not pl.legalize(): return None, 'placement not legal'
-    w, rn, probes = pl.build(bounds_margin=8, y_range=(0, 18))
+    w, rn, probes = pl.build(bounds_margin=8, y_range=(0, int(os.environ.get('CORE_YMAX', 18))))
     for n in inets:
         for c, p in n.loads:
             if getattr(cells[c].ports[p], 'strong', False): w.strong_sinks.add(pl.port_pos(c, p))
+    if os.environ.get('HUB2'):              # each header pin keeps a 3-block landing lane for its own wire
+        for h in ('hL', 'hH'):              # and nothing routes through the hub or its feeds: pins are reached from the header side only
+            x, z, k = pl.pos[h]
+            bx = cells[h].box
+            for lx in range(bx[0], bx[2] + 1):
+                for lz in range(bx[1] + 1, bx[3] + 1):
+                    for yy in range(0, int(os.environ.get('HUB_KEEP_Y', 11))):
+                        r = cells[h].world_pos((lx, yy, lz), x, z, k)
+                        if r not in w.blocks: w.reserved.setdefault(r, '~cell')
+        for n in inets:
+            for c, p in n.loads:
+                if c not in ('hL', 'hH'): continue
+                lx, ly, lz = cells[c].ports[p].pos
+                x, z, k = pl.pos[c]
+                for d in (1, 2, 3):
+                    for dy in (0, -1):
+                        r = cells[c].world_pos((lx, ly + dy, lz - d), x, z, k)
+                        if r not in w.blocks: w.reserved[r] = n.name
     # keep every port the rest of the netlist needs free of template wiring
     for c, p in ext:
         q = pl.port_pos(c, p)
@@ -67,17 +90,26 @@ def build(seed, log=print):
     t = time.time()
     by = {n.name: n for n in rn}
     pn = {n.name: n for n in inets}
-    if not split:
-        bn = [by[g] for g in GATE]
+    layered = os.environ.get('CORE_LAYERED') == '1'
+    if layered:            # hub2 face: pins come in flat layers (y3 / y5 / y7); each wire keeps to its pin's layer
+        sl = int(os.environ.get('CORE_SLACK', 4))
+        for nm, n in pn.items():
+            ys = {cells[c].ports[p].pos[1] for c, p in n.loads}
+            y = min(ys)
+            by[nm].band, by[nm].band_slack = (y, y + 1), sl
+    BN = tuple(x for x in os.environ.get('CORE_BUNDLE', ','.join(GATE)).split(',') if x)
+    if not split and not layered:
+        bn = [by[g] for g in BN]
         srcs = [n.source for n in bn]
         cl = {}
         for n in bn:
             for (c, p), sk in zip(pn[n.name].loads, n.sinks): cl.setdefault(c, {})[n.name] = sk
         sx = sum(q[0] for q in srcs) / len(srcs); sz = sum(q[2] for q in srcs) / len(srcs)
         clusters = sorted(cl.values(), key=lambda d: min(abs(q[0] - sx) + abs(q[2] - sz) for q in d.values()))
-        bb = route_bundle(w, list(GATE), srcs, clusters, y0=5, log=log)
+        bb = route_bundle(w, list(BN), srcs, clusters, y0=int(os.environ.get('BUNDLE_Y0', 5)),
+                          exit_y=int(os.environ.get('BUNDLE_EXIT_Y', 4)), log=log)
         if bb is None: return None, 'no bundle'
-        top = bb.y0 + 2 * len(GATE)
+        top = bb.y0 + 2 * len(BN)
         for n in bn:
             n.sinks = [bb.entry[n.name]] + n.sinks
             n.taps, n.tap_entry, n.band = bb.exit_taps[n.name], bb.entry[n.name], (3, top)
@@ -97,7 +129,7 @@ def build(seed, log=print):
     align = [R.align([g], target=T) for g, T in groups]
     for h in ('hL', 'hH'): need[h]['nw_after'] = netof('nw', h).arrival[pl.port_pos(h, 'nw')]
     if R._lint_nets(): return None, 'lint'
-    rep = dict(seed=seed, route_s=round(time.time() - t, 1), bundle=None if split else dict(columns=len(bb.path), rt=bb.delay),
+    rep = dict(seed=seed, route_s=round(time.time() - t, 1), bundle=None if (split or layered) else dict(columns=len(bb.path), rt=bb.delay),
                write_timing=need, align=align,
                arrival={n: {f'{c}.{p}': by[n].arrival[pl.port_pos(c, p)] for c, p in pn[n].loads} for n in pn},
                expansions=R.stats['expansions'])
