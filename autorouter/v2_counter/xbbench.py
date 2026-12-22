@@ -18,6 +18,7 @@ from crossbar import C_MIRROR, ORDER, mirror_state, mz  # noqa: E402
 from hubbench import BENCH, offset  # noqa: E402
 
 OUT = os.path.join(HERE, 'out', 'hubbench')
+T2 = os.environ.get('XB_NAME') == 'template2'
 
 
 def main():
@@ -42,7 +43,22 @@ def main():
         if q in blocks and blocks[q] != st and not (st.startswith('minecraft:gray_concrete') or 'wire' in st):
             raise ValueError(('bench clash', q, blocks[q], st))
         blocks[q] = st
-    for nm in ORDER:
+    if T2:      # full template: controller and flags removed, a lever on top of each of their stub ends
+        own = d['own']
+        for q in [q for q in blocks if own.get(q) in ('ctrl', 'k')]: del blocks[q]
+        ents = {q: e for q, e in ents.items() if q in blocks}
+        for nm, E in d['report']['stub_ends'].items():
+            E = tuple(E)
+            blocks[E] = 'minecraft:gray_concrete'
+            L = (E[0], E[1] + 1, E[2])
+            assert L not in blocks, (nm, L)
+            blocks[L] = 'minecraft:lever[face=floor,facing=north,powered=false]'
+            probes[nm] = L
+        for q, o_ in own.items():
+            if o_ == os.environ.get('T2_TRACE', 'FA') and q in blocks and ('wire' in blocks[q] or 'repeater' in blocks[q]):
+                probes['tr%d_%d_%d' % q] = q
+    else:
+      for nm in ORDER:
         P = cell.ports[nm].pos
         s = -1 if P[0] < 0 else 1
         L = (P[0] + s, P[1], P[2])

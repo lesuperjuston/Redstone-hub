@@ -246,3 +246,46 @@ if __name__ == '__main__':
     if cell is not None:
         pickle.dump(dict(cell=cell, report=rep), open(os.path.join(OUT, 'hubface.pkl'), 'wb'))
         json.dump(rep, open(os.path.join(OUT, 'hubface.json'), 'w'), indent=1, default=str)
+
+
+# ---------------------------------------------------------------------------------------------- source stubs
+def out_stub_blocks(pos, o, K, end):
+    """output port block (strongly powered) -> dust along o (K steps up first) -> repeater -> new PIN at `end`"""
+    x, y, z = pos
+    at = lambda k, yy: (x + k * o[0], yy, z + k * o[1])
+    k_end = (end - x) * o[0] if o[0] else (end - z) * o[1]
+    if k_end < K + 3 or k_end - 1 > 15: return None
+    st = {}
+    for j in range(1, K + 1): st[at(j, y + j)] = W_
+    for k in range(K + 1, k_end - 1): st[at(k, y + K)] = W_
+    st[at(k_end - 1, y + K)] = REP % FACING[(-o[0], -o[1])]
+    P = at(k_end, y + K)
+    st[P] = PIN
+    for q in [q for q in st if q != P]:
+        u = (q[0], q[1] - 1, q[2])
+        if u not in st: st[u] = PIN
+    return st, P
+
+
+def out_stubs(B, ports, names, side, gap=2, Ks=(0, 2, 4), log=print):
+    """straight output stubs for `names` out of one side of a cell, depth-first over heights"""
+    o = FACE[side]
+    xs = [p[0] for p in B]; zs = [p[2] for p in B]
+    x0, z0, x1, z1 = min(xs), min(zs), max(xs), max(zs)
+    end = {'n': z0 - gap, 's': z1 + gap, 'w': x0 - gap, 'e': x1 + gap}[side]
+    edge = lambda nm: {'n': ports[nm].pos[2] - z0, 's': z1 - ports[nm].pos[2], 'w': ports[nm].pos[0] - x0, 'e': x1 - ports[nm].pos[0]}[side]
+    pins = sorted(names, key=edge)
+
+    def dfs(i, BB, got):
+        if i == len(pins): return got
+        nm = pins[i]; pos = ports[nm].pos
+        for K in Ks:
+            r = out_stub_blocks(pos, o, K, end)
+            if r is None: continue
+            st, P = r
+            if not clean(BB, st, pos): continue
+            B2 = dict(BB); B2.update(st)
+            res = dfs(i + 1, B2, {**got, nm: (P, st)})
+            if res: return res
+        return None
+    return dfs(0, dict(B), {})

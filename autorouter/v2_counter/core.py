@@ -25,7 +25,9 @@ from rsroute.place import CellSpec, Placer, Port  # noqa: E402
 from rsroute.router import DIG_PROFILE, HEX_PROFILE_H03, Router  # noqa: E402
 
 OUT = os.path.join(HERE, 'out')
-MEMBERS = ('hL', 'hH', 'ctrl', 'k')
+XB = os.environ.get('XB') == '1'       # hub template (crossbar.py) + controller + flags cell, J 12-22
+MEMBERS = ('xb', 'ctrl', 'k') if XB else ('hL', 'hH', 'ctrl', 'k')
+HUBS = ('xb',) if XB else ('hL', 'hH')
 GATE = ('nadd', 'nsub', 'ndbl', 'nhalf', 'nw')
 FLAGS = ('FA', 'FD', 'ZC')
 INTERNAL = GATE + FLAGS
@@ -43,12 +45,16 @@ def external_ports(nets):
 
 def build(seed, log=print):
     cells, where, ents = build_cells()
+    if XB:
+        from propose import use_crossbar, dedupe
+        use_crossbar(cells, where, ents)
     if os.environ.get('HUB2'):              # redesigned hub input face (hubface.py), same hub logic
         import copy
         h2 = pickle.load(open(os.path.join(OUT, os.environ['HUB2']), 'rb'))['cell']
         for h in ('hL', 'hH'):
             c = copy.deepcopy(h2); c.name = h; cells[h] = c
     nets = build_nets(where)
+    if XB: nets = dedupe(nets)
     inets = [n for n in nets if getattr(n, 'logical', n.name) in INTERNAL]
     split = os.environ.get('SPLIT') == '1'
     ext = external_ports(nets)
@@ -121,13 +127,13 @@ def build(seed, log=print):
     netof = lambda g, h: by.get(f'{g}@{h}.{g}') or by[g]
     # write timing (see propose.py): at each hub nw may be at most 2 rt faster than the slowest gate wire
     need, groups = {}, []
-    for h in ('hL', 'hH'):
+    for h in HUBS:
         arr = lambda g: netof(g, h).arrival[pl.port_pos(h, g)]
         slow = max(arr(g) for g in GATE if g != 'nw')
         need[h] = dict(slowest_na=slow, nw=arr('nw'), min_nw=slow - 2 + int(os.environ.get('W_MARGIN', 1)))
         if arr('nw') < need[h]['min_nw']: groups.append(([(netof('nw', h).name, pl.port_pos(h, 'nw'))], need[h]['min_nw']))
     align = [R.align([g], target=T) for g, T in groups]
-    for h in ('hL', 'hH'): need[h]['nw_after'] = netof('nw', h).arrival[pl.port_pos(h, 'nw')]
+    for h in HUBS: need[h]['nw_after'] = netof('nw', h).arrival[pl.port_pos(h, 'nw')]
     if R._lint_nets(): return None, 'lint'
     rep = dict(seed=seed, route_s=round(time.time() - t, 1), bundle=None if (split or layered) else dict(columns=len(bb.path), rt=bb.delay),
                write_timing=need, align=align,

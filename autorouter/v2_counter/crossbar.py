@@ -97,7 +97,10 @@ def build():
         put((x + 3 * s, YT, row), REP % ('west' if s < 0 else 'east'), nm); put((x + 3 * s, YT - 1, row), SUP, nm)
         xe = X_W if s < 0 else X_E
         for xx in range(x + 4 * s, xe, s):
-            put((xx, YT, row), W_, nm); put((xx, YT - 1, row), SUP, nm)
+            # signal flows from the entry toward the rung: refresh every 14 blocks of dust
+            far = abs(xe - xx)
+            st_ = (REP % ('west' if s < 0 else 'east')) if far % 14 == 0 and abs(xx - (x + 3 * s)) > 1 else W_
+            put((xx, YT, row), st_, nm); put((xx, YT - 1, row), SUP, nm)
         put((xe, YT, row), PIN, nm)
         entries[nm] = (xe, YT, row)
         tap_rt[nm] = 2                                  # stair repeater + rung end repeater

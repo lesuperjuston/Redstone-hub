@@ -96,6 +96,7 @@ def add_v1_local_wires(B, dy):
 
 
 RISER_CELLS = ('hub', 'highc', 'flags2', 'dbll')
+OUT_STUB = {'ctrl': (('nadd', 'nsub', 'ndbl', 'nhalf', 'nw'), 's', (0, 2, 4)), 'k': (('FA', 'FD', 'ZC'), 's', (0, 2, 4, 6))}
 
 
 RISER = os.environ.get('RISER', 'block')
@@ -243,6 +244,13 @@ def build_cells():
         if cell in RISER_CELLS:
             add_risers(B, ports)
             if RISER == 'stub': add_access_stubs(B, ports)
+        if os.environ.get('OUT_STUBS') == '1' and name in OUT_STUB:      # V2 template (J 12-22): straight
+            from hubface import out_stubs                                  # output stubs to one cell edge
+            names, side, Ks = OUT_STUB[name]
+            r = out_stubs(B, ports, names, side, Ks=Ks)
+            if r is None: raise ValueError('no output stubs for ' + name)
+            for nm, (P, st) in r.items():
+                B.update(st); ports[nm] = Port(nm, P, 'out', 'dig')
         cells[name] = CellSpec(name, B, ports, probes)
         entities[name] = ents
     return cells, where, entities
