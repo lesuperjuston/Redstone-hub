@@ -36,9 +36,39 @@ STAGE2 = tuple(x for x in os.environ.get('STAGE2', '').split(',') if x)
 CTRL_W = float(os.environ.get('CTRL_W', 1))
 
 
+XB = os.environ.get('XB') == '1'      # hand-laid hub-input template (crossbar.py) replaces hL + hH (J 12-22)
+XB_CTRL = ('nadd', 'nsub', 'ndbl', 'nhalf', 'nw', 'FA', 'FD', 'ZC')
+
+
+def use_crossbar(cells, where, ents):
+    d = pickle.load(open(os.path.join(OUT, os.environ.get('XB_NAME', 'crossbar') + '.pkl'), 'rb'))
+    for h in ('hL', 'hH'):
+        cells.pop(h); ents.pop(h, None)
+    cells['xb'] = d['cell']; ents['xb'] = d['ents']
+    for k, (c, p) in list(where.items()):
+        if c in ('hL', 'hH'): where[k] = ('xb', p if p in XB_CTRL else f'{c}.{p}')
+
+
+def dedupe(nets):
+    out, seen = [], set()
+    for n in nets:
+        ls = []
+        for l in n.loads:
+            if l not in ls: ls.append(l)
+        n.loads = ls
+        key = (n.driver, tuple(ls))
+        if key in seen: continue
+        seen.add(key)
+        if '@' in n.name and n.loads[0][0] == 'xb': n.name = n.logical
+        out.append(n)
+    return out
+
+
 def place(seed):
     cells, where, ents = build_cells()
+    if XB: use_crossbar(cells, where, ents)
     nets = build_nets(where)
+    if XB: nets = dedupe(nets)
     pl = Placer(list(cells.values()), nets, REGION, halo=HALO, seed=seed, h03=True)
     pl.W_AREA = float(os.environ.get('W_AREA', 0.004))
     keep = {n.name: n.criticality for n in nets}
@@ -155,7 +185,7 @@ def main(mode):
             bb = None
             for y0 in sorted({int(os.environ.get('BUNDLE_Y0', 5)), ytop + 3} - {3}):   # same layer, else above
                 if y0 + 2 * (len(grp) - 1) + 1 > wld.bounds[4]: continue
-                bb = route_bundle(wld, list(grp), srcs, clusters, y0=y0, log=lg)
+                bb = route_bundle(wld, list(grp), srcs, clusters, y0=y0, exit_y=int(os.environ.get('BUNDLE_EXIT_Y', 4)), log=lg)
                 if bb: break
             if bb is None:
                 meta['failed'] = list(grp)
@@ -195,7 +225,7 @@ def main(mode):
     # wire may be at most 2 rt faster than its slowest NA wire (V1 needed 13 rt of hand padding for this).
     if not failed:
         groups, need = [], {}
-        for h in ('hL', 'hH'):
+        for h in (('xb',) if XB else ('hL', 'hH')):
             def arr(g):
                 n = R.nets.get(f'{g}@{h}.{g}') or R.nets[g]
                 t = [pl.port_pos(h, g)]
@@ -207,7 +237,7 @@ def main(mode):
                 groups.append(([(nw.name, pl.port_pos(h, 'nw'))], need[h]['min_nw']))
         meta['write_timing_before'] = need
         meta['align'] = [R.align([g], target=T) for g, T in groups]
-        for h in ('hL', 'hH'):
+        for h in need:
             need[h]['nw_after'] = arr('nw')[1]
         print('write timing', json.dumps(need), flush=True)
         meta['report'] = bus_report + R.report()

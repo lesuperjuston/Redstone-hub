@@ -1,6 +1,6 @@
 // V1 hub test (bench_run_hub.mjs) on both hubs of the hand-laid template at once.
 import { load } from '../../builds/hex_counter/harness.mjs';
-const h = await load(new URL('out/hubbench/xb.schem', import.meta.url).pathname);
+const h = await load(new URL('out/hubbench/' + (process.env.XB_NAME || 'crossbar') + '.schem', import.meta.url).pathname);
 const G = ['nadd', 'nsub', 'ndbl', 'nhalf'];
 const H = ['hL', 'hH'];
 const close = () => G.forEach((g) => h.lever(g, 1));

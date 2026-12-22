@@ -29,6 +29,13 @@ SUP = PIN
 REP = 'minecraft:repeater[delay=1,facing=%s]'     # MC 'facing' names the input side
 ORDER = ('FA', 'nhalf', 'nadd', 'nsub', 'FD', 'ndbl', 'nw', 'ZC')
 ROWS = (-18, -20, -22, -24)          # tap rows (z) for rung pairs (0,4), (1,5), (2,6), (3,7)
+# which side feeds each rung, and in which row. Default: rungs 0-3 west, 4-7 east.
+# XB_GATE_WEST=1: the 5 controller gate wires all enter on the west (one bundle), the 3 flags on the east.
+if os.environ.get('XB_GATE_WEST') == '1':
+    TAPS = {'nhalf': ('w', -18), 'nadd': ('w', -20), 'nsub': ('w', -22), 'ndbl': ('w', -24), 'nw': ('w', -26),
+            'FA': ('w', -16), 'FD': ('e', -18), 'ZC': ('e', -20)}
+else:
+    TAPS = {nm: ('w' if i < 4 else 'e', ROWS[i % 4]) for i, nm in enumerate(('FA', 'nhalf', 'nadd', 'nsub', 'FD', 'ndbl', 'nw', 'ZC'))}
 ZH = -29                             # hH header z (hL header is at -14)
 Y = 5                                # rung level
 YT = 7                               # tap level
@@ -82,9 +89,9 @@ def build():
     # taps
     entries, tap_rt = {}, {}
     for i, nm in enumerate(ORDER):
-        row = ROWS[i % 4]
+        side, row = TAPS[nm]
         x = xs[nm]
-        s = -1 if i < 4 else 1                         # stair goes out to the west (-1) or east (+1)
+        s = -1 if side == 'w' else 1                   # stair goes out to the west (-1) or east (+1)
         put((x + s, Y + 1, row), W_, nm); put((x + s, Y, row), SUP, nm)              # step down onto the rung
         put((x + 2 * s, YT, row), W_, nm); put((x + 2 * s, YT - 1, row), SUP, nm)
         put((x + 3 * s, YT, row), REP % ('west' if s < 0 else 'east'), nm); put((x + 3 * s, YT - 1, row), SUP, nm)
@@ -105,7 +112,7 @@ def build():
     for k, v in hub.probes.items():
         probes[k] = v; probes['hH.' + k.split('.', 1)[1]] = mz(v, C_MIRROR)
     cell = CellSpec('xb', B, ports, probes)
-    rep = dict(entries=entries, rows=ROWS, zh=ZH, box=cell.box, blocks=len(B), feed_rt_extra=tap_rt)
+    rep = dict(entries=entries, taps=TAPS, zh=ZH, box=cell.box, blocks=len(B), feed_rt_extra=tap_rt)
     return cell, entities, own, rep
 
 
@@ -130,5 +137,6 @@ if __name__ == '__main__':
     bad = lint(cell, own)
     rep['lint'] = [str(b) for b in bad]
     print(json.dumps(rep, default=str), flush=True)
-    pickle.dump(dict(cell=cell, ents=ents, own=own, report=rep), open(os.path.join(OUT, 'crossbar.pkl'), 'wb'))
-    json.dump(rep, open(os.path.join(OUT, 'crossbar.json'), 'w'), indent=1, default=str)
+    nm = os.environ.get('XB_NAME', 'crossbar')
+    pickle.dump(dict(cell=cell, ents=ents, own=own, report=rep), open(os.path.join(OUT, nm + '.pkl'), 'wb'))
+    json.dump(rep, open(os.path.join(OUT, nm + '.json'), 'w'), indent=1, default=str)

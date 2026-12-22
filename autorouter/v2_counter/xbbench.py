@@ -21,7 +21,7 @@ OUT = os.path.join(HERE, 'out', 'hubbench')
 
 
 def main():
-    d = pickle.load(open(os.path.join(HERE, 'out', 'crossbar.pkl'), 'rb'))
+    d = pickle.load(open(os.path.join(HERE, 'out', os.environ.get('XB_NAME', 'crossbar') + '.pkl'), 'rb'))
     cell = d['cell']
     _, hub_blocks, _ = load_type('hub')
     S = Schematic.load(os.path.join(BENCH, 'bench_hub.schem'))
@@ -56,8 +56,8 @@ def main():
     for q, e in ents.items():
         if q in blocks: s.entities[sh(q)] = e
     os.makedirs(OUT, exist_ok=True)
-    s.save(os.path.join(OUT, 'xb.schem'))
-    json.dump({'probes': {k: list(sh(v)) for k, v in probes.items()}}, open(os.path.join(OUT, 'xb.json'), 'w'), indent=1)
+    s.save(os.path.join(OUT, os.environ.get('XB_NAME', 'crossbar') + '.schem'))
+    json.dump({'probes': {k: list(sh(v)) for k, v in probes.items()}}, open(os.path.join(OUT, os.environ.get('XB_NAME', 'crossbar') + '.json'), 'w'), indent=1)
     print('bench', len(blocks), 'blocks')
 
 
