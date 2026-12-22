@@ -161,10 +161,28 @@ def main(mode):
             if n.name in BUS: n.locked = True
         print('buses from cache', cache, flush=True)
     elif BUS:
+        # keep the buses off every other net's pins: the free blocks around each non-bus port (2 out, same
+        # level and one above) are reserved while the buses route, then released (cD was walled in, 12-23)
+        pinres = []
+        if os.environ.get('PIN_KEEP', '1') == '1':
+            busp = [pl.port_pos(c, p) for n in nets if n.name in BUS for c, p in [n.driver] + n.loads]
+            near_bus = lambda r: any(abs(r[0] - b[0]) + abs(r[2] - b[2]) <= 2 and abs(r[1] - b[1]) <= 1 for b in busp)
+            for n in nets:
+                if n.name in BUS: continue
+                for c, p in [n.driver] + n.loads:
+                    q = pl.port_pos(c, p)
+                    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        for k in (1, 2):
+                            for dy in (0, 1):
+                                r = (q[0] + dx * k, q[1] + dy, q[2] + dz * k)
+                                if r not in wld.blocks and r not in wld.reserved and not near_bus(r):
+                                    wld.reserved[r] = '~pin'; pinres.append(r)
         RB = Router(wld, [n for n in rnets if n.name in BUS], profile=HEX_PROFILE_H03 + DIG_PROFILE,
                     max_expand=int(os.environ.get('BUS_EXPAND', 150000)), max_iters=4, log=lg, layers=layers)
         bus_failed = RB.run(order=[b for b in BUS], restarts=1)
         for n in RB.nets.values(): n.locked = True
+        for r in pinres:
+            if wld.reserved.get(r) == '~pin': del wld.reserved[r]
         bus_report = RB.report()
         meta['bus_route_s'] = round(time.time() - t, 1)
         print('buses', [(r['net'], r['routed'], r['min_rt'], r['max_rt'], r['macros']) for r in bus_report],

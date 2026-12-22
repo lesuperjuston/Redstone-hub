@@ -118,10 +118,10 @@ def build(log=print):
     cells, where, ents = build_cells()
     ctrl, kc = cells['ctrl'], cells['k']
     # --- fixed offsets (see module doc): controller west (local +z -> east, k=3), flags east (local +z -> west, k=1)
-    LMAX, NG, NF = 11, len(GATE), len(FLAGS)
+    LMAX, NG, NF = int(os.environ.get('T2_LMAX', 9)), len(GATE), len(FLAGS)
     xe_w, xe_e = -11, 23                          # last dust before the entry repeaters (entries at -9 / 21)
-    Xc = xe_w - (LMAX - ENTRY_Y) - 2 * NG - (LMAX - 3) - 4
-    Xk = xe_e + (LMAX - ENTRY_Y) + 2 * NF + (LMAX - 3) + 4
+    Xc = xe_w - (LMAX - ENTRY_Y) - 2 * NG - (LMAX - 3) - 2
+    Xk = xe_e + (LMAX - ENTRY_Y) + 2 * NF + (LMAX - 3) + 2
     cpos = (Xc - max(q[2] for q in ctrl.blocks), -10, 3)
     kpos = (Xk + max(q[2] for q in kc.blocks), -23, 1)
     # hmm: stub ends are the cells' max-z blocks; check
@@ -153,7 +153,7 @@ def build(log=print):
         c0 = X0 + o * ((LMAX - 3) + 2)
         cols = jog_columns(starts, targets, o, c0)
         done = None
-        for Ls in itertools.product((7, 9, 11), repeat=len(nets)):
+        for Ls in itertools.product(tuple(range(7, LMAX + 1, 2)), repeat=len(nets)):
             BB, oo, allow, info = dict(B), dict(own), set(ALLOW), {}
             ok = True
             for n, L in zip(nets, Ls):

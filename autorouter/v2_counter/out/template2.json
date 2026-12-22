@@ -36,62 +36,62 @@
  "wires": {
   "nadd": {
    "level": 7,
-   "length": 32,
-   "repeaters": 3
+   "length": 26,
+   "repeaters": 2
   },
   "nsub": {
    "level": 7,
-   "length": 30,
-   "repeaters": 3
+   "length": 24,
+   "repeaters": 2
   },
   "ndbl": {
    "level": 7,
-   "length": 30,
-   "repeaters": 3
+   "length": 24,
+   "repeaters": 2
   },
   "nhalf": {
    "level": 7,
-   "length": 32,
-   "repeaters": 3
+   "length": 26,
+   "repeaters": 2
   },
   "nw": {
    "level": 7,
-   "length": 27,
+   "length": 21,
    "repeaters": 2
   },
   "FA": {
    "level": 9,
-   "length": 23,
+   "length": 17,
    "repeaters": 2
   },
   "FD": {
    "level": 9,
-   "length": 23,
+   "length": 17,
    "repeaters": 2
   },
   "ZC": {
    "level": 7,
-   "length": 22,
+   "length": 16,
    "repeaters": 2
   }
  },
  "ctrl_pos": [
-  -68,
+  -62,
   -10,
   3
  ],
  "k_pos": [
-  62,
+  56,
   -23,
   1
  ],
  "box": [
-  -68,
+  -62,
   -54,
-  62,
+  56,
   11
  ],
- "blocks": 3012,
+ "blocks": 2916,
  "entries": {
   "nadd": [
    -9,
@@ -136,42 +136,42 @@
  },
  "stub_ends": {
   "nadd": [
-   -37,
+   -31,
    5,
    -12
   ],
   "nsub": [
-   -37,
+   -31,
    7,
    -16
   ],
   "ndbl": [
-   -37,
+   -31,
    5,
    -28
   ],
   "nhalf": [
-   -37,
+   -31,
    5,
    -32
   ],
   "nw": [
-   -37,
+   -31,
    5,
    -21
   ],
   "FA": [
-   45,
+   39,
    5,
    -17
   ],
   "FD": [
-   45,
+   39,
    5,
    -19
   ],
   "ZC": [
-   45,
+   39,
    3,
    -18
   ]
