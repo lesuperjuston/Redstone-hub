@@ -166,14 +166,14 @@ def add_access_stubs(B, ports, groups=STUB_GROUPS):
             dirs = sorted(FACING, key=lambda o: -((x - cx) * o[0] + (z - cz) * o[1]))
         done = False
         for o in dirs:
-            for F in range(0, 11):
+            for F in range(0, 13):
                 for K in (0, 1, 2):
                     at = lambda k, yy: (x + k * o[0], yy, z + k * o[1])
                     st = {at(1, 3): 'minecraft:repeater[delay=1,facing=%s]' % FACING[o]}
                     for k in range(2, 3 + F): st[at(k, 3)] = W_
                     for k in range(1, K + 1): st[at(2 + F + k, 3 + k)] = W_
                     P = at(3 + F + K, 3 + K)
-                    if nm in side and o == side[nm] and not beyond(P, o) and F < 10: continue     # group stubs reach the edge
+                    if nm in side and not beyond(P, o): continue     # group stubs always run out past the cell edge
                     st[P] = PIN
                     for q in [q for q in st if q != P]:
                         u = (q[0], q[1] - 1, q[2])
