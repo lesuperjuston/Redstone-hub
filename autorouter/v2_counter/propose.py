@@ -30,7 +30,8 @@ REGION = (0, 0, int(os.environ.get('RW', 90)), int(os.environ.get('RD', 90)))
 BUS = tuple(os.environ.get('BUS', 'L,H').split(',')) if os.environ.get('BUS', 'L,H') else ()
 BUS_W = float(os.environ.get('BUS_W', 4))
 # controller gate wires leave a crowded output cluster for both hubs: pull the controller in next to them
-BUNDLE = tuple(x for x in os.environ.get('BUNDLE', '').split(',') if x)
+BUNDLE = [tuple(x for x in g.split(',') if x) for g in os.environ.get('BUNDLE', '').split(';') if g]
+PRE = tuple(x for x in os.environ.get('PRE', '').split(',') if x)
 STAGE2 = tuple(x for x in os.environ.get('STAGE2', '').split(',') if x)
 CTRL_W = float(os.environ.get('CTRL_W', 1))
 
@@ -105,7 +106,14 @@ def main(mode):
     lg = lambda *a: print(*a, flush=True)
     t = time.time()
     bus_failed, bus_report = [], []
-    if BUS:
+    cache = os.environ.get('BUS_CACHE')     # reuse a routed bus stage for the same placement (it takes 10-30 min)
+    if BUS and cache and os.path.exists(cache):
+        import pickle
+        wld, rnets, meta['bus_route_s'] = pickle.load(open(cache, 'rb'))
+        for n in rnets:
+            if n.name in BUS: n.locked = True
+        print('buses from cache', cache, flush=True)
+    elif BUS:
         RB = Router(wld, [n for n in rnets if n.name in BUS], profile=HEX_PROFILE_H03 + DIG_PROFILE,
                     max_expand=int(os.environ.get('BUS_EXPAND', 150000)), max_iters=4, log=lg, layers=layers)
         bus_failed = RB.run(order=[b for b in BUS], restarts=1)
@@ -114,32 +122,50 @@ def main(mode):
         meta['bus_route_s'] = round(time.time() - t, 1)
         print('buses', [(r['net'], r['routed'], r['min_rt'], r['max_rt'], r['macros']) for r in bus_report],
               round(time.time() - t), 's', flush=True)
+        if cache and not bus_failed:
+            import pickle
+            pickle.dump((wld, rnets, meta['bus_route_s']), open(cache, 'wb'))
         if bus_failed:
             meta['failed'] = [n.name for n in bus_failed]; meta['report'] = bus_report
             json.dump(meta, open(os.path.join(OUT, NAME + '.report.json'), 'w'), indent=1, default=str); return
     # bundle (J chose 12-21): the controller gate wires as one stacked ribbon, entries near the controller,
     # exit stairs at each hub; their nets then only route driver -> entry and exit stair -> pin
+    if PRE:      # nets routed and locked before the bundles are laid (V2: the flag wires to both hubs)
+        t4 = time.time()
+        RP = Router(wld, [n for n in rnets if n.name in PRE], profile=HEX_PROFILE_H03 + DIG_PROFILE,
+                    max_expand=int(os.environ.get('S2_EXPAND', 60000)), max_iters=6, log=lg, layers=layers)
+        pre_failed = RP.run(order=list(PRE), restarts=2)
+        for n in RP.nets.values(): n.locked = True
+        meta['pre_route_s'] = round(time.time() - t4, 1)
+        print('pre', [(r['net'], r['routed'], r['min_rt'], r['max_rt']) for r in RP.report()], round(time.time() - t4), 's', flush=True)
+        if pre_failed:
+            meta['failed'] = [n.name for n in pre_failed]
+            json.dump(meta, open(os.path.join(OUT, NAME + '.report.json'), 'w'), indent=1, default=str); return
     if BUNDLE:
         from rsroute.bundle import route_bundle
-        t3 = time.time()
-        pn = {n.name: n for n in nets}
-        bn = [next(n for n in rnets if n.name == nm) for nm in BUNDLE]
-        srcs = [n.source for n in bn]
-        cl = {}
-        for n in bn:
-            for (c, p), sk in zip(pn[n.name].loads, n.sinks): cl.setdefault(c, {})[n.name] = sk
-        sx = sum(q[0] for q in srcs) / len(srcs); sz = sum(q[2] for q in srcs) / len(srcs)
-        clusters = sorted(cl.values(), key=lambda d: min(abs(q[0] - sx) + abs(q[2] - sz) for q in d.values()))
-        bb = route_bundle(wld, list(BUNDLE), srcs, clusters, y0=int(os.environ.get('BUNDLE_Y0', 5)), log=lg)
-        if bb is None:
-            meta['failed'] = list(BUNDLE)
-            json.dump(meta, open(os.path.join(OUT, NAME + '.report.json'), 'w'), indent=1, default=str); return
-        top = bb.y0 + 2 * len(BUNDLE)
-        for n in bn:
-            n.sinks = [bb.entry[n.name]] + n.sinks
-            n.taps, n.tap_entry, n.band = bb.exit_taps[n.name], bb.entry[n.name], (3, top)
-        meta['bundle'] = dict(columns=len(bb.path), rt=bb.delay, s=round(time.time() - t3, 1))
-        print('bundle', meta['bundle'], flush=True)
+        t3 = time.time(); pn = {n.name: n for n in nets}; meta['bundle'] = []; ytop = 0
+        for grp in BUNDLE:
+            bn = [next(n for n in rnets if n.name == nm) for nm in grp]
+            srcs = [n.source for n in bn]
+            cl = {}
+            for n in bn:
+                for (c, p), sk in zip(pn[n.name].loads, n.sinks): cl.setdefault(c, {})[n.name] = sk
+            sx = sum(q[0] for q in srcs) / len(srcs); sz = sum(q[2] for q in srcs) / len(srcs)
+            clusters = sorted(cl.values(), key=lambda d: min(abs(q[0] - sx) + abs(q[2] - sz) for q in d.values()))
+            bb = None
+            for y0 in sorted({int(os.environ.get('BUNDLE_Y0', 5)), ytop + 3} - {3}):   # same layer, else above
+                if y0 + 2 * (len(grp) - 1) + 1 > wld.bounds[4]: continue
+                bb = route_bundle(wld, list(grp), srcs, clusters, y0=y0, log=lg)
+                if bb: break
+            if bb is None:
+                meta['failed'] = list(grp)
+                json.dump(meta, open(os.path.join(OUT, NAME + '.report.json'), 'w'), indent=1, default=str); return
+            top = bb.y0 + 2 * len(grp); ytop = max(ytop, top - 1)
+            for n in bn:
+                n.sinks = [bb.entry[n.name]] + n.sinks
+                n.taps, n.tap_entry, n.band = bb.exit_taps[n.name], bb.entry[n.name], (3, top)
+            meta['bundle'].append(dict(nets=list(grp), y0=bb.y0, columns=len(bb.path), rt=bb.delay))
+        print('bundles', meta['bundle'], round(time.time() - t3, 1), 's', flush=True)
     # optional second locked stage (V2: the controller -> hub gate wires and flag wires, which leave and
     # enter crowded pin clusters and thrash when negotiated against everything else)
     if STAGE2:
@@ -151,14 +177,17 @@ def main(mode):
         meta['stage2_route_s'] = round(time.time() - t2, 1)
         print('stage2', [(r['net'], r['routed'], r['min_rt'], r['max_rt']) for r in R2.report()],
               round(time.time() - t2), 's', flush=True)
+        if os.environ.get('DUMP'):
+            import pickle
+            pickle.dump((wld, rnets, pl.pos), open(os.path.join(OUT, NAME + '.s2.pkl'), 'wb'))
         if s2_failed or os.environ.get('STOP_AFTER_S2'):
             meta['failed'] = [n.name for n in s2_failed]
             meta['stage2'] = R2.report()
             json.dump(meta, open(os.path.join(OUT, NAME + '.report.json'), 'w'), indent=1, default=str); return
-    R = Router(wld, [n for n in rnets if n.name not in BUS and n.name not in STAGE2], profile=HEX_PROFILE_H03 + DIG_PROFILE,
+    R = Router(wld, [n for n in rnets if n.name not in BUS and n.name not in STAGE2 and n.name not in PRE], profile=HEX_PROFILE_H03 + DIG_PROFILE,
                max_expand=int(os.environ.get('RS_EXPAND', 80000)),
                max_iters=int(os.environ.get('RS_ITERS', 8)), log=lg, layers=layers)
-    failed = R.run(order=[o for o in order if o not in BUS and o not in STAGE2], restarts=int(os.environ.get('RS_RESTARTS', 3)))
+    failed = R.run(order=[o for o in order if o not in BUS and o not in STAGE2 and o not in PRE], restarts=int(os.environ.get('RS_RESTARTS', 3)))
     meta['route_s'] = round(time.time() - t, 1)
     meta['failed'] = [n.name for n in failed]
     # write timing: the latch captures D at the end of the 2 rt nw pulse. The controller drops NWL 4 rt

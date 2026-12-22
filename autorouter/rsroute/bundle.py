@@ -47,7 +47,7 @@ def _redstone(st):
     return st is not None and any(k in st for k in ('redstone', 'repeater', 'comparator', 'observer'))
 
 
-def route_bundle(w, names, sources, clusters, y0=5, goal_r=1, entry_r=8, turn_cost=3.0, stagger=2, exits=True,
+def route_bundle(w, names, sources, clusters, y0=5, goal_r=1, entry_r=8, turn_cost=3.0, stagger=2, exits=True, exit_y=4,
                  max_expand=400000, tries=6, log=print):
     """names: net names (bottom wire first); sources: their driver positions; clusters: [{net: sink pos}]
     in visiting order. Returns a Bundle (already placed in w as a cell) or None."""
@@ -146,7 +146,7 @@ def route_bundle(w, names, sources, clusters, y0=5, goal_r=1, entry_r=8, turn_co
         b = _build(path, names, y0, stagger)
         if b is None and DEBUG: print('    strength runs out')
         if b is not None and exits:
-            b = _exits(w, b, leg_ends, clusters, y0 - 1)
+            b = _exits(w, b, leg_ends, clusters, min(y0 - 1, exit_y))
         if b is None:
             log('  bundle: strength runs out or no clean exit column on a winding path; retrying with higher turn cost')
             turn_cost *= 2; continue
@@ -222,7 +222,7 @@ def _exits(w, b, leg_ends, clusters, yt):
                 x, z = path[i]; d = dirs[i]
                 for v in ((-d[1], d[0]), (d[1], -d[0])):
                     back = (pin[0] - x) * v[0] + (pin[2] - z) * v[1] < 0
-                    for L in range(y - yt, -1, -1):     # full drop first; shorter stairs leave the rest to the branch
+                    for L in range(min(y - yt, 14), -1, -1):   # 15 - L >= 1 at the bottom     # full drop first; shorter stairs leave the rest to the branch
                         bx, bz = x + (2 + L) * v[0], z + (2 + L) * v[1]
                         cost = abs(bx - pin[0]) + abs(bz - pin[2]) + 2 * (y - yt - L) + (6 if back else 0)
                         cand.append((cost, i, v, L))

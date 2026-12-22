@@ -216,9 +216,21 @@ class Router:
         self._banned = set(); retries = 0
         while left:
             self.stats['searches'] += 1
-            r = self._search(net, tree, {entry} if entry in left else left, pres)
+            order = getattr(net, '_sink_order', None)
+            goals = {entry} if entry in left else ({next(t for t in order if t in left)} if order else left)
+            r = self._search(net, tree, goals, pres)
             if r is None:
-                self.rip(net); return False
+                self.rip(net)
+                # bundle wire: its branches to different loads can wall each other off. Before giving up,
+                # try once with the loads in the opposite order to the one that failed.
+                if entry is not None and order is None and len(net.sinks) > 2:
+                    done = [t for t in net.sinks if t != entry and t not in left]
+                    net._sink_order = list(left - {entry}) + done
+                    try:
+                        return self.route_net(net, pres)
+                    finally:
+                        net._sink_order = None
+                return False
             path, sink, arrival, start, disp = r
             for o in disp:               # negotiated: the winning path displaces these nets
                 self.rip(self.nets[o]); self._displaced.add(o); self.stats['ripups'] += 1
