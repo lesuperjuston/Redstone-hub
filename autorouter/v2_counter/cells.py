@@ -124,51 +124,76 @@ def add_risers(B, ports):
 FACING = {(0, -1): 'north', (0, 1): 'south', (1, 0): 'east', (-1, 0): 'west'}
 
 
-def add_access_stubs(B, ports):
+STUB_GROUPS = (('nadd', 'nsub', 'ndbl', 'nhalf', 'nw'), ('FA', 'FD', 'ZC'))   # hub: gate inputs, flag inputs
+
+
+def add_access_stubs(B, ports, groups=STUB_GROUPS):
     """Pin access (V2 integration): the riser blocks of a cell sit 1-3 blocks apart, and a wire that
-    reaches one of them walls off its neighbours. Each riser gets a short fixed stub instead, the mirror
-    of the controller's escape stairs: riser block <- repeater <- dust, then 0-2 dust stair steps up and
-    outward, then a new port block beside the top dust. The route powers that block strongly (a repeater
-    into it), so the stub always carries 15 to its repeater. Stubs are tried outward-first, short-first,
-    and kept only when, like the escape stairs, they touch no other wiring of the cell."""
+    reaches one of them walls off its neighbours. Each riser gets a fixed stub instead, the mirror of the
+    controller's escape stairs: riser block <- repeater <- 0-10 dust flat at y3 <- 0-2 dust stair steps
+    up, then a new port block. The route powers that block strongly (a repeater into it), so the stub
+    always carries 15 to its repeater.
+    Pins of one group (wires that arrive together, e.g. one bundle) leave on the same side of the cell,
+    away from the other group, and run out to the cell edge, so two groups never meet at the pins.
+    Stubs are kept only when, like the escape stairs, they touch no other wiring of the cell."""
     from rsroute.world import World
     W_ = 'minecraft:redstone_wire'
     xs = [p[0] for p in B]; zs = [p[2] for p in B]
-    cx, cz = (min(xs) + max(xs)) / 2, (min(zs) + max(zs)) / 2
+    x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
     pins = [(nm, p) for nm, p in ports.items() if getattr(p, 'strong', False) and p.role == 'in']
-    # pins nearest the edge first: they have the fewest ways out
-    pins.sort(key=lambda t: min(t[1].pos[0] - min(xs), max(xs) - t[1].pos[0], t[1].pos[2] - min(zs), max(zs) - t[1].pos[2]))
+    present = [[nm for nm in g if any(nm == q for q, _ in pins)] for g in groups]
+    present = [g for g in present if g]
+    side = {}
+    if len(present) == 2:
+        cen = [(sum(ports[n].pos[0] for n in g) / len(g), sum(ports[n].pos[2] for n in g) / len(g)) for g in present]
+        dx, dz = cen[0][0] - cen[1][0], cen[0][1] - cen[1][1]
+        o0 = ((1 if dx > 0 else -1), 0) if abs(dx) >= abs(dz) else (0, (1 if dz > 0 else -1))
+        for n in present[0]: side[n] = o0
+        for n in present[1]: side[n] = (-o0[0], -o0[1])
+    beyond = lambda q, o: (o[0] > 0 and q[0] > x1) or (o[0] < 0 and q[0] < x0) or (o[1] > 0 and q[2] > z1) or (o[1] < 0 and q[2] < z0)
+    # pins nearest their exit edge first: they have the fewest ways out
+    def edge_d(t):
+        q = t[1].pos; o = side.get(t[0])
+        if o is None: return min(q[0] - x0, x1 - q[0], q[2] - z0, z1 - q[2])
+        return (x1 - q[0]) if o[0] > 0 else (q[0] - x0) if o[0] < 0 else (z1 - q[2]) if o[1] > 0 else (q[2] - z0)
+    pins.sort(key=edge_d)
     for nm, port in pins:
         x, y, z = port.pos
-        dirs = sorted(FACING, key=lambda o: -((x - cx) * o[0] + (z - cz) * o[1]))
+        if nm in side:
+            o0 = side[nm]; dirs = [o0, (o0[1], o0[0]), (-o0[1], -o0[0]), (-o0[0], -o0[1])]   # own side, sideways, theirs last
+        else:
+            dirs = sorted(FACING, key=lambda o: -((x - cx) * o[0] + (z - cz) * o[1]))
         done = False
-        for K in (0, 1, 2):
-            for o in dirs:
-                at = lambda k, yy: (x + k * o[0], yy, z + k * o[1])
-                st = {at(1, 3): 'minecraft:repeater[delay=1,facing=%s]' % FACING[o], at(2, 3): W_}
-                for k in range(1, K + 1): st[at(2 + k, 3 + k)] = W_
-                top = at(2 + K, 3 + K); P = at(3 + K, 3 + K)
-                st[P] = PIN
-                need = [q for q in st if q != P]
-                for q in need:
-                    u = (q[0], q[1] - 1, q[2])
-                    if u not in st and u not in B: st[u] = PIN
-                    elif u in B and B[u] != PIN and 'concrete' not in B[u]: st = None; break
-                if st is None or any(q in B for q in st): continue
-                Wd = World(); Wd.blocks = dict(B); Wd.blocks.update(st)
-                dead = lambda q, h: h in ('weak', 'weak?') and Wd.blocks.get(q) == PIN and \
-                    not any(hh in ('rear', 'torch', 'lamp') for _, hh in Wd.edges_from(q))
-                bad = [(a, q, h) for a in st for q, h in Wd.edges_from(a)
-                       if q not in st and q != port.pos and not h.endswith('?') and not dead(q, h)]
-                bad += [(a, q, h) for a in B for q, h in Wd.edges_from(a)
-                        if q in st and not h.endswith('?') and not dead(q, h)]
-                if bad: continue
-                B.update(st)
-                ports[nm] = Port(nm, P, 'in', 'dig'); ports[nm].strong = True
-                done = True; break
+        for o in dirs:
+            for F in range(0, 11):
+                for K in (0, 1, 2):
+                    at = lambda k, yy: (x + k * o[0], yy, z + k * o[1])
+                    st = {at(1, 3): 'minecraft:repeater[delay=1,facing=%s]' % FACING[o]}
+                    for k in range(2, 3 + F): st[at(k, 3)] = W_
+                    for k in range(1, K + 1): st[at(2 + F + k, 3 + k)] = W_
+                    P = at(3 + F + K, 3 + K)
+                    if nm in side and o == side[nm] and not beyond(P, o) and F < 10: continue     # group stubs reach the edge
+                    st[P] = PIN
+                    for q in [q for q in st if q != P]:
+                        u = (q[0], q[1] - 1, q[2])
+                        if u not in st and u not in B: st[u] = PIN
+                        elif u in B and B[u] != PIN and 'concrete' not in B[u]: st = None; break
+                    if st is None or any(q in B for q in st): continue
+                    Wd = World(); Wd.blocks = dict(B); Wd.blocks.update(st)
+                    dead = lambda q, h: h in ('weak', 'weak?') and Wd.blocks.get(q) == PIN and \
+                        not any(hh in ('rear', 'torch', 'lamp') for _, hh in Wd.edges_from(q))
+                    bad = [(a, q, h) for a in st for q, h in Wd.edges_from(a)
+                           if q not in st and q != port.pos and not h.endswith('?') and not dead(q, h)]
+                    bad += [(a, q, h) for a in B for q, h in Wd.edges_from(a)
+                            if q in st and not h.endswith('?') and not dead(q, h)]
+                    if bad: continue
+                    B.update(st)
+                    ports[nm] = Port(nm, P, 'in', 'dig'); ports[nm].strong = True
+                    done = True; break
+                if done: break
             if done: break
         if not done: raise ValueError('no clean access stub for ' + nm)
-
 
 def netlist():
     return json.load(open(os.path.join(EXP, 'netlist.json')))
