@@ -5,6 +5,8 @@ placer and V2 integration tooling as they stood when the first V2 counter draft 
 V1's full-machine test. V2 work pauses here. `MANIFEST.json` = sha256 of every git-tracked autorouter file plus
 `results/`; `python3 -I autorouter/releases/v0.3/checkpoint.py check`.
 
+Git commit of record: 33b2653 (tag autorouter-v0.3, local only).
+
 All results are from the project simulator only. Nothing in V0.3 has been run in MCHPRS or vanilla Minecraft
 (V0.2's MCHPRS qualification of the transmission pieces still stands). Two separate metrics throughout:
 **routing time** (router compute, this container) and **redstone latency** (rt).
