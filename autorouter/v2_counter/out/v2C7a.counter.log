@@ -1,0 +1,7 @@
+sequence 84 ops; worst press->value 27 rt; worst press->idle 260 rt; worst press->quiet 262 rt; min idle-quiet margin -2 rt; worst N settle 44 rt
+FAIL coincident add+sub rejected {"v0":6,"v":10,"tVal":27,"tIdle":260,"tQuiet":262,"changes":2}
+FAIL coincident dbl+half rejected {"v0":10,"v":21,"tVal":27,"tIdle":260,"tQuiet":262,"changes":2}
+FAIL coincident add+dbl rejected {"v0":21,"v":21,"tVal":-1,"tIdle":31,"tQuiet":47,"changes":0}
+FAIL rst+add -> reset {"v0":21,"v":25,"tVal":27,"tIdle":260,"tQuiet":262,"changes":2}
+FAIL 4 (2 s = 20 rt target; value at 27 rt, idle at 260 rt)
+
