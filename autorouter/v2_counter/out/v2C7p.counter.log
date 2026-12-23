@@ -1,0 +1,3 @@
+sequence 84 ops; worst press->value 29 rt; worst press->idle 262 rt; worst press->quiet 264 rt; min idle-quiet margin -2 rt; worst N settle 44 rt
+counter OK (2 s = 20 rt target; value at 29 rt, idle at 262 rt)
+

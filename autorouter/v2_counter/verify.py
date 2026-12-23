@@ -30,7 +30,7 @@ def main(rn='60', name='v2_proposal'):
     # power-up (scratch copy only): the V2 hub latches start uninitialised and oscillate until the first write,
     # so press RESET once before the test's first settle, as a player would after pasting the build
     hp = os.path.join(t, 'builds/hex_counter/harness.mjs'); hs = open(hp).read()
-    hs = hs.replace('  settle();\n  return {', "  if (process.env.POWERUP_RESET && meta.probes.in_rst) { const r = P('in_rst'); sim.runUntilStable(200); "
+    hs = hs.replace('  settle();\n  return {', "  if (process.env.POWERUP_RESET && meta.probes.in_rst) { const r = P('in_rst'); sim.runUntilStable(1000); "
                     "sim.press(r); sim.tick(6); sim.press(r); }\n  settle();\n  return {")
     open(hp, 'w').write(hs)
     d = os.path.join(t, 'v2'); os.makedirs(d)
