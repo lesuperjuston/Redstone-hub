@@ -193,6 +193,23 @@ def main(mode):
         if bus_failed:
             meta['failed'] = [n.name for n in bus_failed]; meta['report'] = bus_report
             json.dump(meta, open(os.path.join(OUT, NAME + '.report.json'), 'w'), indent=1, default=str); return
+    # PIN_OWN=1: after the buses, the free blocks next to each non-bus driver pin (same level and one above)
+    # belong to that net, so rip-up can't let a neighbour wall an output in (cD, 12-23)
+    if os.environ.get('PIN_OWN', '0') == '1':
+        ports = {}
+        for n in nets:
+            if n.name in BUS: continue
+            for c, p in [n.driver] + n.loads: ports[tuple(pl.port_pos(c, p))] = n.name
+        for n in nets:
+            if n.name in BUS: continue
+            q = pl.port_pos(*n.driver)
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                for dy in (0, 1):
+                    r = (q[0] + dx, q[1] + dy, q[2] + dz)
+                    if r in wld.blocks or r in wld.reserved: continue
+                    if any(v != n.name and abs(r[0] - k[0]) + abs(r[2] - k[2]) <= 1 and abs(r[1] - k[1]) <= 1
+                           for k, v in ports.items()): continue
+                    wld.reserved[r] = n.name
     # bundle (J chose 12-21): the controller gate wires as one stacked ribbon, entries near the controller,
     # exit stairs at each hub; their nets then only route driver -> entry and exit stair -> pin
     if PRE:      # nets routed and locked before the bundles are laid (V2: the flag wires to both hubs)
