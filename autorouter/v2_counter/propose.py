@@ -34,7 +34,8 @@ BUNDLE = [tuple(x for x in g.split(',') if x) for g in os.environ.get('BUNDLE', 
 PRE = tuple(x for x in os.environ.get('PRE', '').split(',') if x)
 STAGE2 = tuple(x for x in os.environ.get('STAGE2', '').split(',') if x)
 CTRL_W = float(os.environ.get('CTRL_W', 1))
-N_W = float(os.environ.get('N_W', 1))      # placement weight of the n input tree (keep its loads together)
+N_W = float(os.environ.get('N_W', 1))
+NET_W = {k: float(v) for k, v in (e.split(':') for e in os.environ.get('NET_W', '').split(',') if e)}   # 'f.outL:3,..'      # placement weight of the n input tree (keep its loads together)
 
 
 XB = os.environ.get('XB') == '1'      # hand-laid hub-input template (crossbar.py) replaces hL + hH (J 12-22)
@@ -94,6 +95,7 @@ def place(seed):
         if n.name in BUS: n.criticality *= BUS_W
         elif n.driver[0] == 'ctrl': n.criticality *= CTRL_W
         elif n.name == 'n': n.criticality *= N_W
+        n.criticality *= NET_W.get(n.name, 1.0)
     pl.initial()
     pl.anneal(ITERS)
     legal = pl.legalize()
