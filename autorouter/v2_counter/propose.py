@@ -210,6 +210,11 @@ def main(mode):
                     if any(v != n.name and abs(r[0] - k[0]) + abs(r[2] - k[2]) <= 1 and abs(r[1] - k[1]) <= 1
                            for k, v in ports.items()): continue
                     wld.reserved[r] = n.name
+    # NET_BANDS='n:0:12,...': per-net level band override (lets a slack net such as the n input climb over others)
+    for spec in filter(None, os.environ.get('NET_BANDS', '').split(',')):
+        nm, a, b = spec.split(':')
+        for n in rnets:
+            if n.name == nm: n.band = (int(a), int(b))
     # bundle (J chose 12-21): the controller gate wires as one stacked ribbon, entries near the controller,
     # exit stairs at each hub; their nets then only route driver -> entry and exit stair -> pin
     if PRE:      # nets routed and locked before the bundles are laid (V2: the flag wires to both hubs)
