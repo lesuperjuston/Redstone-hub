@@ -309,7 +309,9 @@ def main(mode):
         x, z, k = pl.pos[nm]
         for q, v in e.items(): s.entities[cells[nm].world_pos(q, x, z, k)] = v
     s.save(os.path.join(OUT, NAME + '.schem'))
-    json.dump({'probes': {k: list(v) for k, v in probes.items()}}, open(os.path.join(OUT, NAME + '.json'), 'w'))
+    o = s.bounds()[0]     # the schem is stored from its min corner: probes must be relative to it
+    json.dump({'origin': list(o), 'probes': {k: [v[0] - o[0], v[1] - o[1], v[2] - o[2]] for k, v in probes.items()}},
+              open(os.path.join(OUT, NAME + '.json'), 'w'))
     json.dump(meta, open(os.path.join(OUT, NAME + '.report.json'), 'w'), indent=1, default=str)
     R.log = None
     pickle.dump((pl.pos, wld, rnets), open(os.path.join(OUT, NAME + '.pkl'), 'wb'))

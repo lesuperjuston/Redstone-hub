@@ -144,12 +144,13 @@ def stub_blocks(pos, o, K, end):
     st[P] = PIN
     for q in [q for q in st if q != P]:
         u = (q[0], q[1] - 1, q[2])
-        if u not in st: st[u] = PIN
+        if u not in st and u != tuple(pos): st[u] = PIN
     return st, P
 
 
-def clean(B, st, pin):
-    """no electrical edge between the stub and anything but its own riser (as add_access_stubs)"""
+def clean(B, st, pin, feed=None):
+    """no electrical edge between the stub and anything but its own riser (as add_access_stubs); `feed` = the one
+    stub block the pin itself may power (output stubs)"""
     from rsroute.world import World
     if any(q in B for q in st): return False
     Wd = World(); Wd.blocks = dict(B); Wd.blocks.update(st)
@@ -160,6 +161,7 @@ def clean(B, st, pin):
             if q not in st and q != pin and not h.endswith('?') and not dead(q, h): return False
     for a in B:
         for q, h in Wd.edges_from(a):
+            if a == tuple(pin) and q == feed: continue
             if q in st and not h.endswith('?') and not dead(q, h): return False
     return True
 
@@ -249,21 +251,26 @@ if __name__ == '__main__':
 
 
 # ---------------------------------------------------------------------------------------------- source stubs
-def out_stub_blocks(pos, o, K, end):
-    """output port block (strongly powered) -> dust along o (K steps up first) -> repeater -> new PIN at `end`"""
+def out_stub_blocks(pos, o, K, end, feed='top'):
+    """output port block (strongly powered) -> dust along o (K steps up first) -> repeater -> new PIN at `end`.
+    With K > 0 the first stair dust is only diagonal to the port block (12-23 sim), so it is fed either by dust
+    on top of the port block (feed 'top') or by one flat dust beside it before the stair starts (feed 'flat')"""
     x, y, z = pos
     at = lambda k, yy: (x + k * o[0], yy, z + k * o[1])
     k_end = (end - x) * o[0] if o[0] else (end - z) * o[1]
-    if k_end < K + 3 or k_end - 1 > 15: return None
+    s0 = 1 if (K and feed == 'flat') else 0
+    if k_end < K + 3 + s0 or k_end - 1 > 15: return None
     st = {}
-    for j in range(1, K + 1): st[at(j, y + j)] = W_
-    for k in range(K + 1, k_end - 1): st[at(k, y + K)] = W_
+    if K and feed == 'top': st[at(0, y + 1)] = W_
+    if s0: st[at(1, y)] = W_
+    for j in range(1, K + 1): st[at(j + s0, y + j)] = W_
+    for k in range(K + 1 + s0, k_end - 1): st[at(k, y + K)] = W_
     st[at(k_end - 1, y + K)] = REP % FACING[(-o[0], -o[1])]
     P = at(k_end, y + K)
     st[P] = PIN
     for q in [q for q in st if q != P]:
         u = (q[0], q[1] - 1, q[2])
-        if u not in st: st[u] = PIN
+        if u not in st and u != tuple(pos): st[u] = PIN
     return st, P
 
 
@@ -279,11 +286,13 @@ def out_stubs(B, ports, names, side, gap=2, Ks=(0, 2, 4), log=print):
     def dfs(i, BB, got):
         if i == len(pins): return got
         nm = pins[i]; pos = ports[nm].pos
-        for K in Ks:
-            r = out_stub_blocks(pos, o, K, end)
+        for K, feed in [(K, f) for K in Ks if K for f in ('top', 'flat')]:
+            r = out_stub_blocks(pos, o, K, end, feed)
             if r is None: continue
             st, P = r
-            if not clean(BB, st, pos): continue
+            x, y, z = pos
+            fq = (x, y + 1, z) if feed == 'top' else (x + o[0], y, z + o[1])
+            if not clean(BB, st, pos, fq): continue
             B2 = dict(BB); B2.update(st)
             res = dfs(i + 1, B2, {**got, nm: (P, st)})
             if res: return res
