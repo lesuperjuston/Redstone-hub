@@ -1,0 +1,13 @@
+t01_straight             routed 1/1  lint 0  0.04s  A:7rt
+t02_turns                routed 1/1  lint 0  0.26s  A:8rt
+x01_crossing             routed 2/2  lint 0  0.23s  A:7rt  B:8rt
+f01_interleaved          routed 2/2  lint 0  0.48s  L:9rt  n:9rt
+f05_fanout               routed 1/1  lint 0  3.17s  Q:16rt
+f08_latch_neighbour      routed 2/2  lint 0  0.23s  w:1rt  A:5rt
+f07_f11_digital_maze     routed 1/1  lint 0  64.19s  w:9rt
+c01_channel              routed 8/8  lint 0  43.05s  h0:17rt  h1:14rt  h2:13rt  h3:16rt  h4:15rt  h5:15rt  d0:5rt  d1:4rt
+t03_long_h03             routed 1/1  lint 0  257.91s  A:11rt
+t04_h03_pair             routed 2/2  lint 0  137.31s  P0:7rt  P1:7rt
+t05_h03_corridor         routed 1/1  lint 0  37.55s  A:10rt
+t06_h03_narrow           routed 1/1  lint 0  23.16s  A:11rt
+a01_align_bus            routed 4/4  lint 0  0.08s  B0:8rt  B1:8rt  B2:8rt  s:8rt

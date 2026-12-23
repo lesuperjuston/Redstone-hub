@@ -1,0 +1,81 @@
+{
+ "routed": [
+  "g.cA",
+  "g.NcD",
+  "g.cD"
+ ],
+ "failed": [],
+ "lint": 0,
+ "lint_first": [],
+ "seconds": 2286.8,
+ "report": [
+  {
+   "net": "g.cA",
+   "kind": "dig",
+   "routed": true,
+   "sinks": 1,
+   "blocks": 52,
+   "macros": {
+    "D01": 34,
+    "D01r": 1,
+    "D03": 3
+   },
+   "max_rt": 4,
+   "min_rt": 4,
+   "skew_rt": 0,
+   "blockers": {}
+  },
+  {
+   "net": "g.NcD",
+   "kind": "dig",
+   "routed": true,
+   "sinks": 1,
+   "blocks": 65,
+   "macros": {
+    "D01": 50,
+    "D01r": 2,
+    "D03": 2
+   },
+   "max_rt": 4,
+   "min_rt": 4,
+   "skew_rt": 0,
+   "blockers": {}
+  },
+  {
+   "net": "g.cD",
+   "kind": "dig",
+   "routed": true,
+   "sinks": 1,
+   "blocks": 53,
+   "macros": {
+    "D01": 40,
+    "D03": 3
+   },
+   "max_rt": 3,
+   "min_rt": 3,
+   "skew_rt": 0,
+   "blockers": {}
+  }
+ ],
+ "stats": {
+  "iterations": 2,
+  "ripups": 7,
+  "searches": 43,
+  "expansions": 1269564,
+  "seconds": 2286.77,
+  "rollbacks": 9,
+  "stalls": 3,
+  "attempts": 4,
+  "restarts": 3,
+  "commits": 1,
+  "order": [
+   "g.cA",
+   "g.cD",
+   "g.NcD"
+  ],
+  "first_pass_failed": [
+   "g.cA"
+  ]
+ },
+ "scratch": "/tmp/v1frozen_nhgb8nug"
+}
