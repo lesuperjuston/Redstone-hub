@@ -7,7 +7,7 @@ and the simulation controls.
 The authoritative spec is *Redstone Viewer v2: The Professor's amended engineering handoff*, Rev 2.0
 (15 Dec 2026). Progress against its M1–M6 milestones is tracked in [docs/MILESTONES.md](docs/MILESTONES.md).
 
-> **Simulator status:** a logic check only. Exact update order, quasi-connectivity, observers and
+> **Simulator status:** a logic check only. Exact update order, quasi-connectivity and
 > pistons are not modelled. A circuit that passes only here is provisional (evidence level S1)
 > until it has been tested in Minecraft (V3).
 

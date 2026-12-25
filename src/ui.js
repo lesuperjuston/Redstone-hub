@@ -379,7 +379,7 @@ function onPick(b) {
   if (b && app.mode === 'operate') {
     const k = packPos(...b);
     const kind = app.sim.b.get(k)?.kind;
-    if (kind === 'lever' || kind === 'button') app.tl.press(k);
+    if (kind === 'lever' || kind === 'button' || kind === 'note_block') app.tl.press(k);
   }
   renderInspect();
   if (b && !matchMedia(SHEET_QUERY).matches) showTab('inspect');
@@ -432,7 +432,7 @@ function renderInspect() {
   const el = $('#tab-inspect');
   if (!app.map) { el.innerHTML = ''; return; }
   if (!app.selected) {
-    el.innerHTML = `<div class="empty">Tap a block to inspect it.<br>${app.mode === 'operate' ? 'Levers and buttons operate when tapped.' : 'Inspect mode: tapping only selects.'}</div>
+    el.innerHTML = `<div class="empty">Tap a block to inspect it.<br>${app.mode === 'operate' ? 'Levers, buttons and note blocks operate when tapped.' : 'Inspect mode: tapping only selects.'}</div>
     <div class="sec"><h3>Shortcuts</h3><div class="bd small muted">
       <span class="kbd">Space</span> play/pause · <span class="kbd">.</span> / <span class="kbd">,</span> step ± 1 gt · <span class="kbd">[</span> <span class="kbd">]</span> layer · <span class="kbd">F</span> fit · <span class="kbd">P</span> panel · <span class="kbd">Esc</span> deselect</div></div>`;
     return;
@@ -446,7 +446,7 @@ function renderInspect() {
   const o = app.map.origin;
   const props = Object.entries(st.properties);
   const kind = b?.kind;
-  const operable = kind === 'lever' || kind === 'button';
+  const operable = kind === 'lever' || kind === 'button' || kind === 'note_block';
   let extra = '';
   if (kind === 'comparator') extra += row('output', `${b.props._out ?? 0} (${HEX[b.props._out ?? 0]})`) + row('mode', st.properties.mode ?? 'compare');
   if (kind === 'repeater') extra += row('delay', `${st.properties.delay ?? 1} rt = ${2 * (st.properties.delay ?? 1)} gt`);

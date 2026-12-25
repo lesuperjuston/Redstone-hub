@@ -57,7 +57,7 @@ export class Timeline {
   /** Operate a button or lever at the current tick. Returns false if the block isn't operable. */
   press(pos) {
     const b = this.sim.b.get(pos);
-    if (!b || (b.kind !== 'button' && b.kind !== 'lever')) return false;
+    if (!b || !['button', 'lever', 'note_block'].includes(b.kind)) return false;
     this._truncateFuture();
     this.sim.press(pos);
     this.inputs.push({ t: this.sim.t, pos });

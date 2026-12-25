@@ -1,10 +1,11 @@
 # Known limitations
 
 ## Simulator (`src/sim.js`)
-Logic check only. Exact update order, quasi-connectivity, observers and pistons are not modelled. Also missing:
-actual hopper/dropper item transfer, exact Java tick priorities, note blocks and lecterns.
+Logic check only. Exact update order, quasi-connectivity and pistons are not modelled. Also missing:
+actual hopper/dropper item transfer, exact Java tick priorities and lecterns.
+Note blocks can be right-clicked and observers pulse (2 gt, after 2 gt), but observers don't react to pistons, containers or block placement.
 Render support, block-state parsing and dynamic simulation support are different things. `Sim.warnings` always starts with the
-logic-check warning, then names every unsupported block it found (observers, pistons, note blocks, lecterns, item-moving
+logic-check warning, then names every unsupported block it found (pistons, lecterns, item-moving
 containers, sensors and plates, unmodelled comparator-readable blocks).
 
 Known inaccuracies, not yet fixed (they need real-game traces first):
@@ -12,7 +13,7 @@ Known inaccuracies, not yet fixed (they need real-game traces first):
 - Double chests (54 slots), shulker boxes, furnaces, brewing stands, jukeboxes, lecterns and similar blocks are not readable by comparators.
 - A comparator whose target keeps changing restarts its 2 gt delay, so a ramping input can stall its output.
 - Redstone lamps turn off instantly; in the game they take 4 gt.
-- Dust ignores its stored shape (dots toggled by a player). Observers connect to dust on every side.
+- Dust ignores its stored shape (dots toggled by a player).
 - Double slabs are treated as non-conducting. Glowstone counts as a conductor.
 - The whole world's dust is re-solved every tick. That is fine for baseline-sized builds and still untested at 128/256 canvases.
 - The `_dd`/`_dn` connection caches assume blocks never move. They must be invalidated once pistons are modelled.

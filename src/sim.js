@@ -1,7 +1,8 @@
 // sim.js — simplified 3D game-tick redstone simulator (port of baseline rs_v1 sim.py).
 //
-// LOGIC CHECK ONLY. Exact update order / tick priorities, quasi-connectivity, observers,
-// pistons, item transfer, note blocks and lecterns are NOT modelled. Results are evidence
+// LOGIC CHECK ONLY. Exact update order / tick priorities, quasi-connectivity,
+// pistons, item transfer and lecterns are NOT modelled. Observers and note blocks are ('fixed'
+// mode only), but observers do not react to pistons, containers or block placement. Results are evidence
 // level S1 at best; nothing here is proof of in-game behaviour.
 //
 // Two modes:
@@ -36,7 +37,7 @@ const TRANSPARENT_WORDS = ['glass', '_slab', '_stairs', 'leaves', 'ice', '_carpe
 const CONTAINER_SLOTS = { barrel: 27, chest: 27, trapped_chest: 27, hopper: 5, dropper: 9, dispenser: 9, crafter: 9 };
 const NONSOLID = new Set(['air', 'redstone_wire', 'redstone_torch', 'redstone_wall_torch', 'repeater', 'comparator',
   'lever', 'stone_button', 'oak_button', 'redstone_lamp_off_dummy', 'glass']);
-const EMITTERS = new Set(['torch', 'lever', 'button', 'redstone_block', 'repeater', 'comparator']);
+const EMITTERS = new Set(['torch', 'lever', 'button', 'redstone_block', 'repeater', 'comparator', 'observer']);
 
 // sim.py max_stack (substring matching; bug 5) ...
 const PY_ONE_STACK = ['shovel', 'sword', 'pickaxe', '_axe', 'hoe', 'helmet', 'chestplate', 'leggings', 'boots', 'shears', 'bow', 'totem', 'potion', 'minecart', 'boat', 'saddle', 'elytra', 'trident', 'music_disc', 'shulker_box', '_bed', 'writable_book', 'written_book', 'enchanted_book', 'flint_and_steel', 'fishing_rod', 'spyglass', 'mace', 'brush', 'bundle'];
@@ -75,16 +76,14 @@ function buttonTicks(name, legacy) {
 
 /** Everything sim.py's docstring and the handoff say is not modelled, plus partially modelled blocks. */
 const UNSUPPORTED = [
-  [/^(observer)$/, 'observers (they connect to dust but never pulse)'],
   [/^(sticky_)?piston$|^piston_head$|^moving_piston$/, 'pistons (inert)'],
-  [/^note_block$/, 'note blocks (inert)'],
   [/^lectern$/, 'lecterns (no page signal)'],
   [/^(hopper|dropper|dispenser|crafter)$/, 'item transfer (containers hold static contents)'],
   [/^daylight_detector$|^sculk_sensor$|^calibrated_sculk_sensor$|^tripwire|_pressure_plate$|^trapped_chest$/, 'sensor/plate inputs (no output)'],
   [/^(furnace|blast_furnace|smoker|brewing_stand|shulker_box|.*_shulker_box|jukebox|chiseled_bookshelf|decorated_pot|respawn_anchor|end_portal_frame|command_block)$/, 'comparator-readable block not modelled (reads 0)'],
 ];
 
-export const BASE_WARNING = 'Logic check only — exact update order, quasi-connectivity, observers and pistons not modelled.';
+export const BASE_WARNING = 'Logic check only — exact update order, quasi-connectivity and pistons not modelled.';
 
 // ---------------------------------------------------------------- simulator
 export class Sim {
@@ -129,9 +128,14 @@ export class Sim {
     this.bulbPrev = new Map();
     for (const k of ofKind('bulb')) this.bulbPrev.set(k, this.b.get(k).props.powered === 'true');
     // Blocks whose state can change; everything a snapshot must capture besides the queues.
-    this.dynamic = ofKind('torch', 'repeater', 'comparator', 'lever', 'button', 'bulb', 'redstone_lamp');
+    this.dynamic = ofKind('torch', 'repeater', 'comparator', 'lever', 'button', 'bulb', 'redstone_lamp', 'note_block', 'observer');
+    this.noteBlocks = this.legacy ? [] : ofKind('note_block');
+    this.observers = this.legacy ? [] : ofKind('observer');
+    this.seen = new Map();           // observer key -> last state of the block it watches
     this.warnings = this._collectWarnings();
     this.settle();
+    for (const p of this.observers) this.seen.set(p, this._watched(p)); // loading a schematic fires nothing
+    for (const p of this.observers) this.pending.delete(p);
   }
 
   _makeBlock(name, props) {
@@ -140,8 +144,9 @@ export class Sim {
     else if (name === 'redstone_torch' || name === 'redstone_wall_torch') kind = 'torch';
     else if (name.endsWith('_button')) kind = 'button';
     const tw = TRANSPARENT_WORDS.some((w) => name.includes(w));
-    const solid = !tw && !NONSOLID.has(name) && !name.endsWith('_button') && !name.endsWith('copper_bulb') && name !== 'redstone_block';
-    const transparent = tw || name === 'glowstone' || name === 'sea_lantern_dummy';
+    const solid = !tw && !NONSOLID.has(name) && !name.endsWith('_button') && !name.endsWith('copper_bulb') && name !== 'redstone_block'
+      && (this.legacy || name !== 'observer');     // Java: observers are never conductive
+    const transparent = tw || (!this.legacy && name === 'observer') || name === 'glowstone' || name === 'sea_lantern_dummy';
     return { name, kind, props, solid, transparent };
   }
 
@@ -171,6 +176,14 @@ export class Sim {
     if (f === 'ceiling') return add(p, UP);
     return add(p, OPP[this.facing(p)]);
   }
+  /** State string of the block in front of an observer's face; a change makes it pulse. */
+  _watched(p) {
+    const q = add(p, this.facing(p)), b = this.b.get(q);
+    if (!b) return 'air';
+    if (b.kind === 'redstone_wire') return `dust ${this.dust.get(q) ?? 0}`;
+    const { _out, fill, ...state } = b.props;   // a comparator's strength is block-entity data, not state
+    return `${b.name} ${JSON.stringify(state)}`;
+  }
   diodeOutDir(p) { return OPP[this.facing(p)]; }
   diodeInDir(p) { return this.facing(p); }
 
@@ -196,6 +209,7 @@ export class Sim {
       return Number(pr._out ?? 0);
     }
     if (k === 'redstone_block') return strong ? 0 : 15;
+    if (k === 'observer' && !this.legacy) return pr.powered === 'true' && d === OPP[this.facing(p)] ? 15 : 0;
     return 0;
   }
 
@@ -219,7 +233,8 @@ export class Sim {
   connects(w, d) {
     const q = add(w, d), k = this.kind(q);
     if (k === 'redstone_wire') return true;
-    if (k === 'torch' || k === 'lever' || k === 'button' || k === 'redstone_block' || k === 'comparator' || k === 'target' || k === 'observer') return true;
+    if (k === 'torch' || k === 'lever' || k === 'button' || k === 'redstone_block' || k === 'comparator' || k === 'target') return true;
+    if (k === 'observer') return this.legacy || d === this.facing(q); // Java: only at its output side
     if (k === 'repeater') return d === this.diodeInDir(q) || d === this.diodeOutDir(q);
     if (k === 'air' || !this.solid(q)) {
       if (this.kind(add(q, DOWN)) === 'redstone_wire') return true;
@@ -365,7 +380,19 @@ export class Sim {
       }
       if (!changed) break;
     }
+    for (const p of this.noteBlocks) this.props(p).powered = String(this.poweredAny(p));
+    this._observe();
     this.schedule();
+  }
+
+  /** Observers: a change in the watched block starts a 2 gt pulse 2 gt later, unless one is already under way. */
+  _observe() {
+    for (const p of this.observers) {
+      const now = this._watched(p);
+      if (now === this.seen.get(p)) continue;
+      this.seen.set(p, now);
+      if (!this.pending.has(p)) this.pending.set(p, [this.t + 2, 'true']);
+    }
   }
 
   schedule() {
@@ -397,7 +424,7 @@ export class Sim {
     this.pending.set(p, [this.t + delay, want]);
   }
 
-  /** Operate a button or lever (the only interaction the viewer allows). Returns false for other blocks. */
+  /** Operate a button or lever, or right-click a note block (the only interactions the viewer allows). Returns false for other blocks. */
   press(p) {
     const b = this.b.get(p);
     if (!b) return false;
@@ -406,6 +433,8 @@ export class Sim {
       this.buttonRelease.set(p, this.t + buttonTicks(b.name, this.legacy));
     } else if (b.kind === 'lever') {
       b.props.powered = b.props.powered === 'true' ? 'false' : 'true';
+    } else if (b.kind === 'note_block' && !this.legacy) {
+      b.props.note = String((Number(b.props.note ?? 0) + 1) % 25);
     } else return false;
     this.settle();
     return true;
@@ -421,6 +450,10 @@ export class Sim {
         if (due > this.t) continue;
         const { kind, props: pr } = this.b.get(p);
         if (kind === 'torch') pr.lit = val;
+        else if (kind === 'observer') {
+          pr.powered = val;
+          if (val === 'true') { this.pending.set(p, [this.t + 2, 'false']); continue; }
+        }
         else if (kind === 'repeater') {
           if (!this.legacy && pr.locked === 'true') {   // fix 2: a locked repeater ignores its scheduled tick
             this.pending.delete(p);
@@ -461,6 +494,7 @@ export class Sim {
       buttons: [...this.buttonRelease],
       dust,
       bulbPrev: [...this.bulbPrev],
+      seen: [...this.seen],
     };
   }
   restore(s) {
@@ -470,13 +504,14 @@ export class Sim {
     this.buttonRelease = new Map(s.buttons);
     this.dust = new Map(this.wires.map((w, i) => [w, s.dust[i]]));
     this.bulbPrev = new Map(s.bulbPrev);
+    this.seen = new Map(s.seen);
   }
   /** Cheap per-tick fingerprint of visible state, for change detection. */
   visibleState() {
     const out = new Int16Array(this.dynamic.length + this.wires.length);
     this.dynamic.forEach((k, i) => {
       const pr = this.b.get(k).props;
-      out[i] = (pr.lit === 'true') | ((pr.powered === 'true') << 1) | ((pr.locked === 'true') << 2) | (Number(pr._out ?? 0) << 3);
+      out[i] = (pr.lit === 'true') | ((pr.powered === 'true') << 1) | ((pr.locked === 'true') << 2) | (Number(pr._out ?? pr.note ?? 0) << 3);
     });
     const n = this.dynamic.length;
     this.wires.forEach((w, i) => { out[n + i] = this.dust.get(w) ?? 0; });
@@ -500,6 +535,7 @@ export class Sim {
     if (b.kind === 'comparator') return Number(b.props._out ?? 0);
     if (b.kind === 'repeater') return b.props.powered === 'true' ? 15 : 0;
     if (b.kind === 'torch') return b.props.lit === 'true' ? 15 : 0;
+    if (b.kind === 'observer' && !this.legacy) return b.props.powered === 'true' ? 15 : 0;
     if (b.kind === 'lever' || b.kind === 'button') return b.props.powered === 'true' ? 15 : 0;
     if (b.kind === 'redstone_block') return 15;
     if (b.solid) return this.blockWeak(p);
