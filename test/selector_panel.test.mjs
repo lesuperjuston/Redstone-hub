@@ -18,8 +18,8 @@ test('selector panel: one on, all others off, for all 16 changes', async () => {
   }
 });
 
-test('tileable selector: exactly one on and the right number stored, for all 36 changes', async () => {
-  const base = new URL('../builds/selector_panel/selector_tile_6', import.meta.url).pathname;
+for (const name of ['selector_tile_6', 'selector_flush_6']) test(`tileable ${name}: exactly one on and the right number stored, for all 36 changes`, async () => {
+  const base = new URL(`../builds/selector_panel/${name}`, import.meta.url).pathname;
   const { n, probes } = JSON.parse(readFileSync(base + '.json', 'utf8'));
   const sim = new Sim(await loadSchematic(readFileSync(base + '.schem')));
   const N = [...Array(n).keys()], at = (k) => packPos(...probes[k]);
