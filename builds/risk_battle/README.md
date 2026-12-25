@@ -42,3 +42,6 @@ Block colours: red attacker, blue defender, orange highest, purple second-highes
 * A dust side input next to the strongly powered `lo` block fed `lo` back into the cell and latched old
   values. A comparator there (one-way) fixed it, at 1 rt.
 * A lit lamp also lights a lamp next to it, so the scoreboard lamps need a gap.
+
+2026-12-25 fix: the first export lost its block-entity ids, so the constant barrels (lever version) and signs would
+have pasted empty. Both files are re-exported with them; logic and test results are unchanged.

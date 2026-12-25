@@ -2,6 +2,7 @@
 // usage: node tools/shot.mjs out_dir file.schem[:view[:fill=X,Y,Z=V[+X,Y,Z=V...]]] ...
 //   view: iso | front | side | top | back (default iso). Optional fill sets a comparator-test
 //   block's fill (the sim reads it) and runs the sim to stable before the shot.
+//   press=X,Y,Z[*N][+...] in its place uses a button or lever N times, running to stable after each.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -30,7 +31,14 @@ for (const job of jobs) {
     await page.waitForTimeout(5000);                 // let refreshWorld finish its own refit
     loaded = file;
   }
-  if (fill) {
+  if (fill?.startsWith('press=')) {
+    const uses = fill.slice(6).split('+').map((f) => f.split('*'));
+    await page.evaluate(async (uses) => {
+      const { packPos } = await import('./src/sim.js');
+      const a = window.__rv;
+      for (const [p, n = 1] of uses) for (let i = 0; i < n; i++) { a.sim.press(packPos(...p.split(',').map(Number))); a.tl.runUntilStable({ maxTicks: 2000 }); }
+    }, uses);
+  } else if (fill) {
     const sets = fill.replace('fill=', '').split('+').map((f) => f.split('='));   // x,y,z=V[+x,y,z=V]
     await page.evaluate(async (sets) => {
       const { packPos } = await import('./src/sim.js');
@@ -44,7 +52,7 @@ for (const job of jobs) {
     r.fit(null, v);
   }, view);
   await page.waitForTimeout(800);
-  const name = `${basename(file, '.schem')}_${view}${fill ? '_' + fill.split('+').map((f) => f.split('=').pop()).join('_') : ''}.png`;
+  const name = `${basename(file, '.schem')}_${view}${fill?.startsWith('press=') ? '_example' : fill ? '_' + fill.split('+').map((f) => f.split('=').pop()).join('_') : ''}.png`;
   await page.locator('#canvas').screenshot({ path: join(out, name) });
   console.log(join(out, name));
 }

@@ -3,7 +3,9 @@ Checks all 16807 dice settings on the three engines, then writes explicit dust s
 import json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'baseline', 'rs_v1'))
+sys.path.insert(0, os.path.join(HERE, '..', 'risk_tools'))
 from schem import Schematic
+from typed import load_typed
 MC = os.environ.get('MCHPRS', '/tmp/mchprs')
 AR = os.path.join(HERE, '..', '..', 'autorouter', 'mchprs')
 
@@ -46,7 +48,7 @@ o = json.load(open(HERE + '/risk_battle_levers.json'))['origin']
 for l in open('/tmp/risk_dust.txt'):
     x, y, z, st = l.split(); shape[(int(x) + o[0], int(y) + o[1], int(z) + o[2])] = st
 for name in ('risk_battle_levers', 'risk_battle'):
-    s = Schematic.load(f'{HERE}/{name}.schem'); q = json.load(open(f'{HERE}/{name}.json'))['origin']; n = 0
+    s = load_typed(f'{HERE}/{name}.schem', name); q = json.load(open(f'{HERE}/{name}.json'))['origin']; n = 0
     for p, st in list(s.blocks.items()):
         if 'redstone_wire' in st: s.blocks[p] = shape[(p[0] + q[0], p[1] + q[1], p[2] + q[2])]; n += 1
     s.save(f'{HERE}/{name}.schem'); print(name, n, 'dust shapes written')
