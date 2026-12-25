@@ -11,6 +11,59 @@ const DIR = { north: [0, 0, -1], south: [0, 0, 1], east: [1, 0, 0], west: [-1, 0
 const TRANSLUCENT = /stained_glass|^minecraft:ice$|slime_block|honey_block/;
 
 /**
+ * A player model from a 64x64 wide-arm skin: 32 px tall at 15/16 px scale, so 1.875 blocks, as the game draws it.
+ * Origin at the feet, facing north. Parts are [skin u, v, w, h, d, x, y, z, inflate], x/y/z the low corner in px.
+ */
+function playerMesh(skin, pitch) {
+  const tex = new THREE.CanvasTexture(skin);
+  tex.magFilter = tex.minFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
+  const part = (u, v, w, h, d, x, y, z, g = 0) => {
+    const [x0, x1, y0, y1, z0, z1] = [x - g, x + w + g, y - g, y + h + g, z - g, z + d + g];
+    // corners per face: top-left, top-right, bottom-right, bottom-left as seen from outside; then the skin rectangle
+    const faces = [
+      ['north', [[x1, y1, z0], [x0, y1, z0], [x0, y0, z0], [x1, y0, z0]], [u + d, v + d, w, h]],
+      ['south', [[x0, y1, z1], [x1, y1, z1], [x1, y0, z1], [x0, y0, z1]], [u + 2 * d + w, v + d, w, h]],
+      ['east', [[x1, y1, z1], [x1, y1, z0], [x1, y0, z0], [x1, y0, z1]], [u, v + d, d, h]],
+      ['west', [[x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [x0, y0, z0]], [u + d + w, v + d, d, h]],
+      ['up', [[x1, y1, z1], [x0, y1, z1], [x0, y1, z0], [x1, y1, z0]], [u + d, v, w, d]],
+      ['down', [[x1, y0, z1], [x0, y0, z1], [x0, y0, z0], [x1, y0, z0]], [u + d + w, v, w, d]],
+    ];
+    const pos = [], uv = [], col = [], idx = [];
+    for (const [f, c, [a, b, fw, fh]] of faces) {
+      const n = pos.length / 3, s = SHADE[f] ** 2.2;
+      for (const p of c) { pos.push(...p); col.push(s, s, s); }
+      const [l, t, rt, bt] = [a / 64, 1 - b / 64, (a + fw) / 64, 1 - (b + fh) / 64];
+      uv.push(l, t, rt, t, rt, bt, l, bt);
+      idx.push(n, n + 2, n + 1, n, n + 3, n + 2);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    geo.setIndex(idx);
+    return new THREE.Mesh(geo, mat);
+  };
+  const man = new THREE.Group();
+  man.add(
+    part(16, 16, 8, 12, 4, -4, 12, -2), part(16, 32, 8, 12, 4, -4, 12, -2, 0.25),
+    part(40, 16, 4, 12, 4, 4, 12, -2), part(40, 32, 4, 12, 4, 4, 12, -2, 0.25),
+    part(32, 48, 4, 12, 4, -8, 12, -2), part(48, 48, 4, 12, 4, -8, 12, -2, 0.25),
+    part(0, 16, 4, 12, 4, 0, 0, -2), part(0, 32, 4, 12, 4, 0, 0, -2, 0.25),
+    part(16, 48, 4, 12, 4, -4, 0, -2), part(0, 48, 4, 12, 4, -4, 0, -2, 0.25),
+  );
+  const head = new THREE.Group(); // turns about the neck
+  head.position.y = 24;
+  head.rotation.x = -THREE.MathUtils.degToRad(pitch);
+  head.add(part(0, 0, 8, 8, 8, -4, 0, -4), part(32, 0, 8, 8, 8, -4, 0, -4, 0.5));
+  man.add(head);
+  man.scale.setScalar(0.9375 / 16);
+  return man;
+}
+
+/**
  * @param {HTMLCanvasElement} canvas
  * @param {{background?: string}} opts
  */
@@ -46,6 +99,9 @@ export function createRenderer(canvas, { background = '#15171b' } = {}) {
   selBox.visible = false;
   scene.add(selBox);
   let grid = null;
+  const players = new THREE.Group();
+  scene.add(players);
+  let gameShading = false; // true: shade and tint the stored colour values, as the game does (darker sides)
 
   // ------------------------------------------------------------------ atlas
   /** textures: Map(id -> {png: Uint8Array, animation}) */
@@ -61,21 +117,25 @@ export function createRenderer(canvas, { background = '#15171b' } = {}) {
     }
     const n = bitmaps.length + 1;
     const per = Math.ceil(Math.sqrt(n));
-    const size = THREE.MathUtils.ceilPowerOfTwo(per * tile);
+    const pad = tile / 8; // each tile's edge pixels repeat outwards, so block edges never sample the neighbouring tile
+    const cell = tile + 2 * pad;
+    const size = THREE.MathUtils.ceilPowerOfTwo(per * cell);
     const cv = document.createElement('canvas');
     cv.width = cv.height = size;
     const ctx = cv.getContext('2d');
     ctx.imageSmoothingEnabled = false;
     const rects = new Map();
-    const place = (i) => [(i % per) * tile, Math.floor(i / per) * tile];
+    const place = (i) => [(i % per) * cell + pad, Math.floor(i / per) * cell + pad];
     // tile 0: opaque white (flat colours and missing textures)
     ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, tile, tile);
-    const white = [0, 0, tile / size, tile / size].map((v, k) => (k % 2 ? 1 - v : v));
+    ctx.fillRect(0, 0, cell, cell);
     bitmaps.forEach(([id, bmp], k) => {
       const [x, y] = place(k + 1);
       // Animated strips: first frame (square at the top).
-      ctx.drawImage(bmp, 0, 0, bmp.width, Math.min(bmp.width, bmp.height), x, y, tile, tile);
+      const bw = bmp.width, bh = Math.min(bmp.width, bmp.height);
+      for (const [sx, sw, dx, dw] of [[0, 1, -pad, pad], [bw - 1, 1, tile, pad], [0, bw, 0, tile]]) {
+        for (const [sy, sh, dy, dh] of [[0, 1, -pad, pad], [bh - 1, 1, tile, pad], [0, bh, 0, tile]]) ctx.drawImage(bmp, sx, sy, sw, sh, x + dx, y + dy, dw, dh);
+      }
       rects.set(id, [x / size, 1 - y / size, (x + tile) / size, 1 - (y + tile) / size]);
       bmp.close?.();
     });
@@ -86,10 +146,9 @@ export function createRenderer(canvas, { background = '#15171b' } = {}) {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.flipY = true;
     atlas?.texture.dispose();
-    atlas = { texture: tex, rects, white: [0, 1, tile / size, 1 - tile / size] };
+    atlas = { texture: tex, rects, white: [pad / size, 1 - pad / size, (pad + tile) / size, 1 - (pad + tile) / size] };
     opaqueMat.map = tex; transMat.map = tex;
     opaqueMat.needsUpdate = transMat.needsUpdate = true;
-    void white;
   }
 
   // ------------------------------------------------------------------ chunks
@@ -150,7 +209,8 @@ export function createRenderer(canvas, { background = '#15171b' } = {}) {
       c = [c[0] * t[0], c[1] * t[1], c[2] * t[2]];
     }
     const s = q.shade === false ? 1 : SHADE[q.face] ?? 1;
-    for (let i = 0; i < 4; i++) buf.col.push(c[0] * s, c[1] * s, c[2] * s);
+    c = c.map((v) => (gameShading ? (v * s) ** 2.2 : v * s));
+    for (let i = 0; i < 4; i++) buf.col.push(...c);
     buf.idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
   }
   function finish(buf, mat) {
@@ -232,6 +292,29 @@ export function createRenderer(canvas, { background = '#15171b' } = {}) {
       camera.near = Math.max(0.05, dist / 500); camera.far = dist * 20 + 100;
       camera.updateProjectionMatrix();
       controls.target.copy(c);
+      controls.update();
+      needsRender = true;
+    },
+    /** Stand players in the scene. list: [{x, y, z, facing, pitch}], feet position in blocks; skin: 64x64 canvas or bitmap. */
+    setPlayers(list, skin) {
+      players.clear();
+      for (const { x, y, z, facing = 'north', pitch = 0 } of list) {
+        const m = playerMesh(skin, pitch);
+        m.position.set(x, y, z);
+        m.rotation.y = { north: 0, west: 1, south: 2, east: 3 }[facing] * Math.PI / 2;
+        players.add(m);
+      }
+      needsRender = true;
+    },
+    setGameShading(on) { gameShading = on; if (world) api.rebuildAll(); },
+    setBackground(colour) { scene.background = new THREE.Color(colour); needsRender = true; },
+    showGrid(on) { if (grid) grid.visible = on; needsRender = true; },
+    /** Look from one point to another (blocks). */
+    lookFrom(from, to, fov = 45) {
+      camera.fov = fov; camera.near = 0.05; camera.far = 2000;
+      camera.position.set(...from);
+      camera.updateProjectionMatrix();
+      controls.target.set(...to);
       controls.update();
       needsRender = true;
     },
