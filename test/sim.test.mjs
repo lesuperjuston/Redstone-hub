@@ -213,10 +213,33 @@ test('every simulation carries the logic-check warning; unsupported parts are na
     [2, 0, 0, 'note_block'], [3, 0, 0, 'stone']]);
   const s = new Sim(map);
   assert.equal(s.warnings[0], BASE_WARNING);
-  assert.ok(s.warnings.some((w) => w.includes('observer')));
   assert.ok(s.warnings.some((w) => w.includes('sticky_piston')));
-  assert.ok(s.warnings.some((w) => w.includes('note_block')));
+  assert.ok(!s.warnings.slice(1).some((w) => /observer|note_block/.test(w)));   // modelled since the selector panel
   assert.equal(new Sim(build([[0, 0, 0, 'stone']]).map).warnings.length, 1);
+});
+
+test('note block click -> observer: one 2 gt pulse, 2 gt later, out of its back only', () => {
+  const { map, at } = build([[0, 3, 0, 'note_block[note=24]'], [0, 2, 0, 'observer[facing=up,powered=false]'], [0, 1, 0, 'stone'],
+    [1, 1, 0, 'redstone_lamp[lit=false]'], [1, 2, 0, 'redstone_lamp[lit=false]']]);
+  const s = new Sim(map);
+  assert.ok(s.stable);                                   // loading fires nothing
+  const lit = (x, y) => s.props(P(at(x, y, 0))).lit === 'true';
+  assert.equal(s.press(P(at(0, 3, 0))), true);
+  assert.equal(s.props(P(at(0, 3, 0))).note, '0');       // 24 wraps
+  const trace = [];
+  for (let i = 0; i < 6; i++) { s.tick(); trace.push(lit(1, 1)); assert.equal(lit(1, 2), false); }
+  assert.deepEqual(trace, [false, true, true, false, false, false]);
+  // legacy mode stays inert, like sim.py
+  assert.equal(new Sim(map, { mode: 'python-v1' }).press(P(at(0, 3, 0))), false);
+});
+
+test('a lamp lit by a torch under it powers a neighbouring note block; one lit by a powered block does not', () => {
+  const { map, at } = build([[0, 1, 0, 'redstone_lamp'], [0, 0, 0, 'redstone_torch[lit=true]'], [1, 1, 0, 'note_block[note=0,powered=false]']]);
+  assert.equal(new Sim(map).props(P(at(1, 1, 0))).powered, 'true');
+  const b = build([[0, 2, 0, 'redstone_lamp'], [0, 1, 0, 'stone'], [0, 0, 0, 'redstone_torch[lit=true]'], [1, 2, 0, 'note_block[note=0,powered=false]']]);
+  const s = new Sim(b.map);
+  assert.equal(s.props(P(b.at(0, 2, 0))).lit, 'true');
+  assert.equal(s.props(P(b.at(1, 2, 0))).powered, 'false');
 });
 
 test('press only operates buttons and levers (the viewer is read-only)', () => {
