@@ -173,7 +173,7 @@ function internState(name, props) {
 function stateVariants(st) {
   const id = st.name.split(':')[1];
   const out = [st];
-  const toggles = DYNAMIC_PROPS.filter((p) => p in st.properties || (p === 'powered' && ['repeater', 'comparator', 'lever'].includes(id)) || (p === 'lit' && id.includes('torch')));
+  const toggles = DYNAMIC_PROPS.filter((p) => p in st.properties || (p === 'powered' && ['repeater', 'comparator', 'lever'].includes(id)) || (p === 'lit' && (id.includes('torch') || id === 'redstone_lamp')));
   const combos = 1 << toggles.length;
   for (let m = 0; m < combos; m++) {
     const props = { ...st.properties };
