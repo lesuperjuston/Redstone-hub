@@ -1,18 +1,38 @@
 """After finish.py: put the six-colour owner row (../selector_panel, embed version) into the number tile.
-Writes country_tile_owner.schem. OX is where the row's x=0 lands."""
+Writes country_tile_owner.schem. The row is mirrored left to right, which
+centres the colours better and keeps its memory away from the number's wiring. OX, OZ: where its low corner lands."""
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'risk_tools')); sys.path.insert(0, os.path.join(HERE, '..', '..', 'baseline', 'rs_v1'))
 from typed import load_typed  # noqa: E402
-OX = int(os.environ.get('OX', 1)); TOP = 18          # TOP: the floor layer inside country_tile.schem
-SEL = os.path.join(HERE, '..', 'selector_panel', 'selector_tile_6_embed')
+from schem import format_state, parse_state  # noqa: E402
+OX, OZ = int(os.environ.get('OX', 5)), int(os.environ.get('OZ', 0)); TOP = 18          # TOP: the floor layer inside country_tile.schem
+SEL = os.path.join(HERE, '..', 'selector_panel', 'selector_flush_6_embed')
 WIRE = ('redstone_wire', 'repeater', 'comparator', 'torch', 'observer')
 wire = lambda b: b and any(w in b for w in WIRE)
+
+
+def flip(b):
+    """mirror a block state left to right"""
+    n, q = parse_state(b)
+    if 'east' in q: q['east'], q['west'] = q['west'], q['east']
+    if q.get('facing') in ('east', 'west'): q['facing'] = 'west' if q['facing'] == 'east' else 'east'
+    return format_state(n, q)
 
 
 def contacts(a, b):
     """wiring of one part next to any block of the other, or dust one step up or down from the other's dust"""
     out = []
+    for m, n in ((a, b), (b, a)):                    # blocks powered strongly by one part, beside dust of the other
+        for (x, y, z), s in m.items():
+            if 'torch' in s: q = (x, y + 1, z)
+            elif 'repeater' in s or 'comparator' in s:
+                f = parse_state(s)[1]['facing']; d = {'north': (0, 1), 'south': (0, -1), 'east': (-1, 0), 'west': (1, 0)}[f]; q = (x + d[0], y, z + d[1])
+            else: continue
+            if 'concrete' in m.get(q, ''):
+                for i, j, k in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0), (0, -1, 0)):
+                    t = n.get((q[0] + i, q[1] + j, q[2] + k), '')
+                    if wire(t): out.append((q, 'powered ' + m[q], (q[0] + i, q[1] + j, q[2] + k), t))
     for (x, y, z), s in a.items():
         for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0), (0, -1, 0)):
             t = b.get((x + dx, y + dy, z + dz))
@@ -27,9 +47,10 @@ def contacts(a, b):
 def main():
     s = load_typed(f'{HERE}/country_tile.schem', 'country_tile_owner'); m = json.load(open(f'{HERE}/country_tile.json'))
     r = load_typed(SEL + '.schem', 'row'); rm = json.load(open(SEL + '.json'))
-    mv = lambda q: (q[0] + OX, q[1] + TOP - 7, q[2])
-    row = {mv(q): b for q, b in r.blocks.items() if 'minecraft:air' not in b}
-    for q in row: assert q not in s.blocks or q[1] == TOP, f'{q} is taken by {s.blocks[q]}'
+    mv = lambda q: (15 - q[0] + OX, q[1] + TOP - 7, q[2] + OZ)
+    row = {mv(q): flip(b) for q, b in r.blocks.items() if 'minecraft:air' not in b}
+    taken = [(q, row[q], s.blocks[q]) for q in row if q in s.blocks and q[1] < TOP]
+    if taken: raise SystemExit(f'{len(taken)} cells taken: {taken[:4]}')
     under = {q: b for q, b in s.blocks.items() if q[1] < TOP}
     for c in contacts(row, under): print('touches', *c)
     s.blocks.update(row); s.entities.update({mv(q): e for q, e in r.entities.items()})

@@ -21,6 +21,7 @@ D = -10
 COLS = {'a': (6, 10, (1, 4)), 'f': (8, 6, (1, 2, 3, 7)), 'g': (10, 10, (1, 7)), 'b': (12, 19, (5,)),
         'e': (14, 6, (1, 3, 4, 5, 7)), 'c': (16, 19, (2,)), 'd': (18, 10, (1, 4, 7))}
 ROWX = {1: 0, 3: 2, 5: 4, 7: 8, 2: 13, 4: 15}
+NEAR = (8, 13)                               # these rows climb at z=5, not 4: the owner row's dust runs at z=3 there
 OFF = {'a': {1, 4}, 'b': {5, 6}, 'c': {2}, 'd': {1, 4, 7}, 'e': {1, 3, 4, 5, 7, 9}, 'f': {1, 2, 3, 7}, 'g': {0, 1, 7}}
 LAMPS = {'a': [(x, z) for x in range(11, 15) for z in (6, 7)], 'g': [(x, z) for x in range(11, 15) for z in (11, 12)],
          'd': [(x, z) for x in range(11, 15) for z in (16, 17)],
@@ -44,28 +45,31 @@ def segments(p):
         for k in n:
             p.dust(*line(k), y=-2); p.rep(*rep(k), out, y=-2); p.blk(*blk(k), y=-2); p.torch(*blk(k), y=-1)
     H, U, L = range(11, 15), range(6, 11), range(13, 18)
-    fan(lambda x: (x, 5), lambda x: (x, 6), lambda x: (x, 7), 's', H)
+    # top bar: fed from inside the digit, so z=5 stays clear of the owner row; a block, not dust, next to segment f
+    fan(lambda x: (x, 8), lambda x: (x, 7), lambda x: (x, 6), 'n', H); p.rep(10, 7, 's', y=-2); p.blk(10, 8, y=-2)
     fan(lambda x: (x, 10), lambda x: (x, 11), lambda x: (x, 12), 's', H)
     fan(lambda x: (x, 18), lambda x: (x, 17), lambda x: (x, 16), 'n', H)
     for r in (U, L):
         fan(lambda z: (7, z), lambda z: (8, z), lambda z: (9, z), 'e', r)
         fan(lambda z: (18, z), lambda z: (17, z), lambda z: (16, z), 'w', r)
     fan(lambda z: (2, z), lambda z: (3, z), lambda z: (4, z), 'e', range(6, 18))
-    p.dust(10, 5, y=-2); p.dust(19, 11, y=-2); p.dust(18, 11, y=-2)
+    p.dust(19, 11, y=-2); p.dust(18, 11, y=-2)
     p.dust(2, 18, y=-2); p.dust(2, 19, y=-2)
 
 
 def rom(p):
     for d, x in ROWX.items():
         last = max(z for z, _, rows in COLS.values() if d in rows)
-        tower(p, x, 4, -8, -4, ROW)
+        z0 = 5 if x in NEAR else 4
+        tower(p, x, z0, -8, -4, ROW)
         p.base = ROW
-        for z in range(5, last + 1): p.dust(x, z, y=-4)
+        for z in range(z0 + 1, last + 1): p.dust(x, z, y=-4)
     for s, (z, sink, rows) in COLS.items():
         p.base = COL
         xs = [ROWX[d] + 1 for d in rows]
         for x in range(min(xs + [sink]), max(xs + [sink]) + 1):
-            if x != sink: p.dust(x, z, y=-6)
+            if s == 'a' and x in NEAR: p.rep(x, z, 'e' if x < sink else 'w', y=-6)    # passes the powered tower at z=5
+            elif x != sink: p.dust(x, z, y=-6)
         for x in xs: p.torch(x, z, y=-5, wall='e')
         tower(p, sink, z, -6, -2, COL)
     # digits that touch a single column join it directly: 0 -> g, 6 -> b, 9 -> e
@@ -90,9 +94,9 @@ def decoder(p):
     far(13); near(15); far(17)                                             # 2 4 6
     p.base = ROW; y = -8
     for x, z in ((0, 13), (2, 11), (4, 13), (13, 11), (15, 13)):
-        for q in range(5, z + 1): p.dust(x, q, y=y)
+        for q in range(6 if x in NEAR else 5, z + 1): p.dust(x, q, y=y)
     p.dust(6, 11, y=y); p.dust(7, 11, y=y)
-    for q in range(5, 12): p.dust(8, q, y=y)
+    for q in range(6, 12): p.dust(8, q, y=y)
     p.dust(8, 15, y=y); p.dust(17, 11, y=y)          # lone dust: powers all four sides
     p.dust(11, 13, y=y); p.rep(11, 12, 'n', y=y); p.blk(11, 11, y=y); p.dust(11, 10, y=y)
 
