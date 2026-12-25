@@ -1,0 +1,3 @@
+RISK country_tile_buttons mchprs-redstone checks 166 errors 0 lamps settle 66 rt, quiet 66 rt
+RISK country_tile_buttons mchprs-redpiler checks 166 errors 0 lamps settle 66 rt, quiet 66 rt
+RISK country_tile_buttons mchprs-redpiler-optimized checks 166 errors 0 lamps settle 66 rt, quiet 66 rt

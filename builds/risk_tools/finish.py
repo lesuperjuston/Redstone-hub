@@ -14,18 +14,19 @@ from typed import load_typed  # noqa: E402
 MC = os.environ.get('MCHPRS', '/tmp/mchprs')
 AR = os.path.join(HERE, '..', '..', 'autorouter', 'mchprs')
 TRACK = [f'turn_tracker_{n}p' for n in range(2, 7)]
+OUT = HERE                                   # where the schematics are; other builds point this at their own folder
 FILES = ['army_counter', 'army_counter_x3', 'card_tracker'] + TRACK
 
 
 def paths(name):
-    return f'{HERE}/{name}.schem', json.load(open(f'{HERE}/{name}.json'))
+    return f'{OUT}/{name}.schem', json.load(open(f'{OUT}/{name}.json'))
 
 
 def bake(name):
     path, meta = paths(name)
     go = ['PL_BTN:PL_1', 'PH_BTN:PH_1'] if name in TRACK else []
     r = subprocess.run(['node', os.path.join(HERE, 'settle.mjs'), path] + go, capture_output=True, text=True, check=True)
-    s = load_typed(f'{HERE}/{name}.schem', name); o = s.bounds()[0]
+    s = load_typed(f'{OUT}/{name}.schem', name); o = s.bounds()[0]
     for l in r.stdout.splitlines():
         x, y, z, kind, pr, out = l.split()
         p = (int(x) + o[0], int(y) + o[1], int(z) + o[2])
@@ -79,7 +80,7 @@ def script(name, pr):
 
 
 def spec(name, d):
-    path, meta = paths(name); s = load_typed(f'{HERE}/{name}.schem', name); o = s.bounds()[0]; rel = lambda p: tuple(a - b for a, b in zip(p, o))
+    path, meta = paths(name); s = load_typed(f'{OUT}/{name}.schem', name); o = s.bounds()[0]; rel = lambda p: tuple(a - b for a, b in zip(p, o))
     pr = meta['probes']; lamps, L = script(name, pr)
     B = ['size %d %d %d' % tuple(meta['size'])]
     B += ['block %d %d %d %s' % (*rel(p), st) for p, st in sorted(s.blocks.items()) if 'sign' not in st]
@@ -94,7 +95,7 @@ def spec(name, d):
 
 
 def shapes(name, d):
-    path, meta = paths(name); s = load_typed(f'{HERE}/{name}.schem', name); o = s.bounds()[0]; n = 0
+    path, meta = paths(name); s = load_typed(f'{OUT}/{name}.schem', name); o = s.bounds()[0]; n = 0
     for l in open(f'{d}/{name}.dust'):
         x, y, z, st = l.split(); p = (int(x) + o[0], int(y) + o[1], int(z) + o[2])
         nm, q = parse_state(st); q['power'] = parse_state(s.blocks[p])[1]['power']; s.blocks[p] = format_state(nm, q); n += 1
@@ -102,10 +103,9 @@ def shapes(name, d):
     return n
 
 
-def main():
+def replay(files, results):
     d = '/tmp/risk_tools'; os.makedirs(d, exist_ok=True)
-    with ThreadPoolExecutor(4) as ex: list(ex.map(bake, FILES))
-    for f in FILES: spec(f, d)
+    for f in files: spec(f, d)
     # the shared harness starts comparators at 0; these machines have memory, so load the baked outputs first
     base = open(f'{AR}/rsqual.rs').read()
     mark = '        // settle the pasted state with the base implementation'
@@ -121,11 +121,17 @@ def main():
 ''' + mark)
     open(MC + '/tests/risk_tools.rs', 'w').write(base + open(f'{HERE}/risk_tools_mchprs.rs').read())
     r = subprocess.run(['cargo', 'test', '--release', '--test', 'risk_tools', '--', '--nocapture', '--exact', 'risk_tools'],
-                       cwd=MC, env=dict(os.environ, RISK_DIR=d, RISK_FILES=','.join(FILES)), capture_output=True, text=True)
+                       cwd=MC, env=dict(os.environ, RISK_DIR=d, RISK_FILES=','.join(files)), capture_output=True, text=True)
     out = [l for l in r.stdout.splitlines() if l.startswith(('RISK', 'BAD'))]; print('\n'.join(out))
     if r.returncode: raise SystemExit(r.stdout[-1500:] + r.stderr[-3000:])
-    open(f'{HERE}/mchprs_results.txt', 'w').write('\n'.join(out) + '\n')
-    for f in FILES: print(f, shapes(f, d), 'dust shapes written')
+    open(results, 'w').write('\n'.join(out) + '\n')
+    for f in files: print(f, shapes(f, d), 'dust shapes written')
 
 
-main()
+def main():
+    with ThreadPoolExecutor(4) as ex: list(ex.map(bake, FILES))
+    replay(FILES, f'{HERE}/mchprs_results.txt')
+
+
+if __name__ == '__main__':
+    main()
