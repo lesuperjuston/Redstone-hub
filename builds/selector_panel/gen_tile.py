@@ -1,6 +1,8 @@
 """Tileable floor-flush selector: every option is the same slice, 1 block wide.
 
-    python3 gen_tile.py 6 [out]     2 to 10 options; writes out.schem + out.json (probes)
+    python3 gen_tile.py 6 [out] --flush     2 to 10 options; writes out.schem + out.json (probes)
+
+--flush puts the lamps in the floor surface (5 deep). Without it the lamps sit one block down, under glass (4 deep).
 
 The panel never stores "on/off" per option. It stores ONE number (0-15 signal) in one memory at the end of
 the row, and every slice works out from its own position whether that number means it. So two options
@@ -63,10 +65,14 @@ class B:
                 self.put(x, y - 1, z, sup)
 
 
-def tile(b, x, i, colour):
-    """One option: x is its column. 4 deep (z 0-3), 7 below the floor."""
-    b.put(x, F, 0, f'{colour}_stained_glass')
-    b.put(x, F - 1, 0, 'redstone_lamp[lit=false]')
+def tile(b, x, i, colour, flush):
+    """One option: x is its column. 4 deep (z 0-3, or 5 with z -1 when flush), 7 below the floor."""
+    if flush:
+        b.put(x, F, 0, f'{colour}_concrete')
+        b.put(x, F, -1, 'redstone_lamp[lit=false]')
+    else:
+        b.put(x, F, 0, f'{colour}_stained_glass')
+        b.put(x, F - 1, 0, 'redstone_lamp[lit=false]')
     b.put(x, F, 1, 'note_block[instrument=basedrum,note=0,powered=false]')
     # click -> write line
     b.put(x, F - 1, 1, 'observer[facing=up,powered=false]')
@@ -78,12 +84,21 @@ def tile(b, x, i, colour):
     b.dust(x, 1, 2, LINE_A)
     b.rep(x, 3, 1, 'north', GATE, 2)
     b.put(x, 3, 0, GATE)                          # M
-    b.put(x, 4, 0, 'redstone_torch[lit=true]')
-    b.put(x, 5, 0, GATE)                          # powers the lamp without powering its neighbours
+    lamp = (x, F, -1) if flush else (x, F - 1, 0)
+    if flush:
+        # three wall torches climb 3 blocks and invert 3 times. The last block powers the lamp from below: a torch
+        # there would power the lamp itself, and a powered lamp lights the lamps beside it
+        for y, z in ((3, -1), (4, 0), (5, -1)):
+            b.put(x, y, z, f"redstone_wall_torch[facing={'south' if z == 0 else 'north'},lit={'false' if z == 0 else 'true'}]")
+            b.put(x, y + 1, z, GATE)
+        b.p.update({f'torch{i}b': (x, 4, 0), f'torch{i}c': (x, 5, -1)})
+    else:
+        b.put(x, 4, 0, 'redstone_torch[lit=true]')
+        b.put(x, 5, 0, GATE)                      # powers the lamp without powering its neighbours
     b.rep(x, 1, 1, 'north', GATE)
     b.put(x, 1, 0, GATE)
     b.put(x, 2, 0, 'redstone_torch[lit=true]')
-    b.p.update({f'note{i}': (x, F, 1), f'lamp{i}': (x, F - 1, 0), f'torch{i}': (x, 4, 0), f'inv{i}': (x, 2, 0)})
+    b.p.update({f'note{i}': (x, F, 1), f'lamp{i}': lamp, f'torch{i}': (x, 3, -1) if flush else (x, 4, 0), f'inv{i}': (x, 2, 0)})
 
 
 def end_block(b):
@@ -145,19 +160,19 @@ def end_block(b):
     b.p.update({'mem': (-7, 2, 0), 'aline': (0, 1, 2), 'wtorch': (-4, 5, 0)})
 
 
-def build(n, state=None, embed=False):
+def build(n, state=None, embed=False, flush=False):
     b = B(f'Tileable floor selector ({n} options)')
     for i in range(n):
-        tile(b, i, i, COLOURS[i])
+        tile(b, i, i, COLOURS[i], flush)
     end_block(b)
     if not embed:
-        # number output (option k = strength k) one block outside the 4-deep body, and a plain floor
+        # number output (option k = strength k) one block outside the body, and a plain floor
         b.cmp(0, 1, 3, 'south', LINE_A)
         b.put(0, 1, 4, 'white_wool')
         b.put(0, 2, 4, 'oak_sign[rotation=0]')
         b.p['out'] = (0, 1, 3)
         for x in range(-10, n + 1):
-            for z in range(0, 4):
+            for z in range(-1 if flush else 0, 4):
                 if (x, F, z) not in b.s.blocks:
                     b.put(x, F, z, FLOOR)
     ox, oy, oz = b.s.bounds()[0]
@@ -186,16 +201,17 @@ def build(n, state=None, embed=False):
 
 
 if __name__ == '__main__':
-    embed = '--embed' in sys.argv                 # no floor and no number output: body only, 4 deep
-    argv = [v for v in sys.argv if v != '--embed']
+    embed = '--embed' in sys.argv                 # no floor and no number output: body only
+    flush = '--flush' in sys.argv
+    argv = [v for v in sys.argv if v not in ('--embed', '--flush')]
     n = int(argv[1]) if len(argv) > 1 else 6
     if not 2 <= n <= MAXN:
         sys.exit(f'n must be 2 to {MAXN}')
-    out = argv[2] if len(argv) > 2 else os.path.join(HERE, f'selector_tile_{n}' + ('_embed' if embed else ''))
+    out = argv[2] if len(argv) > 2 else os.path.join(HERE, f"selector_{'flush' if flush else 'tile'}_{n}" + ('_embed' if embed else ''))
     for state in (None, True):
         if state:
             state = json.loads(subprocess.check_output(['node', os.path.join(HERE, 'settle.mjs'), out + '.schem']))
-        s, probes = build(n, state, embed)
+        s, probes = build(n, state, embed, flush)
         s.save(out + '.schem')
         json.dump({'n': n, 'probes': probes}, open(out + '.json', 'w'))
     lo, hi = s.bounds()

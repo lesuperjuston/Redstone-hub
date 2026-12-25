@@ -15,6 +15,24 @@ At the left end of the row sits one hidden memory block, 10 wide. It is the same
 
 `python3 gen_tile.py N [out] [--embed]` makes any row from 2 to 10. `node simcheck_tile.mjs file.schem [sim|java|random] [parts]` tests it.
 
+## Flush-lamp version (`selector_flush_*`), the one to use
+
+The version above has its lamps one block down, under stained glass. A player standing at the panel can barely see which
+one is lit. The flush version puts three rows level with the floor: lamp, colour, note block (back to front). It works the
+same way, but is **5 deep** and takes 2.0 s from click to lamp. Still 1 block wide per option and 7 below the floor.
+
+| File | What it is |
+|---|---|
+| `selector_flush_6.schem`, `selector_flush_4.schem` | with floor and number output, option 1 on. 17 or 15 x 8 x 6 |
+| `selector_flush_6_embed.schem` | body only, 16 x 8 x 5 |
+| `selector_flush_add_one.schem` | one more option, for the right end of the row |
+
+Build with `gen_tile.py N --flush`. To change a colour, swap the concrete block. The added row at the back (z = 0 in the
+files) holds a lamp and two torches per option. Keep other redstone off the row directly behind it. The dust mentioned
+under "Known limits" is one row further forward in this version.
+
+Tested as below, all passing: rows of 2, 3, 4, 6, 10 and 5 + add-on. The other limits are the same.
+
 ## Why it can be tiled
 
 A panel that stores on/off in every option needs each option to switch off all the others, and that wiring grows with the row.
