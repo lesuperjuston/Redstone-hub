@@ -17,3 +17,17 @@ test('selector panel: one on, all others off, for all 16 changes', async () => {
     assert.deepEqual(on('lamp'), [i]); assert.deepEqual(on('out'), [i]);
   }
 });
+
+test('tileable selector: exactly one on and the right number stored, for all 36 changes', async () => {
+  const base = new URL('../builds/selector_panel/selector_tile_6', import.meta.url).pathname;
+  const { n, probes } = JSON.parse(readFileSync(base + '.json', 'utf8'));
+  const sim = new Sim(await loadSchematic(readFileSync(base + '.schem')));
+  const N = [...Array(n).keys()], at = (k) => packPos(...probes[k]);
+  const on = () => N.filter((i) => sim.props(at('lamp' + i)).lit === 'true');
+  assert.ok(sim.stable);
+  assert.deepEqual(on(), [0]);
+  for (const a of N) for (const b of N) for (const i of [a, b]) {
+    sim.press(at('note' + i)); sim.runUntilStable();
+    assert.deepEqual(on(), [i]); assert.equal(sim.dust.get(at('aline')), i + 1);
+  }
+});
