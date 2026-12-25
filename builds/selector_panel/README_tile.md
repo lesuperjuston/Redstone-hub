@@ -25,7 +25,7 @@ match, so two lamps can't both stay on.
 
 **Limit:** dust strength runs from 0 to 15, and the memory uses some of that range, so a row stops at 10 options.
 
-**Number output:** the white wool behind option 1 (sign SELECTED) gives the selected option as signal strength 1 to 10.
+**Number output:** the white wool under the floor at option 1, on the note-block side (sign SELECTED), gives the selected option as signal strength 1 to 10.
 
 ## Results (project simulator only, not yet tested in Minecraft)
 
