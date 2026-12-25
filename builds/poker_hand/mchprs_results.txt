@@ -1,0 +1,7 @@
+poker_hand_5: POKER mchprs-redpiler-optimized hands 9462 errors 0 worst 63 rt, mean 50 rt
+poker_hand_5: POKER mchprs-redpiler hands 9462 errors 0 worst 63 rt, mean 50 rt
+poker_hand_5: POKER mchprs-redstone hands 9462 errors 0 worst 63 rt, mean 50 rt
+poker_hand_6: POKER mchprs-redpiler-optimized hands 9462 errors 0 worst 63 rt, mean 50 rt
+poker_hand_6: POKER mchprs-redpiler hands 9462 errors 0 worst 63 rt, mean 50 rt
+poker_hand_6: POKER mchprs-redstone hands 9462 errors 0 worst 63 rt, mean 50 rt
+all rank orders, mchprs-redpiler-optimized: poker_hand_5 371280 hands errors 0 worst 63 rt; poker_hand_6 371280 hands errors 0 worst 63 rt

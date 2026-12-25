@@ -11,7 +11,7 @@ def load_typed(path, name):
             e = {'id': 'minecraft:barrel', 'Items': [dict(i, Slot=Tag(1, i['Slot'])) for i in e['Items']]}
         elif kind == 'comparator':
             e = {'id': 'minecraft:comparator', 'OutputSignal': Tag(3, e['OutputSignal'])}
-        elif kind == 'oak_sign':
+        elif kind in ('oak_sign', 'oak_wall_sign'):
             side = lambda t: dict(t, has_glowing_text=Tag(1, t['has_glowing_text']))
             e = {'id': 'minecraft:sign', 'is_waxed': Tag(1, 0), 'front_text': side(e['front_text']), 'back_text': side(e['back_text'])}
         else: raise ValueError(kind)
