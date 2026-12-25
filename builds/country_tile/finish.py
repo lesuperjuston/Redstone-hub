@@ -25,12 +25,14 @@ def script(name, pr):
 
 
 F.script = script
-for f in ('country_tile', 'country_tile_buttons'): F.bake(f)
-F.replay(['country_tile_buttons'], f'{HERE}/mchprs_results.txt')
+MAIN = 'front_core' if 'front' in sys.argv else 'country_tile'          # 'front': the version from tile_front.py
+BTN = MAIN + '_buttons'
+for f in (MAIN, BTN): F.bake(f)
+F.replay([BTN], f'{HERE}/mchprs_results' + ('_front' if MAIN == 'front_core' else '') + '.txt')
 # the two versions differ only at the keys: copy the dust shapes across
-a, b = (F.load_typed(f'{HERE}/{f}.schem', f) for f in ('country_tile', 'country_tile_buttons'))
-oa, ob = (json.load(open(f'{HERE}/{f}.json'))['origin'] for f in ('country_tile', 'country_tile_buttons'))
+a, b = (F.load_typed(f'{HERE}/{f}.schem', f) for f in (MAIN, BTN))
+oa, ob = (json.load(open(f'{HERE}/{f}.json'))['origin'] for f in (MAIN, BTN))
 for q, st in b.blocks.items():
     if 'redstone_wire' in st:
         t = tuple(v + n - m for v, n, m in zip(q, ob, oa)); assert 'redstone_wire' in a.blocks[t]; a.blocks[t] = st
-a.save(f'{HERE}/country_tile.schem')
+a.save(f'{HERE}/{MAIN}.schem')

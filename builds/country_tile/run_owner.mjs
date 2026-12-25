@@ -6,8 +6,9 @@ import { readFileSync } from 'node:fs';
 import { Sim, packPos } from '../../src/sim.js';
 import { loadSchematic } from '../../src/formats.js';
 import { EventSim } from '../selector_panel/eventsim.mjs';
+const FILE = process.env.FILE ?? 'country_tile_owner';        // or country_tile_front
 const [model = 'sim', pp = '0/1'] = process.argv.slice(2), [part, parts] = pp.split('/').map(Number);
-const f = new URL('country_tile_owner.schem', import.meta.url), { probes, origin } = JSON.parse(readFileSync(new URL('country_tile_owner.json', import.meta.url)));
+const f = new URL(`${FILE}.schem`, import.meta.url), { probes, origin } = JSON.parse(readFileSync(new URL(`${FILE}.json`, import.meta.url)));
 const map = await loadSchematic(readFileSync(f)), sim = model === 'sim' ? new Sim(map) : new EventSim(map, model);
 const P = Object.fromEntries(Object.entries(probes).map(([k, q]) => [k, packPos(...q)]));
 const OFF = { a: [1, 4], b: [5, 6], c: [2], d: [1, 4, 7], e: [1, 3, 4, 5, 7, 9], f: [1, 2, 3, 7], g: [0, 1, 7] };

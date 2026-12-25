@@ -1,0 +1,3 @@
+RISK front_core_buttons mchprs-redstone checks 166 errors 0 lamps settle 68 rt, quiet 68 rt
+RISK front_core_buttons mchprs-redpiler checks 166 errors 0 lamps settle 68 rt, quiet 68 rt
+RISK front_core_buttons mchprs-redpiler-optimized checks 166 errors 0 lamps settle 68 rt, quiet 68 rt

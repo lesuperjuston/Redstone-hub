@@ -20,7 +20,13 @@ D = -10
 # column z, sink x, rows that switch the segment off (7-segment font; 6 with top bar, 9 with bottom bar)
 COLS = {'a': (6, 10, (1, 4)), 'f': (8, 6, (1, 2, 3, 7)), 'g': (10, 10, (1, 7)), 'b': (12, 19, (5,)),
         'e': (14, 6, (1, 3, 4, 5, 7)), 'c': (16, 19, (2,)), 'd': (18, 10, (1, 4, 7))}
+# the same display read from the other side (tile_front.py): every lamp bar keeps its place and wiring but shows the
+# segment opposite it, top for bottom. Keys are places, SHOWS says which segment is seen there.
+SHOWS = {'a': 'd', 'f': 'e', 'g': 'g', 'b': 'c', 'e': 'f', 'c': 'b', 'd': 'a', 't': 't'}
+FLIP = {'a': (6, 10, (1, 4, 7)), 'f': (8, 6, (1, 3, 4, 5, 7, 9)), 'g': (10, 10, (1, 7)), 'b': (12, 19, (2,)),
+        'e': (14, 6, (1, 2, 3, 7)), 'c': (16, 19, (5,)), 'd': (18, 10, (1, 4))}
 ROWX = {1: 0, 3: 2, 5: 4, 7: 8, 2: 13, 4: 15}
+NEAR_FLIP = (0, 2, 4, 8, 13)                  # flipped: also clears the shaft under the keypad
 NEAR = (8, 13)                               # these rows climb at z=5, not 4: the owner row's dust runs at z=3 there
 OFF = {'a': {1, 4}, 'b': {5, 6}, 'c': {2}, 'd': {1, 4, 7}, 'e': {1, 3, 4, 5, 7, 9}, 'f': {1, 2, 3, 7}, 'g': {0, 1, 7}}
 LAMPS = {'a': [(x, z) for x in range(11, 15) for z in (6, 7)], 'g': [(x, z) for x in range(11, 15) for z in (11, 12)],
@@ -37,10 +43,10 @@ def tower(p, x, z, y0, y1, base):
         p.torch(x, z, y=y); p.blk(x, z, y=y + 1, block=base)
 
 
-def segments(p):
+def segments(p, flip=False):
     p.base = SEG
     for s, cells in LAMPS.items():
-        for x, z in cells: p.lamp(x, z, y=0, name=f'{s}_{x}_{z}')
+        for x, z in cells: p.lamp(x, z, y=0, name=f'{SHOWS[s] if flip else s}_{x}_{z}')
     def fan(line, rep, blk, out, n):               # n taps: line dust -> repeater -> block -> torch -> lamp + its neighbour
         for k in n:
             p.dust(*line(k), y=-2); p.rep(*rep(k), out, y=-2); p.blk(*blk(k), y=-2); p.torch(*blk(k), y=-1)
@@ -57,28 +63,37 @@ def segments(p):
     p.dust(2, 18, y=-2); p.dust(2, 19, y=-2)
 
 
-def rom(p):
-    for d, x in ROWX.items():
-        last = max(z for z, _, rows in COLS.values() if d in rows)
-        z0 = 5 if x in NEAR else 4
+def rom(p, flip=False):
+    cols, rowx = (FLIP, {**ROWX, 9: 11}) if flip else (COLS, ROWX)
+    near = NEAR_FLIP if flip else NEAR
+    cross = {'a': near}
+    if flip: cross.update(e=(10,), c=(10,))          # row 9 climbs at (10, 15), between these two columns
+    for d, x in rowx.items():
+        last = max(z for z, _, rows in cols.values() if d in rows)
+        if d == 9:                                   # runs back from z=15 to column f; passes the g tower at z=10
+            tower(p, 10, 15, -8, -4, ROW); p.base = ROW
+            for z in range(15, 7, -1): p.rep(x, z, 'n', y=-4) if z == 10 else p.dust(x, z, y=-4)
+            continue
+        z0 = 5 if x in near else 4
         tower(p, x, z0, -8, -4, ROW)
         p.base = ROW
         for z in range(z0 + 1, last + 1): p.dust(x, z, y=-4)
-    for s, (z, sink, rows) in COLS.items():
+    for s, (z, sink, rows) in cols.items():
         p.base = COL
-        xs = [ROWX[d] + 1 for d in rows]
+        xs = [rowx[d] + 1 for d in rows]
         for x in range(min(xs + [sink]), max(xs + [sink]) + 1):
-            if s == 'a' and x in NEAR: p.rep(x, z, 'e' if x < sink else 'w', y=-6)    # passes the powered tower at z=5
+            if x in cross.get(s, ()): p.rep(x, z, 'e' if x < sink else 'w', y=-6)    # passes a powered tower
             elif x != sink: p.dust(x, z, y=-6)
         for x in xs: p.torch(x, z, y=-5, wall='e')
         tower(p, sink, z, -6, -2, COL)
-    # digits that touch a single column join it directly: 0 -> g, 6 -> b, 9 -> e
+    # digits that touch a single column join it directly: 0 -> g, 6 -> b, 9 -> e (flipped: 6 -> place c)
     p.base = COL
     p.dust(11, 10, y=-6); tower(p, 12, 10, -8, -6, DEC)
-    tower(p, 18, 11, -8, -6, DEC); tower(p, 9, 15, -8, -6, DEC)
+    if flip: tower(p, 17, 15, -8, -6, DEC)
+    else: tower(p, 18, 11, -8, -6, DEC); tower(p, 9, 15, -8, -6, DEC)
 
 
-def decoder(p):
+def decoder(p, flip=False):
     p.y = D; p.base = DEC
     for x in list(range(0, 9)) + list(range(12, 19)): p.dust(x, 18)
     def tap(x): p.rep(x, 17, 'n'); p.blk(x, 16)
@@ -94,10 +109,11 @@ def decoder(p):
     far(13); near(15); far(17)                                             # 2 4 6
     p.base = ROW; y = -8
     for x, z in ((0, 13), (2, 11), (4, 13), (13, 11), (15, 13)):
-        for q in range(6 if x in NEAR else 5, z + 1): p.dust(x, q, y=y)
+        for q in range(6 if x in (NEAR_FLIP if flip else NEAR) else 5, z + 1): p.dust(x, q, y=y)
     p.dust(6, 11, y=y); p.dust(7, 11, y=y)
     for q in range(6, 12): p.dust(8, q, y=y)
-    p.dust(8, 15, y=y); p.dust(17, 11, y=y)          # lone dust: powers all four sides
+    p.dust(8, 15, y=y)                               # lone dust: powers all four sides
+    for x, z in ((9, 15), (17, 13), (17, 14)) if flip else ((17, 11),): p.dust(x, z, y=y)
     p.dust(11, 13, y=y); p.rep(11, 12, 'n', y=y); p.blk(11, 11, y=y); p.dust(11, 10, y=y)
 
 
@@ -128,11 +144,12 @@ def split(p):
     tower(p, 2, 20, -8, -2, TEN)
 
 
-def number(p):
-    segments(p); rom(p); decoder(p); split(p)
+def number(p, flip=False):
+    segments(p, flip); rom(p, flip); decoder(p, flip); split(p)
 
 
 if __name__ == '__main__':
-    p = P('number_test'); number(p)
+    flip = 'flip' in sys.argv; name = 'number_test_flip' if flip else 'number_test'
+    p = P(name); number(p, flip)
     p.wool(18, 8, y=D, name='S')
-    print(p.save(os.path.join(HERE, 'number_test.schem')))
+    print(p.save(os.path.join(HERE, name + '.schem')))

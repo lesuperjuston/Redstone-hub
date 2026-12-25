@@ -1,6 +1,6 @@
 // every value to every value on number_test.schem, lamp by lamp
 import { load } from '../hex_counter/harness.mjs';
-const h = await load(new URL('number_test.schem', import.meta.url).pathname);
+const h = await load(new URL(process.argv.find((a) => a.endsWith('.schem')) ?? 'number_test.schem', import.meta.url).pathname);
 const OFF = { a: [1, 4], b: [5, 6], c: [2], d: [1, 4, 7], e: [1, 3, 4, 5, 7, 9], f: [1, 2, 3, 7], g: [0, 1, 7] };
 const L = Object.keys(h.meta.probes).filter((k) => /^[a-gt]_/.test(k));
 const want = (v, k) => k[0] === 't' ? v > 9 : !OFF[k[0]].includes(v % 10);
