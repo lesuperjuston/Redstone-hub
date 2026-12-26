@@ -8,7 +8,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const CHUNK = 16;
 const SHADE = { up: 1.0, down: 0.5, north: 0.8, south: 0.8, east: 0.6, west: 0.6 };
 const DIR = { north: [0, 0, -1], south: [0, 0, 1], east: [1, 0, 0], west: [-1, 0, 0], up: [0, 1, 0], down: [0, -1, 0] };
-const TRANSLUCENT = /stained_glass|^minecraft:ice$|slime_block|honey_block/;
+const TRANSLUCENT = /stained_glass|tinted_glass|^minecraft:ice$|slime_block|honey_block/;
 
 /**
  * A player model from a 64x64 wide-arm skin: 32 px tall at 15/16 px scale, so 1.875 blocks, as the game draws it.
@@ -181,6 +181,7 @@ export function createRenderer(canvas, { background = '#15171b' } = {}) {
               const nx = x + d[0], ny = y + d[1], nz = z + d[2];
               const nb = inSlice(nx, ny, nz) ? world.getQuads(nx, ny, nz) : null;
               if (nb && nb.full && (!nb.translucent || (b.translucent && nb.name === b.name))) continue;
+              if (nb && nb.name === b.name && /glass$/.test(b.name)) continue;      // as in game: no face between two blocks of the same glass
             }
             pushQuad(buf, q, x, y, z, b, world);
           }

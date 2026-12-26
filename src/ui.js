@@ -219,7 +219,7 @@ function decorate(b, st) {
   if (b._decorated) return;
   b._decorated = true;
   b.name = st.name;
-  b.translucent = /stained_glass|^minecraft:ice$|slime_block|honey_block/.test(st.name);
+  b.translucent = /stained_glass|tinted_glass|^minecraft:ice$|slime_block|honey_block/.test(st.name);
   b.full = b.quads.length === 6 && b.quads.every((q) => q.cull && isFullFace(q)) && !/glass|leaves|ice|slab|stairs|carpet/.test(st.name);
 }
 function isFullFace(q) {

@@ -26,7 +26,7 @@ SHOWS = {'a': 'd', 'f': 'e', 'g': 'g', 'b': 'c', 'e': 'f', 'c': 'b', 'd': 'a', '
 FLIP = {'a': (6, 10, (1, 4, 7)), 'f': (8, 6, (1, 3, 4, 5, 7, 9)), 'g': (10, 10, (1, 7)), 'b': (12, 19, (2,)),
         'e': (14, 6, (1, 2, 3, 7)), 'c': (16, 19, (5,)), 'd': (18, 10, (1, 4))}
 ROWX = {1: 0, 3: 2, 5: 4, 7: 8, 2: 13, 4: 15}
-NEAR_FLIP = (0, 2, 4, 8, 13)                  # flipped: also clears the shaft under the keypad
+NEAR_FLIP = (0, 2, 4, 8, 13, 15)              # flipped: also clears the keypad shaft and the owner row (z 1..4)
 NEAR = (8, 13)                               # these rows climb at z=5, not 4: the owner row's dust runs at z=3 there
 OFF = {'a': {1, 4}, 'b': {5, 6}, 'c': {2}, 'd': {1, 4, 7}, 'e': {1, 3, 4, 5, 7, 9}, 'f': {1, 2, 3, 7}, 'g': {0, 1, 7}}
 LAMPS = {'a': [(x, z) for x in range(11, 15) for z in (6, 7)], 'g': [(x, z) for x in range(11, 15) for z in (11, 12)],

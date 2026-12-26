@@ -2,6 +2,8 @@
 
     python3 gen_tile.py 6 [out] --flush     2 to 10 options; writes out.schem + out.json (probes)
 
+    --narrow                                same slices, end block 8 wide instead of 10 (under-glass version only)
+
 --flush puts the lamps in the floor surface (5 deep). Without it the lamps sit one block down, under glass (4 deep).
 
 The panel never stores "on/off" per option. It stores ONE number (0-15 signal) in one memory at the end of
@@ -160,18 +162,77 @@ def end_block(b):
     b.p.update({'mem': (-7, 2, 0), 'aline': (0, 1, 2), 'wtorch': (-4, 5, 0)})
 
 
-def build(n, state=None, embed=False, flush=False):
+def end_block_narrow(b):
+    """The same circuit in x = -8..-1. The latch sits one block nearer the options: the A and B lines lose one step less
+    and the way down to the latch one step less, so the numbers still match. The latch is opened by two torches
+    (1 + 1 + 1 rt) instead of two repeaters, because its old feed came from x = -10."""
+    # peak hold, as in end_block
+    b.dust(-1, 5, 3, WRITE)
+    b.cmp(-2, 5, 3, 'west', WRITE)
+    b.dust(-3, 5, 3, WRITE)
+    b.cmp(-4, 5, 3, 'west', WRITE)
+    b.put(-5, 5, 3, WRITE)
+    b.dust(-5, 5, 2, WRITE)
+    b.cmp(-4, 5, 2, 'east', WRITE, 'subtract')
+    b.put(-3, 5, 2, WRITE)
+    # to the latch: two copies, 1 rt apart
+    b.cmp(-6, 5, 3, 'west', WRITE)
+    b.cmp(-7, 5, 3, 'west', WRITE)
+    b.put(-8, 5, 3, WRITE)
+    b.dust(-8, 4, 3, WRITE)
+    b.cmp(-6, 5, 2, 'west', WRITE)
+    b.put(-7, 5, 2, WRITE)
+    b.dust(-7, 4, 2, WRITE)
+    b.dust(-8, 3, 2, WRITE)
+    b.dust(-8, 2, 1, WRITE)
+    # "any click": clears the peak hold when idle, opens the latch
+    b.rep(-1, 5, 2, 'north', TIMING)
+    b.put(-1, 5, 1, TIMING)
+    for x, z in ((-1, 1), (-2, 1), (-2, 0), (-3, 0)):
+        b.dust(x, 4, z, TIMING)
+    b.put(-2, 4, 2, GATE)                         # these two keep that dust off the B line below
+    b.put(-3, 4, 1, GATE)
+    b.put(-4, 4, 0, TIMING)
+    b.put(-4, 5, 0, 'redstone_torch[lit=true]')
+    b.dust(-4, 5, 1, TIMING)
+    for x in (-5, -6):
+        b.dust(x, 5, 0, TIMING)
+    b.put(-7, 5, 0, TIMING)                       # nothing may go between this block and the torch two below it
+    b.put(-8, 5, 0, 'redstone_wall_torch[facing=west,lit=false]')
+    b.dust(-8, 4, 0, TIMING)
+    b.put(-7, 3, 0, 'redstone_wall_torch[facing=east,lit=true]')      # powers the latch dust below it
+    # hex D latch (y 2)
+    b.dust(-7, 2, 0, MEM)
+    b.cmp(-7, 2, 1, 'east', MEM, 'subtract')
+    b.cmp(-6, 2, 0, 'east', MEM, 'subtract')
+    b.cmp(-6, 2, 1, 'north', MEM, 'subtract')
+    b.put(-6, 2, 2, 'redstone_block')
+    b.dust(-5, 2, 1, None)
+    b.put(-5, 2, 0, MEM)
+    for y, line in ((3, LINE_B), (1, LINE_A)):
+        b.dust(-5, y, 0, MEM)
+        b.dust(-4, y, 0, MEM)
+        b.put(-5, y, 1, BARREL)
+        b.cmp(-4, y, 1, 'east', line, 'subtract')
+        for x in (-3, -2, -1):
+            b.dust(x, y, 2, line)
+    b.dust(-3, 3, 1, LINE_B)
+    b.put(-3, 1, 1, LINE_A)
+    b.p.update({'mem': (-6, 2, 0), 'aline': (0, 1, 2), 'wtorch': (-4, 5, 0)})
+
+
+def build(n, state=None, embed=False, flush=False, narrow=False):
     b = B(f'Tileable floor selector ({n} options)')
     for i in range(n):
         tile(b, i, i, COLOURS[i], flush)
-    end_block(b)
+    (end_block_narrow if narrow else end_block)(b)
     if not embed:
         # number output (option k = strength k) one block outside the body, and a plain floor
         b.cmp(0, 1, 3, 'south', LINE_A)
         b.put(0, 1, 4, 'white_wool')
         b.put(0, 2, 4, 'oak_sign[rotation=0]')
         b.p['out'] = (0, 1, 3)
-        for x in range(-10, n + 1):
+        for x in range(-8 if narrow else -10, n + 1):
             for z in range(-1 if flush else 0, 4):
                 if (x, F, z) not in b.s.blocks:
                     b.put(x, F, z, FLOOR)
@@ -203,15 +264,16 @@ def build(n, state=None, embed=False, flush=False):
 if __name__ == '__main__':
     embed = '--embed' in sys.argv                 # no floor and no number output: body only
     flush = '--flush' in sys.argv
-    argv = [v for v in sys.argv if v not in ('--embed', '--flush')]
+    narrow = '--narrow' in sys.argv
+    argv = [v for v in sys.argv if v not in ('--embed', '--flush', '--narrow')]
     n = int(argv[1]) if len(argv) > 1 else 6
     if not 2 <= n <= MAXN:
         sys.exit(f'n must be 2 to {MAXN}')
-    out = argv[2] if len(argv) > 2 else os.path.join(HERE, f"selector_{'flush' if flush else 'tile'}_{n}" + ('_embed' if embed else ''))
+    out = argv[2] if len(argv) > 2 else os.path.join(HERE, f"selector_{'flush' if flush else 'narrow' if narrow else 'tile'}_{n}" + ('_embed' if embed else ''))
     for state in (None, True):
         if state:
             state = json.loads(subprocess.check_output(['node', os.path.join(HERE, 'settle.mjs'), out + '.schem']))
-        s, probes = build(n, state, embed, flush)
+        s, probes = build(n, state, embed, flush, narrow)
         s.save(out + '.schem')
         json.dump({'n': n, 'probes': probes}, open(out + '.json', 'w'))
     lo, hi = s.bounds()

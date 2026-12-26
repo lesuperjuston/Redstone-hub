@@ -60,3 +60,7 @@ match, so two lamps can't both stay on.
 - Dust runs along the back edge (z = 0) under the floor. Keep other dust and powered blocks off the row directly behind it.
 
 The latch layout comes from LFF003 in the Logical Redstone Archive.
+
+`--narrow` folds the hidden memory from 10 to 8 wide; the option slices do not change. `python3 gen_tile.py 6 --narrow [--embed]` made
+`selector_narrow_6.schem` and `selector_narrow_6_embed.schem` (14 x 8 x 4), used by the country tile. Checked with
+`simcheck_tile.mjs` parts 1, 2 and 4: 0 failures. Parts 3 and 5 were not run.

@@ -15,9 +15,18 @@ ONE = 'white_concrete'
 TRIES, VERBOSE = 150, '-v' in sys.argv
 
 
+GLASS = os.environ.get('GLASS', 'tinted_glass')  # lies level with the floor on every number lamp; the lamps are one block down
+LOW = 1                                      # so the display, the memory and the stretchers sit this much lower than number.py says
+TOP = 18 + LOW                               # the floor layer inside the saved files
+
+
 class Shift(P):
     """P with a y offset, so core.py's absolute heights can be reused underground"""
     dy = 0
+    def lower(self, n):
+        down = lambda q: (q[0], q[1] - n, q[2])
+        self.s.blocks = {down(q): b for q, b in self.s.blocks.items()}; self.s.entities = {down(q): e for q, e in self.s.entities.items()}
+        self.probes = {k: down(q) for k, q in self.probes.items()}
     def put(self, x, y, z, st, over=False): super().put(x, y + self.dy, z, st, over)
     def _sup(self, x, y, z, block=None):
         if (x, y - 1 + self.dy, z) not in self.s.blocks: self.put(x, y - 1, z, block or self.base)
@@ -93,6 +102,11 @@ def keys(p, real=True):
     p.torch(9, 19, y=-3, wall='n'); p.dust(9, 19, y=-4, sup=ONE); p.torch(9, 20, y=-5, wall='s'); p.dust(9, 20, y=-6, sup=ONE)
 
 
+def glass(p, real=True):
+    for q, b in list(p.s.blocks.items()):
+        if 'redstone_lamp' in b and q[1] == -LOW: p.put(q[0], 0, q[2], GLASS if real else 'glass')     # MCHPRS has no tinted glass
+
+
 def floor(p):
     """walking surface: black field, light rim, red and green inlays beside the keys (two tiles = 5, one = 1)"""
     for x, c in ((3, 'red'), (5, 'red'), (8, 'red'), (12, 'lime'), (15, 'lime'), (17, 'lime')): p.put(x, 0, 20, c + '_concrete')
@@ -103,21 +117,21 @@ def floor(p):
 
 
 def build(real=True):
-    p = Shift('country_tile'); N.number(p); memory(p); keys(p, real)
-    s = stretch(p, 1, -15, SUB); a = stretch(p, 10, -13, ADD); o = stretch(p, 10, -11, ONE)
-    mem = lambda x, y, z: (x + 10, y + M, z + 11)
+    p = Shift('country_tile'); N.number(p); memory(p); p.lower(LOW); keys(p, real)
+    s = stretch(p, 1, -15 - LOW, SUB); a = stretch(p, 10, -13 - LOW, ADD); o = stretch(p, 10, -11 - LOW, ONE)
+    mem = lambda x, y, z: (x + 10, y + M - LOW, z + 11)
     near = lambda c: [(c[0] + i, c[1] + j, c[2] + k) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)]
-    jobs = {'sub key': [({(5, -2, 20): 15}, (1, -15, 0), SUB, {(4, -2, 20), (6, -2, 20)})],
-            'add key': [({(x, -3, 20): v for x, v in zip(range(13, 17), (12, 13, 13, 12))}, (10, -13, 0), ADD, {(13, -2, 20), (16, -2, 20)})],
-            'one key': [({(9, -6, 20): 15}, (10, -11, 0), ONE, {(9, -5, 20)})],
+    jobs = {'sub key': [({(5, -2, 20): 15}, (1, -15 - LOW, 0), SUB, {(4, -2, 20), (6, -2, 20)})],
+            'add key': [({(x, -3, 20): v for x, v in zip(range(13, 17), (12, 13, 13, 12))}, (10, -13 - LOW, 0), ADD, {(13, -2, 20), (16, -2, 20)})],
+            'one key': [({(9, -6, 20): 15}, (10, -11 - LOW, 0), ONE, {(9, -5, 20)})],
             'sub': [(s, mem(-1, 1, -3), SUB, set()), (s, mem(-7, 1, -4), SUB, set())],
             'add': [(a, mem(6, 0, -4), ADD, set()), (a, mem(-10, 1, -1), ADD, set())],
             'one': [(o, mem(7, 3, 1), ONE, set())]}
     # the nets fight for a few shafts: retry with another order and slightly different cell costs until all fit
-    start = dict(p.s.blocks); rnd = random.Random(int(os.environ.get('SEED', 3))); order = list(jobs)
+    start = dict(p.s.blocks); rnd = random.Random(int(os.environ.get('SEED', 1))); order = list(jobs)
     for attempt in range(TRIES):
-        p.s.blocks = dict(start); w = Wire(p, ((0, 20), (-18, -2), (0, 20))); log = []
-        if attempt: w.noise = {(x, y, z): rnd.choice((0, 0, 1, 3)) for x in range(21) for y in range(-18, -1) for z in range(21)}
+        p.s.blocks = dict(start); w = Wire(p, ((0, 20), (-TOP, -2), (0, 20))); log = []
+        if attempt: w.noise = {(x, y, z): rnd.choice((0, 0, 1, 3)) for x in range(21) for y in range(-TOP, -1) for z in range(21)}
         try:
             for name in order:
                 for st, goal, base, extra in jobs[name]:
@@ -136,7 +150,8 @@ def build(real=True):
             order.remove(name); order.insert(0, name)
             if rnd.random() < .3: rnd.shuffle(order)
     else: raise SystemExit('not routed')
-    p.probe('S', 18, -10, 8)
+    p.probe('S', 18, -10 - LOW, 8)
+    glass(p, real)
     if real: floor(p)
     return p
 

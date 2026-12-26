@@ -6,10 +6,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'risk_tools')); sys.path.insert(0, os.path.join(HERE, '..', '..', 'baseline', 'rs_v1'))
 from typed import load_typed  # noqa: E402
 from schem import format_state, parse_state  # noqa: E402
-OX, OZ = int(os.environ.get('OX', 5)), int(os.environ.get('OZ', 0)); TOP = 18          # TOP: the floor layer inside country_tile.schem
-SEL = os.path.join(HERE, '..', 'selector_panel', 'selector_flush_6_embed')
+OX, OZ = int(os.environ.get('OX', 5)), int(os.environ.get('OZ', 0)); TOP = 19          # TOP: the floor layer inside country_tile.schem
+SEL = os.path.join(HERE, '..', 'selector_panel', 'selector_tile_6_embed')
 WIRE = ('redstone_wire', 'repeater', 'comparator', 'torch', 'observer')
 wire = lambda b: b and any(w in b for w in WIRE)
+
+
+def row_blocks(sel=None):
+    """The tileable selector's own slices, lamps one block down. Its stained glass becomes GLASS; tinted glass hides
+    the colour, so the floor block beyond each key shows it instead."""
+    r = load_typed((sel or SEL) + '.schem', 'row'); r.blocks = {q: b for q, b in r.blocks.items() if 'minecraft:air' not in b}
+    g = os.environ.get('GLASS', 'tinted_glass')
+    if g != 'stained_glass':
+        for (x, y, z), b in list(r.blocks.items()):
+            if '_stained_glass' in b: r.blocks[x, y, z] = 'minecraft:' + g; r.blocks[x, y, z + 2] = b.replace('_stained_glass', '_concrete')
+    return r
 
 
 def flip(b):
@@ -46,9 +57,11 @@ def contacts(a, b):
 
 def main():
     s = load_typed(f'{HERE}/country_tile.schem', 'country_tile_owner'); m = json.load(open(f'{HERE}/country_tile.json'))
-    r = load_typed(SEL + '.schem', 'row'); rm = json.load(open(SEL + '.json'))
+    global TOP
+    TOP = -m['origin'][1]
+    r = row_blocks(); rm = json.load(open(SEL + '.json'))
     mv = lambda q: (15 - q[0] + OX, q[1] + TOP - 7, q[2] + OZ)
-    row = {mv(q): flip(b) for q, b in r.blocks.items() if 'minecraft:air' not in b}
+    row = {mv(q): flip(b) for q, b in r.blocks.items()}
     taken = [(q, row[q], s.blocks[q]) for q in row if q in s.blocks and q[1] < TOP]
     if taken: raise SystemExit(f'{len(taken)} cells taken: {taken[:4]}')
     under = {q: b for q, b in s.blocks.items() if q[1] < TOP}
