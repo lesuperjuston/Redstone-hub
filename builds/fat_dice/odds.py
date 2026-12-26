@@ -43,8 +43,9 @@ def solve(allu):
             a.append(ev(V))
         out[t]=(o,a)
     return out
-for allu in (True,False):
-    o=solve(allu); print("ALL SIX" if allu else "ANY SUBSET")
-    for t in (1,3,7,10,14,18,21,24,28,30,33,36): print(t,[round(x,3) for x in o[t][0]],[round(x,3) for x in o[t][1]])
-    for n in range(1,9):
-        g=tgt(n); print("n",n,"one-die:",[round(sum(p*o[t][0][i] for t,p in g.items() if t<37),3) for i in range(5)],"any:",[round(sum(p*o[t][1][i] for t,p in g.items() if t<37),3) for i in range(5)])
+if __name__ == '__main__':
+    for allu in (True,False):
+        o=solve(allu); print("ALL SIX" if allu else "ANY SUBSET")
+        for t in (1,3,7,10,14,18,21,24,28,30,33,36): print(t,[round(x,3) for x in o[t][0]],[round(x,3) for x in o[t][1]])
+        for n in range(1,9):
+            g=tgt(n); print("n",n,"one-die:",[round(sum(p*o[t][0][i] for t,p in g.items() if t<37),3) for i in range(5)],"any:",[round(sum(p*o[t][1][i] for t,p in g.items() if t<37),3) for i in range(5)])

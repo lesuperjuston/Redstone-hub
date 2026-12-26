@@ -22,10 +22,10 @@ def die(x, y, v):
         else: put(x + i % 3, y + 2 - i // 3, 0, C.format('gray'))
 def digit(x, y, c):
     for i, p in enumerate(FONT[c]): lamp(x + i % 3, y + 4 - i // 3, 0, p == 'x')
-TARGET, HAND, SIGN, LEFT, N = [6, 5, 4, 2], [6, 6, 5, 4, 1, 3], '+++-++', 2, 4
+TARGET, HAND, SIGN, LEFT, ROUND, SCORE = [6, 5, 4, 2], [6, 6, 5, 4, 1, 3], '+++-++', 2, 4, 3
 assert sum(TARGET) == 17 == sum(h if g == '+' else -h for h, g in zip(HAND, SIGN))
-digit(3, 10, '1'); digit(7, 10, '7')
-for i in range(6): die(13 + 4 * (i % 3), 13 - 4 * (i // 3), TARGET[i] if i < len(TARGET) else 0)
+digit(1, 10, '1'); digit(5, 10, '7')
+for i in range(8): die(9 + 4 * (i % 4), 13 - 4 * (i // 4), TARGET[i] if i < len(TARGET) else 0)
 for i in range(6):
     x = 1 + 4 * i
     die(x, 1, HAND[i])
@@ -33,11 +33,12 @@ for i in range(6):
     lamp(x + 1, 5, 0, SIGN[i] == '+'); lamp(x + 1, 7, 0, SIGN[i] == '+')   # these two make it a plus
     put(x, 0, 2, 'minecraft:note_block'); put(x, 0, 3, C.format('light_blue'))   # reroll this die
     put(x + 2, 0, 2, 'minecraft:note_block'); put(x + 2, 0, 3, C.format('orange'))  # flip its sign
-for k in range(6): lamp(2 + k, 0, 6, k + 1 == N); put(2 + k, 0, 7, C.format('white' if k % 2 else 'light_gray')); put(2 + k, 0, 8, 'minecraft:note_block')
-for k in range(4): lamp(10 + k, 0, 6, k < LEFT)
-put(10, 0, 8, 'minecraft:note_block'); put(11, 0, 8, C.format('yellow'))       # new round
-put(13, 0, 8, 'minecraft:note_block'); put(14, 0, 8, C.format('lime'))         # check
-for x, on in ((17, True), (18, True), (19, True), (21, False), (22, False), (23, False)): lamp(x, 0, 6, on)
-for x in (17, 18, 19): put(x, 0, 7, C.format('lime'))
-for x in (21, 22, 23): put(x, 0, 7, C.format('red'))
+for k in range(10):                                               # ten rounds: played on top, won below
+    lamp(1 + k, 0, 6, k < ROUND); lamp(1 + k, 0, 8, k < SCORE)
+    put(1 + k, 0, 7, C.format(('lime', 'lime', 'lime', 'yellow', 'yellow', 'yellow', 'orange', 'orange', 'red', 'red')[k]))
+for k in range(4): lamp(12 + k, 0, 6, k < LEFT)
+for x, c in ((12, 'yellow'), (15, 'lime'), (22, 'white')):          # next round, check, new game
+    put(x, 0, 8, 'minecraft:note_block'); put(x + 1, 0, 8, C.format(c))
+for x in (17, 18, 19): lamp(x, 0, 6, True); put(x, 0, 7, C.format('lime'))
+for x in (21, 22, 23): lamp(x, 0, 6, False); put(x, 0, 7, C.format('red'))
 s.save(os.path.join(HERE, 'board.schem'))
